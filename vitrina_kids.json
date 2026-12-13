@@ -1,6 +1,460 @@
 {
- "generado": "2026-09-06",
+ "generado": "2026-12-13",
  "tarjetas": [
+  {
+   "slug": "james-y-el-melocoton-gigante",
+   "catalogo": "kids",
+   "colores": [
+    "#7E98F1",
+    "#E8BE30",
+    "#1713AE",
+    "#63650B"
+   ],
+   "textColors": [
+    "#FFFFFF",
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "James y el melocotón gigante",
+    "autor": "Roald Dahl",
+    "frases": [
+     "🔭 Dos tías y un patio. Y en el patio, un melocotonero viejo que nadie miraba.",
+     "🧶 Toca algo viejo y áspero que tengas cerca, y pregúntate qué podría crecer en él.",
+     "🏛 Cuando no hay puerta por donde irse, la imaginación construye una.",
+     "🫁 ¿Qué hace falta para que unos extraños se vuelvan la familia que nunca tuviste?"
+    ],
+    "url": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/"
+   },
+   "en": {
+    "libro": "James y el melocotón gigante",
+    "autor": "Roald Dahl",
+    "frases": [
+     "🔭 Two aunts and a yard. And in the yard, an old peach tree that nobody bothered to look at.",
+     "🧶 Touch something old and rough near you. Then ask yourself what could grow out of it.",
+     "🏛 When there is no door to run through, the imagination builds one.",
+     "🌊 What does it take for strangers to become the family you never had?"
+    ],
+    "url": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/og.jpg",
+    "en": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/james-y-el-melocoton-gigante/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "661173962",
+     "cancion": "Grieg: Peer Gynt, Morning Mood",
+     "artista": "Rainy Classic",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/e1/df/26/e1df26ea-be06-8f0e-a6b5-d6b60ffa3aec/mzaf_6800364889812410032.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/ff/55/9c/ff559ca9-e69a-e6ee-2f21-6ebb018ff811/5051813959417_cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/grieg-peer-gynt-morning-mood/661173898?i=661173962&uo=4",
+     "pie": "La mañana de Peer Gynt de Grieg asienta con luz y calidez; el lector respira mientras el niño imagina el árbol creciendo.",
+     "rol": "aterrizar",
+     "armonia": 7
+    },
+    {
+     "id": "944398827",
+     "cancion": "The Trooper (Overture)",
+     "artista": "2CELLOS",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/35/89/01/358901bd-b116-0500-781b-75cca1dc2ab8/mzaf_8405817139576538628.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4c/24/da/4c24da09-e37f-4594-4b26-95b1e3ebb01c/886444957540.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/the-trooper-overture/944398649?i=944398827&uo=4",
+     "pie": "Un cello en modo rock que despierta con brío, aunque sin el alma del cuento de Dahl; buen arranque para el lector.",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "1392036687",
+     "cancion": "Slavonic Dances, Op. 72: No. 8 in A-Flat Major",
+     "artista": "George Szell & The Cleveland Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/54/10/be/5410be29-e269-22a0-d27a-263b3a4529ed/mzaf_3003232078867848793.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/40/9a/40/409a403f-aba3-4944-20e9-c8400719dd9e/886447031872.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/slavonic-dances-op-72-no-8-in-a-flat-major/1392036054?i=1392036687&uo=4",
+     "pie": "Dvořák con la Cleveland de Szell: calidez vigorosa que sostiene el viaje sin aturdir al adulto que lee.",
+     "rol": "profundizar",
+     "armonia": 7
+    },
+    {
+     "id": "1833194580",
+     "cancion": "Dvorak: Slavonic Dances (Re:Scored)",
+     "artista": "London Music Works & Snorre Tidemand",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f7/cb/9b/f7cb9b22-f7d8-5846-7c6f-a321d42bd84e/mzaf_4981477102708045506.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4e/f9/40/4ef940fb-c98e-31f8-18d1-32d5712d0d76/1528.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/dvorak-slavonic-dances-re-scored/1833194565?i=1833194580&uo=4",
+     "pie": "Dvořák en versión crossover: brío de danza que despierta, aunque lejos del aire checo del libro.",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "330861173",
+     "cancion": "21 Hungarian Dances, WoO 1 (Version for Orchestra): No. 5 in F-Sharp Minor (Orch. A. Parlo",
+     "artista": "Václav Neumann & Gewandhausorchester",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview124/v4/8b/d1/fd/8bd1fdf8-f5e8-87f1-feaf-dc529e64750e/mzaf_14787288232452967458.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/b9/b6/5e/b9b65e3c-6274-c976-8cee-a174fdabad74/cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/21-hungarian-dances-woo-1-version-for-orchestra-no/330860922?i=330861173&uo=4",
+     "pie": "Danza húngara de Brahms en orquesta: travesura de caricatura que da chispa al momento del cucurucho.",
+     "rol": "resonar",
+     "armonia": 6
+    }
+   ],
+   "musica_juez": "claude-haiku-5-5"
+  },
+  {
+   "slug": "a-que-sabe-la-luna",
+   "catalogo": "kids",
+   "colores": [
+    "#1D5063",
+    "#9E2E48",
+    "#D1B761",
+    "#A8B6E6"
+   ],
+   "textColors": [
+    "#FFFFFF",
+    "#FFFFFF",
+    "#000000",
+    "#000000"
+   ],
+   "es": {
+    "libro": "¿A qué sabe la luna?",
+    "autor": "Michael Grejniec",
+    "frases": [
+     "🌅 Mira la luna desde la ventana y piensa a qué sabría si pudieras probarla.",
+     "🍎 ¿A qué sabe la luna, si es tan redonda y está tan lejos?",
+     "🪨 Una luna blanda, que cuelga sobre la casa como algo que se podría tocar.",
+     "🧘 Preguntar por la luna ya es probarla un poco."
+    ],
+    "url": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/"
+   },
+   "en": {
+    "libro": "¿A qué sabe la luna?",
+    "autor": "Michael Grejniec",
+    "frases": [
+     "💡 Look at the moon through the window. Imagine what it would taste like if you could try it.",
+     "🍎 What does the moon taste like, if it is so round and so far away?",
+     "🪨 A soft moon hangs over the house, like something you could almost touch.",
+     "🧘 Asking about the moon is already a little way of tasting it."
+    ],
+    "url": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/og.jpg",
+    "en": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/a-que-sabe-la-luna/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "724466418",
+     "cancion": "Images Pour Orch: Iberia, No.2: II. Les Parfums De La Nuit",
+     "artista": "Leopold Stokowski & Orchestre National de France",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/7d/0a/bd/7d0abd95-6404-59a4-453b-46ead59778b8/mzaf_10872237497947625572.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/80/d1/35/80d135c3-dbea-7c2b-92ac-d4b2009c1dd3/00724356731356.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/images-pour-orch-iberia-no-2-ii-les-parfums-de-la-nuit/724465366?i=724466418&uo=4",
+     "pie": "Los Perfumes de la noche de Debussy son la noche española hecha sonido; el adulto sonríe ante el asombro y el niño se asoma a la ventana.",
+     "rol": "profundizar",
+     "armonia": 9
+    },
+    {
+     "id": "543232739",
+     "cancion": "Claro de Luna",
+     "artista": "Orquesta George Melachrino & George Melachrino",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/dc/1c/c7/dc1cc74b-a6c6-087e-5ad6-dfbfe00821e8/mzaf_3155052996784954643.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/44/e1/c1/44e1c187-ecb2-7a04-c97c-707fd678bf71/887396042810.tif/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/claro-de-luna/543232700?i=543232739&uo=4",
+     "pie": "Claro de luna evoca la noche y el asombro del cuento; el adulto lee con calidez y el niño se queda mirando el cielo.",
+     "rol": "resonar",
+     "armonia": 6
+    },
+    {
+     "id": "1887499262",
+     "cancion": "Préludes, Book 1, CD 125: VIII. La fille aux cheveux de lin (Arr. Spindler for Violin & Or",
+     "artista": "María Dueñas, Orquesta Sinfonica Simón Bolívar & Gustavo Dudamel",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/8c/da/768cda06-30d2-24e2-d4e3-ded5dab8dcd3/mzaf_4083848770993731158.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ac/c8/7f/acc87fc3-7204-5c1b-8b2a-1172c4e28fb6/26UMGIM16751.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/pr%C3%A9ludes-book-1-cd-125-viii-la-fille-aux-cheveux-de/1887499248?i=1887499262&uo=4",
+     "pie": "Debussy íntimo y delicado; sostiene la voz bajita del adulto, aunque el vínculo con la luna es indirecto.",
+     "rol": "profundizar",
+     "armonia": 6
+    }
+   ],
+   "musica_juez": "claude-haiku-5-5"
+  },
+  {
+   "slug": "cuentos-de-la-selva",
+   "catalogo": "kids",
+   "colores": [
+    "#DFCD90",
+    "#C8CB4D",
+    "#5E962C",
+    "#275719"
+   ],
+   "textColors": [
+    "#000000",
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "Cuentos de la selva",
+    "autor": "Horacio Quiroga",
+    "frases": [
+     "🌅 El yacaré abre un ojo en el agua quieta. Mira, y no se mueve.",
+     "🎧 Cierra los ojos un rato. Escucha el monte: algo cruje, algo respira.",
+     "🕰 ¿Quién te enseñó a esperar antes de dar el primer paso?",
+     "🌌 Lo que no se puede dominar se aprende a mirar. Es la manera de no perderlo."
+    ],
+    "url": "https://app.triggui.com/kids/t/cuentos-de-la-selva/"
+   },
+   "en": {
+    "libro": "Cuentos de la selva",
+    "autor": "Horacio Quiroga",
+    "frases": [
+     "🌅 The caiman opens one eye in the still water. It looks, and it does not move.",
+     "🎧 Close your eyes for a moment. Listen to the jungle: something cracks, something breathes.",
+     "🌊 Who taught you to wait before taking the first step?",
+     "🌓 What you cannot control, you learn to watch. That is how you keep it."
+    ],
+    "url": "https://app.triggui.com/kids/t/cuentos-de-la-selva/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/cuentos-de-la-selva/og.jpg",
+    "en": "https://app.triggui.com/kids/t/cuentos-de-la-selva/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/cuentos-de-la-selva/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/cuentos-de-la-selva/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "632453125",
+     "cancion": "Busca Lo Mas Vital (De \"El Libro de la Selva\")",
+     "artista": "Grupo Musical Ginesitos",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/82/c4/4e/82c44eca-2497-e05d-bcbf-ebdc342fa83d/mzaf_17570868116324840640.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/2c/bb/df/2cbbdf3e-0236-6a51-b357-c3a549489dc4/887845977748.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/busca-lo-mas-vital-de-el-libro-de-la-selva/632452025?i=632453125&uo=4",
+     "pie": "La canción del libro de la selva que busca lo vital: los cachorros alegres, el espíritu de la historia de Kipling en tono de juego.",
+     "rol": "abrir",
+     "armonia": 8
+    },
+    {
+     "id": "337926171",
+     "cancion": "En La Cueva Del Rey De La Montaña (Allá Marcia E Molto Marcato)",
+     "artista": "Royal Danish Symphony Orchestra & Menudt Nortram",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/00/5e/6c/005e6c5f-307b-7e25-69ff-8a6264efd4d0/mzaf_17610535271956024868.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/en-la-cueva-del-rey-de-la-monta%C3%B1a-all%C3%A1-marcia-e-molto-marcato/337926050?i=337926171&uo=4",
+     "pie": "Marcha de Grieg, bonita y de tono oscuro; sirve al pulso de la selva pero no al brío del valor, así que solo queda a media altura.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "1462174099",
+     "cancion": "Guillermo Tell: Obertura",
+     "artista": "Orquesta Sinfónica Chamartín & Cesar Belda",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/a6/fa/46a6fa95-098e-6eda-5e2e-c7f4aedf8caf/mzaf_5739453178550291866.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/73/2b/44/732b44da-910c-7c15-04de-492d269d14e0/8429006370986.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/guillermo-tell-obertura/1462174079?i=1462174099&uo=4",
+     "pie": "Obertura de Rossini, la paleta de la caricatura: brío y travesura que despiertan al niño sin aturdir al adulto.",
+     "rol": "abrir",
+     "armonia": 7
+    }
+   ],
+   "musica_juez": "claude-haiku-5-5"
+  },
+  {
+   "slug": "el-grufalo",
+   "catalogo": "kids",
+   "colores": [
+    "#F1B77E",
+    "#308EE8",
+    "#AE8613",
+    "#0B2265"
+   ],
+   "textColors": [
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "El grúfalo",
+    "autor": "Julia Donaldson",
+    "frases": [
+     "🔭 Un ratón camina por el bosque y a lo lejos asoma un zorro.",
+     "📻 ¿Y si dices algo tan grande, tan raro, que nadie se atreve a acercarse?",
+     "🏛 El ratón no tiene garras ni colmillos. Tiene una historia.",
+     "🫁 Respira hondo, cuenta algo inventado y mira cómo cambia el bosque."
+    ],
+    "url": "https://app.triggui.com/kids/t/el-grufalo/"
+   },
+   "en": {
+    "libro": "El grúfalo",
+    "autor": "Julia Donaldson",
+    "frases": [
+     "🔭 A little mouse walks through the deep wood. Far away, a fox appears between the trees.",
+     "📻 What if you said something so big and so strange that nobody dared come near?",
+     "⏳ The mouse has no claws and no fangs. It has a story, and it tells it calmly.",
+     "🫁 Take a slow breath, tell yourself something invented, and watch how the forest changes."
+    ],
+    "url": "https://app.triggui.com/kids/t/el-grufalo/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/el-grufalo/og.jpg",
+    "en": "https://app.triggui.com/kids/t/el-grufalo/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/el-grufalo/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/el-grufalo/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "508378671",
+     "cancion": "Peer Gynt Suite No. 1, Op. 46. Incidental music to Peer Gynt by Ibsen: Peer Gynt Suite n.º",
+     "artista": "WDR Sinfonieorchester Köln & Eivind Aadland",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/cb/f4/24/cbf424f8-e0a2-4d4d-dde3-88889f5014ac/mzaf_2056107056056440286.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music20/v4/b7/34/c7/b734c7f6-1f61-91b3-0ace-962ce4a55211/cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-incidental-music-to-peer/508378315?i=508378671&uo=4",
+     "pie": "El Peer Gynt de Grieg tiene el aire del bosque nórdico y un pulso narrativo que el adulto disfruta leyendo; el ánimo sube sin aturdir.",
+     "rol": "resonar",
+     "armonia": 6
+    },
+    {
+     "id": "402485422",
+     "cancion": "En La Gruta del Rey de la Montaña, Op. 23",
+     "artista": "Inma Shara & Czech National Symphony Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/0d/a8/50/0da850d7-0a7e-ab24-19ef-eb056246d257/mzaf_5608152781154001618.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2e/b1/68/2eb168a9-85af-455b-9464-95a574b881a2/mzi.bwqlkzod.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/en-la-gruta-del-rey-de-la-monta%C3%B1a-op-23/402485301?i=402485422&uo=4",
+     "pie": "La Gruta del Rey de la Montaña tiene el juego de la amenaza que se vuelve travesura; el niño se enciende y el adulto sonríe ante el monstruo",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "1624838386",
+     "cancion": "In the Hall of the Mountain King",
+     "artista": "Martin Gratton",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/11/42/a4/1142a48a-bec8-f77d-6d2c-84925f56bca5/mzaf_6758046469679013033.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/55/e4/ca/55e4cae4-7ba1-e368-3ffe-de124e97d85d/5054429146110.png/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/in-the-hall-of-the-mountain-king/1624838385?i=1624838386&uo=4",
+     "pie": "El Hall del Rey de la Montaña mantiene la tensión con humor de caricatura; el crescendo acompaña el suspenso del cuento sin oscurecer el cli",
+     "rol": "aterrizar",
+     "armonia": 6
+    }
+   ],
+   "musica_juez": "claude-haiku-5-5"
+  },
+  {
+   "slug": "a-traves-del-espejo",
+   "catalogo": "kids",
+   "colores": [
+    "#CAF17E",
+    "#6E30E8",
+    "#54AE13",
+    "#400B65"
+   ],
+   "textColors": [
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "A través del espejo",
+    "autor": "Lewis Carroll",
+    "frases": [
+     "👁 Alicia cruza el espejo y el cuarto de su casa queda del otro lado, al revés.",
+     "🌊 Mira el paisaje mientras caminas: a veces todo sigue igual aunque avances.",
+     "🌌 Un peón llega a Reina solo cuando cruza todo el tablero, casilla a casilla.",
+     "🎧 ¿Quién manda sobre el sentido de una palabra: quien la dice o quien la escucha?"
+    ],
+    "url": "https://app.triggui.com/kids/t/a-traves-del-espejo/"
+   },
+   "en": {
+    "libro": "A través del espejo",
+    "autor": "Lewis Carroll",
+    "frases": [
+     "🏛 I stepped through the glass, and my own room turned backwards.",
+     "🌊 Walk three slow steps, then look back at where you started from.",
+     "🌓 A pawn moves one square at a time, and dreams of becoming a Queen.",
+     "🎧 Who is master of a word's meaning: the one who says it, or the one who hears it?"
+    ],
+    "url": "https://app.triggui.com/kids/t/a-traves-del-espejo/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/a-traves-del-espejo/og.jpg",
+    "en": "https://app.triggui.com/kids/t/a-traves-del-espejo/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/a-traves-del-espejo/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/a-traves-del-espejo/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "1442867663",
+     "cancion": "Alice's Theme",
+     "artista": "Danny Elfman",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/90/83/f8/9083f810-8528-ea08-0a47-1ce9e0fca1b9/mzaf_8843911348949495007.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/19/89/cb/1989cb35-8c45-3cde-0ba7-c172ed18e82a/00050087161767.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/alices-theme/1442867523?i=1442867663&uo=4",
+     "pie": "El tema de Elfman abre la puerta del espejo con asombro juguetón; el adulto lo disfruta tanto como el niño que cruza.",
+     "rol": "abrir",
+     "armonia": 10
+    },
+    {
+     "id": "1442867674",
+     "cancion": "Little Alice",
+     "artista": "Danny Elfman",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c8/85/d3/c885d31d-a497-40c7-39fa-658cd144a3b2/mzaf_9584379695615326041.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/19/89/cb/1989cb35-8c45-3cde-0ba7-c172ed18e82a/00050087161767.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/little-alice/1442867523?i=1442867674&uo=4",
+     "pie": "Una Alicia pequeña y curiosa que sostiene la atención sin pedir nada; buena para la pausa en que se piensa la regla.",
+     "rol": "profundizar",
+     "armonia": 9
+    },
+    {
+     "id": "1442868877",
+     "cancion": "Alice Reprise #5",
+     "artista": "Danny Elfman",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/13/b2/4d/13b24df5-ffee-73fa-b253-c608025b85e6/mzaf_22650205403137430.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/19/89/cb/1989cb35-8c45-3cde-0ba7-c172ed18e82a/00050087161767.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/alice-reprise-5/1442867523?i=1442868877&uo=4",
+     "pie": "La reprise cierra el viaje con brío de desfile de ajedrez; el niño vuelve a casa sintiendo que llegó lejos.",
+     "rol": "aterrizar",
+     "armonia": 9
+    },
+    {
+     "id": "1586565896",
+     "cancion": "Suite Cascanueces, Op. 71a: III. Danza del Hada Golosina",
+     "artista": "Cuarteto de Guitarras de Chile",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/1d/58/3e/1d583e90-78cf-2389-02ff-918e066d7c82/mzaf_9870053067160486964.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/22/09/cd/2209cd27-558c-362a-0213-3080810baa3f/198002190642.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/suite-cascanueces-op-71a-iii-danza-del-hada-golosina/1586565889?i=1586565896&uo=4",
+     "pie": "El Hada Golosina de Tchaikovsky en guitarra: ligera y juguetona, con la travesura de los juguetes que cobran vida.",
+     "rol": "abrir",
+     "armonia": 7
+    },
+    {
+     "id": "1013876356",
+     "cancion": "Grandes études de Paganini, S. 141: III. Allegretto",
+     "artista": "Jeanne Marie Darre",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/13/f3/f7/13f3f7b0-4265-36ec-277e-221da06704a8/mzaf_17853024059949317574.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/ba/05/d0/ba05d08a-84bb-8ce3-64ca-d68a727e940d/889845353812.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/grandes-%C3%A9tudes-de-paganini-s-141-iii-allegretto/1013869858?i=1013876356&uo=4",
+     "pie": "Paganini de Liszt con ingenio y chispa; el adulto se anima y el niño sigue el brinco del Allegretto.",
+     "rol": "profundizar",
+     "armonia": 7
+    }
+   ],
+   "musica_juez": "claude-haiku-5-5"
+  },
   {
    "slug": "si-le-das-una-galletita-a-un-raton",
    "catalogo": "kids",
@@ -17,7 +471,7 @@
     "#FFFFFF"
    ],
    "es": {
-    "libro": "Si le das una Galletita a un Raton",
+    "libro": "Si le das una galletita a un ratón",
     "autor": "Laura Numeroff",
     "frases": [
      "🌅 Imagina al ratón mirando la galleta con ojos brillantes.",
@@ -28,7 +482,7 @@
     "url": "https://app.triggui.com/kids/t/si-le-das-una-galletita-a-un-raton/"
    },
    "en": {
-    "libro": "Si le das una Galletita a un Raton",
+    "libro": "Si le das una galletita a un ratón",
     "autor": "Laura Numeroff",
     "frases": [
      "🌅 Imagine a little mouse discovering a world filled with tasty treats, each desire leading to the next.",
@@ -99,7 +553,7 @@
     "#FFFFFF"
    ],
    "es": {
-    "libro": "Mi Vecino Totoro",
+    "libro": "Mi vecino Totoro",
     "autor": "Hayao Miyazaki",
     "frases": [
      "🌅 Observa cómo los árboles susurran historias al viento.",
@@ -110,7 +564,7 @@
     "url": "https://app.triggui.com/kids/t/mi-vecino-totoro/"
    },
    "en": {
-    "libro": "Mi Vecino Totoro",
+    "libro": "Mi vecino Totoro",
     "autor": "Hayao Miyazaki",
     "frases": [
      "🌅 Look closely at the world around you; magic hides in plain sight.",
@@ -325,9 +779,42 @@
      "pie": "El Cisne de Saint-Saëns aporta una calma que puede ayudar a reflexionar sobre las emociones, aunque es un poco melancólico.",
      "rol": "profundizar",
      "armonia": 6
+    },
+    {
+     "id": "569988906",
+     "cancion": "4 Piezas del Ballet Cascanueces, Op. 71: Danza del Hada de Azúcar",
+     "artista": "Ira Levin",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/05/fa/d8/05fad8dc-d5f8-c1e8-0e6e-d209872c55cf/mzaf_14850678145764148400.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/1f/00/d1/1f00d157-b20f-40bb-c7c3-932e7e08954d/887396506442.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/4-piezas-del-ballet-cascanueces-op-71-danza-del-hada/569988827?i=569988906&uo=4",
+     "pie": "La Danza del Hada de Azúcar es encantadora, pero su ritmo puede distraer de la lectura.",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "1452361853",
+     "cancion": "The Entertainer",
+     "artista": "Morten Gunnar Larsen",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/7c/50/6d/7c506daf-afe2-3b75-6561-77015104472f/mzaf_9265852769126115900.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/91/de/05/91de0561-96a7-614f-d4ae-8eba0dbc43b7/00028946049921.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/the-entertainer/1452361846?i=1452361853&uo=4",
+     "pie": "The Entertainer aporta un ritmo alegre que puede ayudar a abrir la conversación sobre emociones.",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "557586491",
+     "cancion": "Gymnopédies",
+     "artista": "Giancarlo Chiaramello",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music5/v4/d5/cf/f3/d5cff3f3-d33f-635d-0932-fb4d6d5eb06d/mzaf_5259414184374190207.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/c4/8e/13/c48e13ec-fd71-1111-9b21-192080b41c4d/887396323612.tif/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/gymnop%C3%A9dies/557586302?i=557586491&uo=4",
+     "pie": "Gymnopédies trae una suavidad que puede resonar con la ternura del monstruo y sus emociones.",
+     "rol": "resonar",
+     "armonia": 6
     }
    ],
-   "musica_juez": "gpt-4o-mini"
+   "musica_juez": "gpt-4o-mini+completar"
   },
   {
    "slug": "charlie-y-la-fabrica-de-chocolate",
@@ -598,6 +1085,110 @@
    "musica_juez": "gpt-4o-mini"
   },
   {
+   "slug": "percy-jackson-y-el-ultimo-heroe-del-olimpo",
+   "catalogo": "kids",
+   "colores": [
+    "#F1CF7E",
+    "#3067E8",
+    "#AEA713",
+    "#0B1065"
+   ],
+   "textColors": [
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "Percy Jackson y el último héroe del Olimpo",
+    "autor": "Rick Riordan",
+    "frases": [
+     "🗺 Imagina el rugido de Tifón resonando en cada calle de Nueva York. ¿Puedes sentir la tensión?",
+     "🌓 ¿Qué harías si estuvieras en la piel de Percy, enfrentando un destino inminente?",
+     "👁 Visualiza a Percy, con su espada en mano, rodeado de sus amigos listos para enfrentar al titán. La figura de Tifón se alza imponente ante ellos.",
+     "🕰 La verdadera fuerza se mide en la unión de corazones valientes."
+    ],
+    "url": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/"
+   },
+   "en": {
+    "libro": "Percy Jackson y el último héroe del Olimpo",
+    "autor": "Rick Riordan",
+    "frases": [
+     "🔭 Imagine the skyline of Manhattan under siege, a battlefield where legends clash and destinies unfold.",
+     "🌌 Stand tall against the storm. Can you feel the strength of your allies beside you?",
+     "☀ In the shadows of despair, hope ignites the fiercest flame—together, we shine brighter.",
+     "🌊 As the titan's roar echoes, feel the ground shake beneath your feet—the world is changing, and so is the fate of the heroes who must confront it."
+    ],
+    "url": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/og.jpg",
+    "en": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/percy-jackson-y-el-ultimo-heroe-del-olimpo/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "597497806",
+     "cancion": "Guillermo Tell: Obertura",
+     "artista": "Orquesta de la Cadena de Radiodifusión de Baden & Klaus Arp",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/9b/42/af/9b42af5a-9267-7d5a-cfbf-6cbc1db2a83d/mzaf_9784870500151963877.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/a6/51/d4/a651d482-483e-1737-f76c-9369134f9442/887845196293.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/guillermo-tell-obertura/597497795?i=597497806&uo=4",
+     "pie": "La Obertura de Guillermo Tell tiene un aire heroico, pero su tono puede no ser lo suficientemente vibrante para el ánimo del cuento.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "402485427",
+     "cancion": "Obertura de Guillermo Tell (Final)",
+     "artista": "Inma Shara & Czech National Symphony Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/91/18/41/9118410b-6b8d-e1ca-593d-5146e33864d1/mzaf_10236137682672945889.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2e/b1/68/2eb168a9-85af-455b-9464-95a574b881a2/mzi.bwqlkzod.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/obertura-de-guillermo-tell-final/402485301?i=402485427&uo=4",
+     "pie": "La Obertura de Guillermo Tell (Final) tiene momentos de gran intensidad, pero no logra sostener el ánimo necesario para el cuento.",
+     "rol": "resonar",
+     "armonia": 6
+    },
+    {
+     "id": "320934911",
+     "cancion": "The Sorcerer's Apprentice",
+     "artista": "London Philharmonic Orchestra & Hugo Rignold",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/45/89/50/4589506f-abf0-fc53-f159-359b9a0683f8/mzaf_4712524792696785400.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/e8/c9/25/e8c92580-f175-f673-d1e5-2b1344c3ee38/mzi.xsdymhty.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/the-sorcerers-apprentice/320934448?i=320934911&uo=4",
+     "pie": "El Aprendiz de Hechicero trae un aire de magia y aventura, resonando con la valentía y la lucha del cuento.",
+     "rol": "resonar",
+     "armonia": 7
+    },
+    {
+     "id": "1153733088",
+     "cancion": "Peer Gynt Suite No. 1, Op. 46: I. Morning Mood",
+     "artista": "BBC Scottish Symphony Orchestra & Jerzy Maksymiuk",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/4c/4f/e8/4c4fe860-6f3c-323d-1593-8ca1b171f85e/mzaf_4223630909984704612.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music62/v4/83/16/83/831683d0-2dc7-0718-3318-5b0545191833/730099438711.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/1153732952?i=1153733088&uo=4",
+     "pie": "La Suite Peer Gynt evoca un ambiente de calma y reflexión, aunque no logra elevar el ánimo de manera contundente.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "1784916345",
+     "cancion": "The Sorcerer’s Apprentice (Transcr. for Piano by Beatrice Berrut)",
+     "artista": "Beatrice Berrut",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/22/f6/5422f675-062b-f0ed-4ba8-87b7d519ad15/mzaf_5485807249208577924.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/74/db/55/74db5574-4939-e7ac-d62b-48d388cbe007/3760419360054.png/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/the-sorcerers-apprentice-transcr-for-piano-by/1784916344?i=1784916345&uo=4",
+     "pie": "La transcripción para piano de El Aprendiz de Hechicero es suave y envolvente, pero no eleva el ánimo como se espera.",
+     "rol": "profundizar",
+     "armonia": 6
+    }
+   ],
+   "musica_juez": "gpt-4o-mini"
+  },
+  {
    "slug": "cenicienta-original",
    "catalogo": "kids",
    "colores": [
@@ -850,9 +1441,42 @@
      "pie": "La Suite Peer Gynt tiene un aire de calma que puede acompañar la lectura, aunque no es del todo vibrante.",
      "rol": "profundizar",
      "armonia": 6
+    },
+    {
+     "id": "1632309103",
+     "cancion": "The Flight of the Bumblebee (Arr. T. Newsom)",
+     "artista": "Cincinnati Pops Orchestra, Doc Severinsen & Erich Kunzel",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/ca/7d/3b/ca7d3b2c-c46b-4727-cefc-ca369ced29a2/mzaf_414399966585737600.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/5b/0b/b3/5b0bb39e-3e5d-1734-b758-0e3cc40c4c24/22CRGIM31964.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/the-flight-of-the-bumblebee-arr-t-newsom/1632309091?i=1632309103&uo=4",
+     "pie": "El Vuelo de la Abeja puede despertar la curiosidad, pero no logra conectar del todo con la valentía del cuento.",
+     "rol": "abrir",
+     "armonia": 6
+    },
+    {
+     "id": "157977619",
+     "cancion": "Flight of the Bumblebee",
+     "artista": "Isaac Stern, Milton Katims & Columbia Symphony Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/21/ad/5b/21ad5bb3-b23c-4f7c-79e4-7a615d8ae063/mzaf_3658407109137206622.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/0d/39/e5/0d39e532-13f7-f600-ae63-8e5941622b39/dj.lgcyemkb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/flight-of-the-bumblebee/157977595?i=157977619&uo=4",
+     "pie": "El Vuelo de la Abeja es enérgico y puede resonar con la astucia, aunque no es del todo adecuado para la lectura.",
+     "rol": "resonar",
+     "armonia": 6
+    },
+    {
+     "id": "1467969708",
+     "cancion": "The Sorcerer's Apprentice",
+     "artista": "Berlin Philharmonic & James Levine",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/a2/67/46/a2674609-7a35-7fa6-4ff0-296081390c5d/mzaf_17652831450472968340.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/9b/cc/03/9bcc03af-cd5a-fd95-37d6-3ee0a1fab27b/00028947909675.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/the-sorcerers-apprentice/1467969560?i=1467969708&uo=4",
+     "pie": "La magia de esta obra acompaña la astucia de Pulgarcito, aunque su duración puede hacer que el adulto pierda el hilo de la lectura.",
+     "rol": "profundizar",
+     "armonia": 7
     }
    ],
-   "musica_juez": "gpt-4o-mini"
+   "musica_juez": "gpt-4o-mini+completar"
   },
   {
    "slug": "alicia-en-el-pais-de-las-maravillas",
@@ -952,7 +1576,7 @@
     "#FFFFFF"
    ],
    "es": {
-    "libro": "El Ruisenor del Emperador",
+    "libro": "El ruiseñor del emperador",
     "autor": "Hans Christian Andersen",
     "frases": [
      "🔔 Escucha el canto del ruiseñor en tu mente. Permite que su melodía te envuelva.",
@@ -963,7 +1587,7 @@
     "url": "https://app.triggui.com/kids/t/el-ruisenor-del-emperador/"
    },
    "en": {
-    "libro": "El Ruisenor del Emperador",
+    "libro": "El ruiseñor del emperador",
     "autor": "Hans Christian Andersen",
     "frases": [
      "🔔 Listen closely, for the nightingale's melody carries the weight of a thousand truths.",
@@ -1107,9 +1731,228 @@
      "pie": "La melodía es suave y melancólica, pero no logra elevar el ánimo de manera significativa.",
      "rol": "profundizar",
      "armonia": 6
+    },
+    {
+     "id": "1728770533",
+     "cancion": "3 Études de concert, S. 144: No. 2, La leggierezza",
+     "artista": "Nelson Goerner",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/53/9f/e0/539fe072-4d7a-61e0-5bc3-e09cd56b9f0d/mzaf_18002990649203296261.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/3-%C3%A9tudes-de-concert-s-144-no-2-la-leggierezza/1728770529?i=1728770533&uo=4",
+     "pie": "Esta pieza es ligera y juguetona, lo que puede ayudar a abrir la mente del niño a la curiosidad del cuento.",
+     "rol": "abrir",
+     "armonia": 7
+    },
+    {
+     "id": "1728770632",
+     "cancion": "Années de pèlerinage II, S. 161: No. 6, Sonetto 123 del Petrarca (2nd Version of No. 3 fro",
+     "artista": "Nelson Goerner",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/fe/99/ab/fe99ab28-560f-50f9-87fa-d15515d38f8e/mzaf_7947317120428117604.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/ann%C3%A9es-de-p%C3%A8lerinage-ii-s-161-no-6-sonetto-123-del/1728770529?i=1728770632&uo=4",
+     "pie": "La música tiene una belleza melancólica que puede resonar con la soledad del principito, aunque no es del todo animada.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "1071923703",
+     "cancion": "La valse, M. 72",
+     "artista": "Khatia Buniatishvili",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/26/9e/81/269e81af-5282-264b-fd9b-39796bffcdb8/mzaf_161982003904641978.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f2/d0/ef/f2d0efd5-fff0-4117-7a41-7c2f54570d02/886445531398.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/la-valse-m-72/1071923279?i=1071923703&uo=4",
+     "pie": "Una pieza clásica que invita a la reflexión, pero puede resultar un poco densa para el ánimo de un niño.",
+     "rol": "profundizar",
+     "armonia": 6
+    }
+   ],
+   "musica_juez": "gpt-4o-mini+completar"
+  },
+  {
+   "slug": "matilda",
+   "catalogo": "kids",
+   "colores": [
+    "#F1957E",
+    "#30C4E8",
+    "#AE5913",
+    "#0B3D65"
+   ],
+   "textColors": [
+    "#FFFFFF",
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "Matilda",
+    "autor": "Roald Dahl",
+    "frases": [
+     "👁 Al abrir las páginas de un libro, no solo te sumerges en una historia, sino que también encuentras la llave que puede abrir las puertas de tu propia realidad.",
+     "🕰 ¿Qué pasaría si los adultos escucharan a los niños como Matilda?",
+     "💫 Matilda se sienta en su habitación, rodeada de libros, lista para desafiar el mundo.",
+     "🏛 La educación es la llave que abre puertas que otros intentan cerrar."
+    ],
+    "url": "https://app.triggui.com/kids/t/matilda/"
+   },
+   "en": {
+    "libro": "Matilda",
+    "autor": "Roald Dahl",
+    "frases": [
+     "👁 Picture Matilda, small yet fiercely intelligent, her eyes sparkling with determination as she reads.",
+     "🗺 Imagine standing up to those who belittle you. What would you say?",
+     "💫 As books fly open, Matilda harnesses their magic — a force against the mundane.",
+     "⏳ In every child lies the potential to transform the world — if only they can break free."
+    ],
+    "url": "https://app.triggui.com/kids/t/matilda/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/matilda/og.jpg",
+    "en": "https://app.triggui.com/kids/t/matilda/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/matilda/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/matilda/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "471417256",
+     "cancion": "Revolting Children",
+     "artista": "Matilda the Musical Original Cast",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/33/51/69/33516985-56a0-f8a2-8637-51ea1ddd9391/mzaf_15510811048939816754.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/revolting-children/471417216?i=471417256&uo=4",
+     "pie": "La canción 'Revolting Children' refleja la valentía de Matilda y su lucha contra la opresión, energizando tanto al niño como al adulto.",
+     "rol": "abrir",
+     "armonia": 10
+    },
+    {
+     "id": "471417250",
+     "cancion": "When I Grow Up",
+     "artista": "Matilda the Musical Original Cast",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/5b/f2/e3/5bf2e355-4fad-76eb-f2f2-64df80dc0db3/mzaf_745581915715723179.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/12/d3/4c/12d34c4a-c9a9-a10d-487d-2dbb0714ce87/859706817814_cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/when-i-grow-up/471417216?i=471417250&uo=4",
+     "pie": "'When I Grow Up' inspira a soñar y a luchar por un futuro mejor, resonando con la valentía de Matilda.",
+     "rol": "profundizar",
+     "armonia": 10
+    },
+    {
+     "id": "1651697759",
+     "cancion": "School Song",
+     "artista": "Meesha Garbett, Sadie Victoria Lim & The Cast of Roald Dahl's Matilda ",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/7e/27/e0/7e27e059-bd30-6526-0270-093bb70c3ca2/mzaf_4209593968714172539.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/be/3d/69/be3d6915-653d-c45c-0077-1c626e78b539/196589602411.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/school-song/1651697754?i=1651697759&uo=4",
+     "pie": "La 'School Song' refuerza la idea de la identidad y la valentía en la lucha contra la opresión, apoyando el valor del cuento.",
+     "rol": "aterrizar",
+     "armonia": 9
+    },
+    {
+     "id": "1442462503",
+     "cancion": "Do You Hear the People Sing?",
+     "artista": "Aaron Tveit, Eddie Redmayne, Students & Les Misérables Cast",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c3/05/e3/c305e3ab-5f0a-09bc-bced-42a54c97be31/mzaf_14296610062806839879.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/9f/a4/11/9fa411eb-ee1f-9a67-101c-3197a9637244/00602537250028.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/do-you-hear-the-people-sing/1442461358?i=1442462503&uo=4",
+     "pie": "'Do You Hear the People Sing?' invita a la lucha y la resistencia, resonando con el espíritu de Matilda.",
+     "rol": "abrir",
+     "armonia": 7
+    },
+    {
+     "id": "1594677758",
+     "cancion": "Waiting On A Miracle",
+     "artista": "Stephanie Beatriz",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/49/4b/fd494ba9-0b17-6c17-d714-7ee5beff46a9/mzaf_17907062781142189431.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/4d/9a/944d9a8d-0549-f537-5706-5b083bd84a7d/21UM1IM38949.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/waiting-on-a-miracle/1594677532?i=1594677758&uo=4",
+     "pie": "'Waiting On A Miracle' refleja esperanza, pero su tono es más suave y menos enérgico que el de Matilda.",
+     "rol": "profundizar",
+     "armonia": 6
     }
    ],
    "musica_juez": "gpt-4o-mini"
+  },
+  {
+   "slug": "donde-viven-los-monstruos",
+   "catalogo": "kids",
+   "colores": [
+    "#B07EF1",
+    "#98E830",
+    "#7E13AE",
+    "#27650B"
+   ],
+   "textColors": [
+    "#FFFFFF",
+    "#000000",
+    "#FFFFFF",
+    "#FFFFFF"
+   ],
+   "es": {
+    "libro": "Donde viven los monstruos",
+    "autor": "Maurice Sendak",
+    "frases": [
+     "🕰 Piensa en un momento en que deseaste algo con fuerza. ¿Qué te enseñó esa experiencia?",
+     "🌌 ¿Te has sentido alguna vez como Max, perdido entre dos mundos?",
+     "👁 Imagina la isla donde los monstruos juegan y ríen, pero también donde el silencio se siente pesado.",
+     "🕯 La aventura comienza donde termina el miedo."
+    ],
+    "url": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/"
+   },
+   "en": {
+    "libro": "Donde viven los monstruos",
+    "autor": "Maurice Sendak",
+    "frases": [
+     "🗺 Picture a wild island, where imagination rules and monsters dance under a moonlit sky.",
+     "💫 Imagine the joy of twirling in the presence of wild things, yet yearning for the comfort of familiar home and the warmth of loved ones.",
+     "☀ To be king is to wield power, but true strength lies in love.",
+     "🕰 What adventures await you, and what truths will they reveal about home?"
+    ],
+    "url": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/en/"
+   },
+   "og": {
+    "es": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/og.jpg",
+    "en": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/og_en.jpg"
+   },
+   "full": {
+    "es": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/tarjeta.png",
+    "en": "https://app.triggui.com/kids/t/donde-viven-los-monstruos/tarjeta_en.png"
+   },
+   "musica": [
+    {
+     "id": "1653875938",
+     "cancion": "The Sorcerer's Apprentice",
+     "artista": "Cincinnati Pops Orchestra & Erich Kunzel",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/eb/a0/db/eba0db13-dd08-c854-351f-f4543cf55416/mzaf_886152921934852807.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/26/a2/a6/26a2a6fb-f216-1010-2df0-c65d8579154c/21CRGIM27733.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/the-sorcerers-apprentice/1653875933?i=1653875938&uo=4",
+     "pie": "La música de 'El aprendiz de brujo' invita a la aventura y la travesura, perfecta para despertar la curiosidad del niño.",
+     "rol": "abrir",
+     "armonia": 8
+    },
+    {
+     "id": "1726884832",
+     "cancion": "Rhapsody on a Theme of Paganini",
+     "artista": "HAUSER, London Symphony Orchestra, Robert Ziegler & Simon Rhodes",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/40/14/f14014e8-2965-dedd-532c-59edc081e300/mzaf_14174945241773006872.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a5/b1/04/a5b10476-5776-15ed-067a-bf722e2ec054/196871401043.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/rhapsody-on-a-theme-of-paganini/1726884619?i=1726884832&uo=4",
+     "pie": "Una pieza que evoca la grandeza de la imaginación, aunque su tono es más melancólico que alegre.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "1074367413",
+     "cancion": "Peter and the Wolf, Op. 67",
+     "artista": "Christopher Lee, English String Orchestra & Yehudi Menuhin",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music69/v4/c7/a2/50/c7a250f2-2a1b-87e8-20ab-6c301f62c068/mzaf_2303326531326416941.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/15/2f/1a/152f1a7d-62f4-3b1f-20b8-0a2d4f612758/190374077712.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/peter-and-the-wolf-op-67/1074367277?i=1074367413&uo=4",
+     "pie": "La interpretación orquestal ofrece un ambiente de aventura, ideal para acompañar la lectura.",
+     "rol": "profundizar",
+     "armonia": 7
+    }
+   ],
+   "musica_juez": "gpt-4o-mini+completar"
   },
   {
    "slug": "la-gran-fabrica-de-las-palabras",
@@ -1167,9 +2010,31 @@
      "pie": "La narración musical de Prokofiev aporta un sentido de aventura y conexión, aunque su duración puede distraer.",
      "rol": "profundizar",
      "armonia": 7
+    },
+    {
+     "id": "214996979",
+     "cancion": "Carnival of the Animals (Aquarium) [Featured in \"Days of Heaven\"]",
+     "artista": "Veron Handley & National Philharmonic Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ce/de/7a/cede7a83-0a5b-4840-5587-aab0af495700/mzaf_5057254978243953851.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/30/52/cb/3052cb11-8d2d-3715-ef5c-f8791b76c5e2/mzi.cwdcxown.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/us/album/carnival-of-the-animals-aquarium-featured-in-days-of-heaven/214995927?i=214996979&uo=4",
+     "pie": "El Aquarium es juguetón y ligero, ideal para abrir la imaginación, aunque no es del todo específico al cuento.",
+     "rol": "abrir",
+     "armonia": 7
+    },
+    {
+     "id": "1735499301",
+     "cancion": "Trepak (Russian Dance)",
+     "artista": "Martin Batchelar & Pyotr Ilyich Tchaikovsky",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/22/6f/48/226f48b1-2370-6b4a-5384-c27b25a1f8e1/mzaf_17452566080848437231.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7d/79/1a/7d791af5-25e5-bb72-ea71-e33f43456f00/5056467369919_cover.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/trepak-russian-dance/1735498963?i=1735499301&uo=4",
+     "pie": "La danza rusa de Tchaikovsky evoca un espíritu juguetón que puede conectar con la magia de las palabras.",
+     "rol": "abrir",
+     "armonia": 6
     }
    ],
-   "musica_juez": "gpt-4o-mini"
+   "musica_juez": "gpt-4o-mini+completar"
   },
   {
    "slug": "el-rey-leon",
@@ -1187,7 +2052,7 @@
     "#FFFFFF"
    ],
    "es": {
-    "libro": "El Rey Leon",
+    "libro": "El rey león",
     "autor": "Disney Books",
     "frases": [
      "🗺 Imagina el vasto reino que Simba debe proteger. Siente el peso de sus decisiones en cada paso que da.",
@@ -1198,7 +2063,7 @@
     "url": "https://app.triggui.com/kids/t/el-rey-leon/"
    },
    "en": {
-    "libro": "El Rey Leon",
+    "libro": "El rey león",
     "autor": "Disney Books",
     "frases": [
      "🕯 Every shadow has a source, and within it lies the truth of who we are.",
@@ -1331,9 +2196,42 @@
      "pie": "El 'Morning Mood' de Grieg despierta la alegría de la naturaleza, ideal para el espíritu de Heidi.",
      "rol": "abrir",
      "armonia": 8
+    },
+    {
+     "id": "6767130475",
+     "cancion": "Overture to The Barber of Seville",
+     "artista": "Armonie Symphony Orchestra",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/b3/b2/02b3b23d-510b-6e00-485f-1cfdacfe1cbd/mzaf_8868236713973797338.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cb/e2/59/cbe25937-72ae-cf12-fa4d-2e6635ed4d5f/1074280.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/overture-to-the-barber-of-seville/1896393323?i=6767130475&uo=4",
+     "pie": "La Obertura de Barber of Seville es animada y alegre, pero su conexión con el valor de la espiritualidad de Heidi es tenue.",
+     "rol": "aterrizar",
+     "armonia": 6
+    },
+    {
+     "id": "1565568350",
+     "cancion": "Piano Concerto No. 1 in E Minor, Op. 11: I. Allegro maestoso",
+     "artista": "Martha Argerich, London Symphony Orchestra & Claudio Abbado",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/7c/e5/057ce529-5974-4827-15cb-bb8c2b83ed93/mzaf_1944151296653832741.plus.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/61/d6/ba/61d6ba4d-4003-239f-f076-ac2e03a4a463/21UMGIM27495.rgb.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/piano-concerto-no-1-in-e-minor-op-11-i-allegro-maestoso/1565568179?i=1565568350&uo=4",
+     "pie": "El Concierto para piano de Chopin tiene momentos de ternura, pero su duración y complejidad pueden distraer.",
+     "rol": "profundizar",
+     "armonia": 6
+    },
+    {
+     "id": "381566227",
+     "cancion": "Piano Concerto No. 1 in E Minor, Op. 11 : I. Allegro maestoso",
+     "artista": "Arthur Rubinstein, London Symphony Orchestra & Sir John Barbirolli",
+     "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/ff/83/08/mzm.pvjhbgir.aac.p.m4a",
+     "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/16/fb/ad/mzi.ggpidlep.jpg/600x600bb.jpg",
+     "link": "https://music.apple.com/mx/album/piano-concerto-no-1-in-e-minor-op-11-i-allegro-maestoso/381566195?i=381566227&uo=4",
+     "pie": "La interpretación de Rubinstein es hermosa, pero su intensidad puede desviar la atención de la lectura.",
+     "rol": "profundizar",
+     "armonia": 6
     }
    ],
-   "musica_juez": "gpt-4o-mini"
+   "musica_juez": "gpt-4o-mini+completar"
   }
  ]
 }
