@@ -26,6 +26,7 @@ for (const lang of ['es', 'en']) {
   assert.strictEqual(textos.lang, lang, lang + ': idioma del alta');
   assert.ok(/perfil:'kids'/.test(t) && /source:'triggui_kids_form'/.test(t) && /lang:T\.lang/.test(t), lang + ': el alta no pide Kids');
   assert.ok(/id="k-hp" name="website"/.test(t) && /t0:String\(window\.__t0/.test(t), lang + ': falta el portón antibot');
+  assert.ok(t.includes("dt:String(window.__t0?Date.now()-window.__t0:'')"), lang + ': falta el tiempo medido con el reloj del teléfono (C844)');
   for (const id of ['k-nombre', 'k-apellido', 'k-correo', 'k-pais', 'k-tel', 'k-enviar'])
     assert.ok(t.includes(`id="${id}"`), lang + ': falta ' + id);
   ok(lang + ': el formulario da de alta en Kids, en ' + lang + ', contra el Apps Script de la portada, con su portón');

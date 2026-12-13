@@ -355,7 +355,7 @@ h1,h2,h3{font-family:var(--k-head);font-weight:600;letter-spacing:-.01em;margin:
     if(num.length!==10){aviso('⚠️ '+T.diez,'#ef4444',true);return}
     btn.disabled=true;btn.style.opacity='.75';btn.innerHTML='🌙 '+T.activando;
     var u=utm();
-    var cuerpo=new URLSearchParams({first_name:nombre,last_name:apellido,email:correo,phone:cod+num,source:'triggui_kids_form',perfil:'kids',lang:T.lang,website:(document.getElementById('k-hp')||{value:''}).value,t0:String(window.__t0||''),utm_source:u.source,utm_medium:u.medium,utm_campaign:u.campaign});
+    var cuerpo=new URLSearchParams({first_name:nombre,last_name:apellido,email:correo,phone:cod+num,source:'triggui_kids_form',perfil:'kids',lang:T.lang,website:(document.getElementById('k-hp')||{value:''}).value,t0:String(window.__t0||''),dt:String(window.__t0?Date.now()-window.__t0:''),utm_source:u.source,utm_medium:u.medium,utm_campaign:u.campaign});
     try{
       var r=await fetch(T.webapp,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:cuerpo.toString()});
       var d=await r.json().catch(function(){return{result:'new',first_name:nombre}});
