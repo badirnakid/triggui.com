@@ -1,5 +1,7 @@
 // C844 · Los cuatro formularios de triggui.com, en Chromium: mandan «t0» y «dt» (el tiempo con la página abierta,
 // medido con el reloj del propio teléfono: el antibot del cartero ya no compara dos relojes) y la trampa vacía.
+// Y al darse de alta avisan a Google Analytics: «lead_captured» en la portada y «lead_captured_kids» en Kids
+// (los eventos clave que cuenta Google Ads, C858, 13 de diciembre de 2026).
 // Correr: node scripts/prueba-formularios.cjs
 "use strict";
 const { chromium } = require("playwright");
@@ -48,6 +50,9 @@ const srv = http.createServer(function (req, res) {
     }
     await p.waitForTimeout(1500);
     const transcurrido = Date.now() - abierta;
+    const eventos = await p.evaluate(function () { return (window.dataLayer || []).filter(function (a) { return a && a[0] === "event"; }).map(function (a) { return a[1]; }); });
+    const alta = d[1] === "home" ? "lead_captured" : "lead_captured_kids";
+    assert.ok(eventos.indexOf(alta) >= 0, d[0] + ": sin el evento de alta «" + alta + "» (hubo: " + eventos.join(", ") + ")");
     assert.strictEqual(cuerpos.length, 1, d[0] + ": se esperaba un envío y hubo " + cuerpos.length);
     const q = new URLSearchParams(cuerpos[0]);
     const dt = Number(q.get("dt")), t0 = Number(q.get("t0"));
@@ -55,7 +60,7 @@ const srv = http.createServer(function (req, res) {
     assert.ok(dt >= 3000 && dt <= transcurrido + 3000, d[0] + ": dt fuera de rango: " + dt + " (página abierta unos " + transcurrido + " ms)");
     assert.strictEqual(q.get("website"), "", d[0] + ": la trampa debe ir vacía");
     assert.deepStrictEqual(errores, [], d[0] + ": errores de página");
-    console.log("  ✔ " + d[0] + ": t0 y dt=" + dt + " ms, la trampa vacía, sin errores");
+    console.log("  ✔ " + d[0] + ": t0 y dt=" + dt + " ms, la trampa vacía, el evento «" + alta + "», sin errores");
     bien++;
     await c.close();
   }
