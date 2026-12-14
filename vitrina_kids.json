@@ -65,7 +65,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/35/89/01/358901bd-b116-0500-781b-75cca1dc2ab8/mzaf_8405817139576538628.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/4c/24/da/4c24da09-e37f-4594-4b26-95b1e3ebb01c/886444957540.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-trooper-overture/944398649?i=944398827&uo=4",
-     "pie": "Un cello en modo rock que despierta con brío, aunque sin el alma del cuento de Dahl; buen arranque para el lector.",
+     "pie": "Un cello en modo rock que despierta con brío; buen arranque para el lector.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -87,7 +87,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f7/cb/9b/f7cb9b22-f7d8-5846-7c6f-a321d42bd84e/mzaf_4981477102708045506.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/4e/f9/40/4ef940fb-c98e-31f8-18d1-32d5712d0d76/1528.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/dvorak-slavonic-dances-re-scored/1833194565?i=1833194580&uo=4",
-     "pie": "Dvořák en versión crossover: brío de danza que despierta, aunque lejos del aire checo del libro.",
+     "pie": "Dvořák en versión crossover: brío de danza que despierta.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -180,7 +180,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/8c/da/768cda06-30d2-24e2-d4e3-ded5dab8dcd3/mzaf_4083848770993731158.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/ac/c8/7f/acc87fc3-7204-5c1b-8b2a-1172c4e28fb6/26UMGIM16751.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/pr%C3%A9ludes-book-1-cd-125-viii-la-fille-aux-cheveux-de/1887499248?i=1887499262&uo=4",
-     "pie": "Debussy íntimo y delicado; sostiene la voz bajita del adulto, aunque el vínculo con la luna es indirecto.",
+     "pie": "Debussy íntimo y delicado; sostiene la voz bajita del adulto.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -251,7 +251,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/00/5e/6c/005e6c5f-307b-7e25-69ff-8a6264efd4d0/mzaf_17610535271956024868.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/9e/e0/96/mzi.hbhckqnz.tif/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/en-la-cueva-del-rey-de-la-monta%C3%B1a-all%C3%A1-marcia-e-molto-marcato/337926050?i=337926171&uo=4",
-     "pie": "Marcha de Grieg, bonita y de tono oscuro; sirve al pulso de la selva pero no al brío del valor, así que solo queda a media altura.",
+     "pie": "Marcha de Grieg, bonita y misteriosa; sirve al pulso de la selva.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -333,7 +333,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/0d/a8/50/0da850d7-0a7e-ab24-19ef-eb056246d257/mzaf_5608152781154001618.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2e/b1/68/2eb168a9-85af-455b-9464-95a574b881a2/mzi.bwqlkzod.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/en-la-gruta-del-rey-de-la-monta%C3%B1a-op-23/402485301?i=402485422&uo=4",
-     "pie": "La Gruta del Rey de la Montaña tiene el juego de la amenaza que se vuelve travesura; el niño se enciende y el adulto sonríe ante el monstruo",
+     "pie": "La Gruta del Rey de la Montaña: el juego de la amenaza que se vuelve travesura; el niño se enciende y el adulto sonríe ante el monstruo.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -344,7 +344,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/11/42/a4/1142a48a-bec8-f77d-6d2c-84925f56bca5/mzaf_6758046469679013033.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/55/e4/ca/55e4cae4-7ba1-e368-3ffe-de124e97d85d/5054429146110.png/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/in-the-hall-of-the-mountain-king/1624838385?i=1624838386&uo=4",
-     "pie": "El Hall del Rey de la Montaña mantiene la tensión con humor de caricatura; el crescendo acompaña el suspenso del cuento sin oscurecer el cli",
+     "pie": "El Hall del Rey de la Montaña mantiene la tensión con humor de caricatura; el crescendo acompaña el suspenso sin oscurecer el clima.",
      "rol": "aterrizar",
      "armonia": 6
     }
@@ -530,7 +530,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/7f/0c/ff/7f0cff9d-60e2-b5e4-dffc-c7fea1f98f08/mzaf_10546212310433311054.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/ba/05/d0/ba05d08a-84bb-8ce3-64ca-d68a727e940d/889845353812.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/hungarian-rhapsody-no-2-s-244-2/1013869858?i=1013876849&uo=4",
-     "pie": "La Rapsodia Húngara No. 2 es vibrante, pero su complejidad puede no conectar con el cuento.",
+     "pie": "La Rapsodia Húngara No. 2 es vibrante.",
      "rol": "aterrizar",
      "armonia": 6
     }
@@ -683,7 +683,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/26/b5/49/26b5492b-7624-7833-c62e-4b136bde8bb9/mzaf_3114044044002934750.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/4d/09/2f/mzi.owcsioua.tif/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/el-barbero-de-sevilla-obertura-rossini/306376319?i=306376324&uo=4",
-     "pie": "La 'Obertura' de Rossini tiene un aire juguetón que puede resonar con las travesuras de Emil, aunque no siempre acompaña la lectura.",
+     "pie": "La 'Obertura' de Rossini tiene un aire juguetón que puede resonar con las travesuras de Emil.",
      "rol": "aterrizar",
      "armonia": 6
     },
@@ -694,7 +694,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/c0/50/06/c0500627-e1a2-8a49-f9ff-ccbc219026e3/mzaf_7743232785775200565.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/6f/db/74/6fdb7480-dc4c-8c93-0618-49771e532c40/cover_10138221.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/danza-del-hada-de-az%C3%BAcar/1395816969?i=1395817066&uo=4",
-     "pie": "La Danza del Hada de Azúcar tiene un aire de ternura, pero no logra encender el ánimo.",
+     "pie": "La Danza del Hada de Azúcar tiene un aire de ternura.",
      "rol": "aterrizar",
      "armonia": 6
     },
@@ -705,7 +705,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/6c/57/30/6c5730f2-628b-5c8a-8ac2-d6fbd1f9f4f9/mzaf_8873697786746851350.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9d/03/cd/9d03cdd2-9c3d-e8fc-64e8-70b40aae9d76/0.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/la-danza-del-hada-de-az%C3%BAcar/1615424314?i=1615424315&uo=4",
-     "pie": "La Danza del Hada de Azúcar sugiere magia, pero le falta chispa para el cuento.",
+     "pie": "La Danza del Hada de Azúcar sugiere magia.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -765,7 +765,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/1c/3e/1a1c3ef1-926e-880e-b8ad-d75fe2717b3b/mzaf_14102025561603908083.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/98/08/a7/9808a771-1a76-262a-0876-92ac36742bd2/196873163048.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/3-gymnop%C3%A9dies-no-1-lent-et-douloureux-olivia-belli-rework/1817177127?i=1817177304&uo=4",
-     "pie": "La pieza evoca una calma que puede ayudar a reflexionar sobre las emociones, pero su tono es algo genérico.",
+     "pie": "La pieza evoca una calma que puede ayudar a reflexionar sobre las emociones.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -776,7 +776,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/64/70/dd/6470dd69-cf3c-5e5e-606c-270889d601fb/mzaf_11807156349070631815.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/3a/e4/68/3ae46898-f42d-a7cc-1ac6-c983e9c1395e/5056495348887_1.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-swan/1579897247?i=1579898712&uo=4",
-     "pie": "El Cisne de Saint-Saëns aporta una calma que puede ayudar a reflexionar sobre las emociones, aunque es un poco melancólico.",
+     "pie": "El Cisne de Saint-Saëns aporta una calma que puede ayudar a reflexionar sobre las emociones.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -787,7 +787,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/05/fa/d8/05fad8dc-d5f8-c1e8-0e6e-d209872c55cf/mzaf_14850678145764148400.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/1f/00/d1/1f00d157-b20f-40bb-c7c3-932e7e08954d/887396506442.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/4-piezas-del-ballet-cascanueces-op-71-danza-del-hada/569988827?i=569988906&uo=4",
-     "pie": "La Danza del Hada de Azúcar es encantadora, pero su ritmo puede distraer de la lectura.",
+     "pie": "La Danza del Hada de Azúcar es encantadora.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -951,7 +951,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview60/v4/ee/8a/09/ee8a092d-a974-7bc7-0219-cf077bac1cbc/mzaf_6755437115656983930.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music60/v4/3f/c5/c2/3fc5c2eb-5bab-50dd-f5fa-644d19a96e52/880992143103_3000.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/powerhouse-carl-stalling-style/1111723971?i=1111724083&uo=4",
-     "pie": "Powerhouse (Carl Stalling Style) tiene un ritmo juguetón que puede captar la atención, aunque no es del todo adecuado para la lectura.",
+     "pie": "Powerhouse (Carl Stalling Style) tiene un ritmo juguetón que puede captar la atención.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -973,7 +973,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f8/42/36/f842369a-e906-0201-7859-ae0565d9765c/mzaf_4691844843002793432.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/339006385?i=339006390&uo=4",
-     "pie": "La Suite Peer Gynt trae un amanecer musical que despierta la curiosidad, aunque no es del todo vibrante.",
+     "pie": "La Suite Peer Gynt trae un amanecer musical que despierta la curiosidad.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -995,7 +995,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/93/d8/ca/93d8cae0-fcfc-2f04-583a-589157c99ca0/mzaf_15196330360910911556.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/8d/7f/fd/8d7ffd6d-1dca-7012-1859-0241a2a86033/7340027075005.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-barber-of-seville-overture/339006385?i=339006510&uo=4",
-     "pie": "La Obertura de \"El Barbero de Sevilla\" es alegre y juguetona, pero le falta un poco de chispa para encender la aventura.",
+     "pie": "La Obertura de \"El Barbero de Sevilla\" es alegre y juguetona.",
      "rol": "abrir",
      "armonia": 6
     }
@@ -1055,7 +1055,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/5a/81/4b/5a814b6d-dd83-d338-3b36-b55b41c81d1e/mzaf_563086674109014467.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/46/17/30/4617308e-15f3-c9cb-144c-0587d865ae58/880242699879.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/merrie-melodies-main-title/1705052105?i=1705052563&uo=4",
-     "pie": "La melodía de Merrie Melodies despierta curiosidad, aunque no se alinea del todo con el valor del cuento.",
+     "pie": "La melodía de Merrie Melodies despierta curiosidad.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -1066,7 +1066,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/21/68/d3/2168d3dd-f3ca-b970-07d3-31be8f95a753/mzaf_7493649900439542806.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/54/c5/b6/54c5b60c-71a6-3d04-b917-741bd5e21926/885288322828.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/man-lebt-nur-einmal-walzer-op-167-introduction-andantino/6802246456?i=6802246727&uo=4",
-     "pie": "El vals tiene un toque de sofisticación, pero carece de la calidez necesaria para el cuento.",
+     "pie": "El vals tiene un toque de sofisticación.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1077,7 +1077,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/c2/ad/41/c2ad41a2-e746-b4dd-49fa-dd1a1d2cda3b/mzaf_9350281355505641797.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/81/84/79/818479e6-106b-8190-eea8-63452e93a86b/23UMGIM41254.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/1440723920?i=1440723930&uo=4",
-     "pie": "La atmósfera de la pieza puede evocar un sentido de calma, pero no resuena con la esencia del cuento.",
+     "pie": "La atmósfera de la pieza puede evocar un sentido de calma.",
      "rol": "aterrizar",
      "armonia": 6
     }
@@ -1137,7 +1137,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/9b/42/af/9b42af5a-9267-7d5a-cfbf-6cbc1db2a83d/mzaf_9784870500151963877.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music2/v4/a6/51/d4/a651d482-483e-1737-f76c-9369134f9442/887845196293.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/guillermo-tell-obertura/597497795?i=597497806&uo=4",
-     "pie": "La Obertura de Guillermo Tell tiene un aire heroico, pero su tono puede no ser lo suficientemente vibrante para el ánimo del cuento.",
+     "pie": "La Obertura de Guillermo Tell tiene un aire heroico.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1148,7 +1148,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/91/18/41/9118410b-6b8d-e1ca-593d-5146e33864d1/mzaf_10236137682672945889.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/2e/b1/68/2eb168a9-85af-455b-9464-95a574b881a2/mzi.bwqlkzod.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/obertura-de-guillermo-tell-final/402485301?i=402485427&uo=4",
-     "pie": "La Obertura de Guillermo Tell (Final) tiene momentos de gran intensidad, pero no logra sostener el ánimo necesario para el cuento.",
+     "pie": "La Obertura de Guillermo Tell (Final) tiene momentos de gran intensidad.",
      "rol": "resonar",
      "armonia": 6
     },
@@ -1170,7 +1170,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/4c/4f/e8/4c4fe860-6f3c-323d-1593-8ca1b171f85e/mzaf_4223630909984704612.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music62/v4/83/16/83/831683d0-2dc7-0718-3318-5b0545191833/730099438711.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/peer-gynt-suite-no-1-op-46-i-morning-mood/1153732952?i=1153733088&uo=4",
-     "pie": "La Suite Peer Gynt evoca un ambiente de calma y reflexión, aunque no logra elevar el ánimo de manera contundente.",
+     "pie": "La Suite Peer Gynt evoca un ambiente de calma y reflexión.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1181,7 +1181,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/54/22/f6/5422f675-062b-f0ed-4ba8-87b7d519ad15/mzaf_5485807249208577924.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/74/db/55/74db5574-4939-e7ac-d62b-48d388cbe007/3760419360054.png/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-sorcerers-apprentice-transcr-for-piano-by/1784916344?i=1784916345&uo=4",
-     "pie": "La transcripción para piano de El Aprendiz de Hechicero es suave y envolvente, pero no eleva el ánimo como se espera.",
+     "pie": "La transcripción para piano de El Aprendiz de Hechicero es suave y envolvente.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -1345,7 +1345,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c5/6a/42/c56a42af-eee9-5c1f-1a56-cd788f8d424b/mzaf_15575165712703371996.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/e6/80/5a/e6805ad4-0f66-c82f-0310-0d055e385bd0/4040741090966.png/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/obertura-del-barbero-de-sevilla-de-rossini-en/1843178473?i=1843178698&uo=4",
-     "pie": "La Obertura en Tiempo de Polca aporta un aire juguetón, aunque su energía puede no ser suficiente para encender la lectura.",
+     "pie": "La Obertura en Tiempo de Polca aporta un aire juguetón.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -1438,7 +1438,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ee/33/56/ee335621-19a0-dd42-f4b5-b37c9fa2c7fb/mzaf_13691046910817788068.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/52/e4/91/52e49147-b72a-a5b4-6bdd-523fefa4ece9/12UMGIM58444.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/peer-gynt-suite-no-1-op-46-i-morning-mood/1440833431?i=1440834757&uo=4",
-     "pie": "La Suite Peer Gynt tiene un aire de calma que puede acompañar la lectura, aunque no es del todo vibrante.",
+     "pie": "La Suite Peer Gynt tiene un aire de calma que puede acompañar la lectura.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1449,7 +1449,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/ca/7d/3b/ca7d3b2c-c46b-4727-cefc-ca369ced29a2/mzaf_414399966585737600.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/5b/0b/b3/5b0bb39e-3e5d-1734-b758-0e3cc40c4c24/22CRGIM31964.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/the-flight-of-the-bumblebee-arr-t-newsom/1632309091?i=1632309103&uo=4",
-     "pie": "El Vuelo de la Abeja puede despertar la curiosidad, pero no logra conectar del todo con la valentía del cuento.",
+     "pie": "El Vuelo de la Abeja puede despertar la curiosidad.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -1460,7 +1460,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/21/ad/5b/21ad5bb3-b23c-4f7c-79e4-7a615d8ae063/mzaf_3658407109137206622.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/0d/39/e5/0d39e532-13f7-f600-ae63-8e5941622b39/dj.lgcyemkb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/flight-of-the-bumblebee/157977595?i=157977619&uo=4",
-     "pie": "El Vuelo de la Abeja es enérgico y puede resonar con la astucia, aunque no es del todo adecuado para la lectura.",
+     "pie": "El Vuelo de la Abeja es enérgico y puede resonar con la astucia.",
      "rol": "resonar",
      "armonia": 6
     },
@@ -1471,7 +1471,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/a2/67/46/a2674609-7a35-7fa6-4ff0-296081390c5d/mzaf_17652831450472968340.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music123/v4/9b/cc/03/9bcc03af-cd5a-fd95-37d6-3ee0a1fab27b/00028947909675.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/the-sorcerers-apprentice/1467969560?i=1467969708&uo=4",
-     "pie": "La magia de esta obra acompaña la astucia de Pulgarcito, aunque su duración puede hacer que el adulto pierda el hilo de la lectura.",
+     "pie": "La magia de esta obra acompaña la astucia de Pulgarcito.",
      "rol": "profundizar",
      "armonia": 7
     }
@@ -1531,7 +1531,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/c3/71/12/c371121e-b3aa-9caa-a4ee-adc22410b4b3/mzaf_7012273397368130746.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/97/f7/66/97f766c1-4aa7-6331-213b-2b27c3efc852/CY014.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/carnival-of-the-animals-il-cigno/1739855692?i=1739855702&uo=4",
-     "pie": "El Cisne de Saint-Saëns aporta una atmósfera de calma y belleza, aunque no es lo más vibrante para el cuento.",
+     "pie": "El Cisne de Saint-Saëns aporta una atmósfera de calma y belleza.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1542,7 +1542,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/2d/92/3e/2d923e64-7507-28e9-21a7-62c242066d0c/mzaf_13596696892110406656.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/23/cc/23/mzi.giwnaype.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-carnival-of-the-animals-the-swan/101266820?i=101266637&uo=4",
-     "pie": "El Cisne de Saint-Saëns evoca una sensación de transformación, aunque su ritmo es más suave que el clima del cuento.",
+     "pie": "El Cisne de Saint-Saëns evoca una sensación de transformación.",
      "rol": "resonar",
      "armonia": 6
     },
@@ -1553,7 +1553,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/fe/f6/3b/fef63b41-53c7-9590-7a31-ad0b4fc18669/mzaf_4786650316141239725.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/70/1a/20/mzi.wtonmyvf.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/the-nutcracker-suite-op-71a-ii-march/292471137?i=292471143&uo=4",
-     "pie": "La Marcha de El Cascanueces despierta la curiosidad, aunque su ritmo es un poco convencional.",
+     "pie": "La Marcha de El Cascanueces despierta la curiosidad.",
      "rol": "abrir",
      "armonia": 6
     }
@@ -1624,7 +1624,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/7c/6f/97/mzm.ngfivtda.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/e4/49/0f/mzi.uqupyaaz.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/overture-to-the-barber-of-seville/306149130?i=306149302&uo=4",
-     "pie": "Esta obertura es animada y divertida, pero no logra profundizar en la conexión emocional del cuento.",
+     "pie": "Esta obertura es animada y divertida.",
      "rol": "abrir",
      "armonia": 6
     },
@@ -1635,7 +1635,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f5/d0/ed/f5d0ed5b-8bf9-2b99-9097-147615e1991c/mzaf_7025914798563049924.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/f3/0c/28/mzi.sggsbity.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/eine-kleine-nachtmusik-k-525-i-allegro/344594410?i=344594512&uo=4",
-     "pie": "La interpretación de McFerrin añade un toque especial, aunque no alcanza la profundidad del canto auténtico del ruiseñor.",
+     "pie": "La interpretación de McFerrin añade un toque especial.",
      "rol": "resonar",
      "armonia": 7
     },
@@ -1646,7 +1646,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/4c/b2/a1/4cb2a1ee-d7f0-40e8-2809-3aa0da0b31f8/mzaf_1381224392751955746.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/f9/b5/d0/mzi.mubsgpgi.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/eine-kleine-nachtmusik-k-525-i-allegro/352321420?i=352321439&uo=4",
-     "pie": "La obra de Mozart es hermosa, pero su energía no se alinea con la soledad del emperador ni con el canto del ruiseñor.",
+     "pie": "La obra de Mozart es hermosa.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1657,7 +1657,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/fb/b2/8b/fbb28bd4-089c-ad40-508b-fdb9b247eafb/mzaf_11045837946987312279.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/c9/48/7b/c9487bdf-01dd-ad82-b84d-a952bb14d059/195081107660.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/eine-kleine-nachtmusik-k-525-i-allegro/1504110393?i=1504110656&uo=4",
-     "pie": "La pieza es encantadora, pero no logra transmitir la conexión emocional que se busca en el cuento.",
+     "pie": "La pieza es encantadora.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -1717,7 +1717,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/34/ef/6c/34ef6cec-4dd6-a4d4-d39a-38e9878c4599/mzaf_13275362379785356176.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f1/76/18/f1761850-2e10-3a4b-b88b-4ddbeda2323d/1582.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan/1738289934?i=1738289940&uo=4",
-     "pie": "La interpretación es delicada y aporta una atmósfera de reflexión, aunque no es del todo vibrante.",
+     "pie": "La interpretación es delicada y aporta una atmósfera de reflexión.",
      "rol": "profundizar",
      "armonia": 7
     },
@@ -1728,7 +1728,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/84/4a/02/844a0291-1491-8b66-c1b9-b55141e8bbd8/mzaf_3521835161597726355.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/c5/67/fa/c567fae4-59ae-5722-fa6b-db3966a3c35b/Cello_Fever_s_Candlelight_concert_v2_def.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/camille-saint-sa%C3%ABns-the-swan-le-cygne-carnival/1679912498?i=1679912807&uo=4",
-     "pie": "La melodía es suave y melancólica, pero no logra elevar el ánimo de manera significativa.",
+     "pie": "La melodía es suave y melancólica.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1750,7 +1750,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/fe/99/ab/fe99ab28-560f-50f9-87fa-d15515d38f8e/mzaf_7947317120428117604.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/39/a0/48/39a048f7-e214-c675-1c6f-bb976e2dac81/3701624510360.png/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/ann%C3%A9es-de-p%C3%A8lerinage-ii-s-161-no-6-sonetto-123-del/1728770529?i=1728770632&uo=4",
-     "pie": "La música tiene una belleza melancólica que puede resonar con la soledad del principito, aunque no es del todo animada.",
+     "pie": "La música tiene una belleza melancólica que puede resonar con la soledad del principito.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -1761,7 +1761,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/26/9e/81/269e81af-5282-264b-fd9b-39796bffcdb8/mzaf_161982003904641978.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/f2/d0/ef/f2d0efd5-fff0-4117-7a41-7c2f54570d02/886445531398.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/la-valse-m-72/1071923279?i=1071923703&uo=4",
-     "pie": "Una pieza clásica que invita a la reflexión, pero puede resultar un poco densa para el ánimo de un niño.",
+     "pie": "Una pieza clásica que invita a la reflexión.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -1865,7 +1865,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/fd/49/4b/fd494ba9-0b17-6c17-d714-7ee5beff46a9/mzaf_17907062781142189431.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/94/4d/9a/944d9a8d-0549-f537-5706-5b083bd84a7d/21UM1IM38949.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/waiting-on-a-miracle/1594677532?i=1594677758&uo=4",
-     "pie": "'Waiting On A Miracle' refleja esperanza, pero su tono es más suave y menos enérgico que el de Matilda.",
+     "pie": "'Waiting On A Miracle' refleja esperanza.",
      "rol": "profundizar",
      "armonia": 6
     }
@@ -1936,7 +1936,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/40/14/f14014e8-2965-dedd-532c-59edc081e300/mzaf_14174945241773006872.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a5/b1/04/a5b10476-5776-15ed-067a-bf722e2ec054/196871401043.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/rhapsody-on-a-theme-of-paganini/1726884619?i=1726884832&uo=4",
-     "pie": "Una pieza que evoca la grandeza de la imaginación, aunque su tono es más melancólico que alegre.",
+     "pie": "Una pieza que evoca la grandeza de la imaginación.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -2007,7 +2007,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music4/v4/1c/a1/e6/1ca1e629-2b0b-825a-201a-e57c0c17fb31/mzaf_6905568928532980844.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/d5/a9/9f/d5a99f25-e35a-1a92-e557-b2e5b5824d3e/0724356249752_1417x1417_300dpi.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/peter-and-the-wolf-op-67-complete-version/692062495?i=692062666&uo=4",
-     "pie": "La narración musical de Prokofiev aporta un sentido de aventura y conexión, aunque su duración puede distraer.",
+     "pie": "La narración musical de Prokofiev aporta un sentido de aventura y conexión.",
      "rol": "profundizar",
      "armonia": 7
     },
@@ -2018,7 +2018,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/ce/de/7a/cede7a83-0a5b-4840-5587-aab0af495700/mzaf_5057254978243953851.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/30/52/cb/3052cb11-8d2d-3715-ef5c-f8791b76c5e2/mzi.cwdcxown.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/us/album/carnival-of-the-animals-aquarium-featured-in-days-of-heaven/214995927?i=214996979&uo=4",
-     "pie": "El Aquarium es juguetón y ligero, ideal para abrir la imaginación, aunque no es del todo específico al cuento.",
+     "pie": "El Aquarium es juguetón y ligero, ideal para abrir la imaginación.",
      "rol": "abrir",
      "armonia": 7
     },
@@ -2204,7 +2204,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/02/b3/b2/02b3b23d-510b-6e00-485f-1cfdacfe1cbd/mzaf_8868236713973797338.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/cb/e2/59/cbe25937-72ae-cf12-fa4d-2e6635ed4d5f/1074280.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/overture-to-the-barber-of-seville/1896393323?i=6767130475&uo=4",
-     "pie": "La Obertura de Barber of Seville es animada y alegre, pero su conexión con el valor de la espiritualidad de Heidi es tenue.",
+     "pie": "La Obertura de El Barbero de Sevilla es animada y alegre.",
      "rol": "aterrizar",
      "armonia": 6
     },
@@ -2215,7 +2215,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/05/7c/e5/057ce529-5974-4827-15cb-bb8c2b83ed93/mzaf_1944151296653832741.plus.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/61/d6/ba/61d6ba4d-4003-239f-f076-ac2e03a4a463/21UMGIM27495.rgb.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/piano-concerto-no-1-in-e-minor-op-11-i-allegro-maestoso/1565568179?i=1565568350&uo=4",
-     "pie": "El Concierto para piano de Chopin tiene momentos de ternura, pero su duración y complejidad pueden distraer.",
+     "pie": "El Concierto para piano de Chopin tiene momentos de ternura.",
      "rol": "profundizar",
      "armonia": 6
     },
@@ -2226,7 +2226,7 @@
      "preview": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/ff/83/08/mzm.pvjhbgir.aac.p.m4a",
      "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/16/fb/ad/mzi.ggpidlep.jpg/600x600bb.jpg",
      "link": "https://music.apple.com/mx/album/piano-concerto-no-1-in-e-minor-op-11-i-allegro-maestoso/381566195?i=381566227&uo=4",
-     "pie": "La interpretación de Rubinstein es hermosa, pero su intensidad puede desviar la atención de la lectura.",
+     "pie": "La interpretación de Rubinstein es hermosa.",
      "rol": "profundizar",
      "armonia": 6
     }
