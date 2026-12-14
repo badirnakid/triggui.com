@@ -16,6 +16,11 @@
 //   6. «kids» o «adultos» (solo esa palabra, C477): cambia su perfil en la hoja por el puente
 //      (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con la liga del libro de
 //      esta semana de su perfil nuevo.
+//   7. «Quiero mi libro» (C849, opción A, go de Badir del 13 de diciembre de 2026): le manda al
+//      instante la tarjeta del libro de esta semana y un texto con su liga, la de probar gratis
+//      por correo y la de Kids. También «¡Hola! Quiero que el libro me encuentre», el mensaje ya
+//      escrito del botón de triggui.com. No toca la hoja: el permiso de WhatsApp se da en el
+//      formulario, como siempre. Si el catálogo no se lee, no contesta y le llega a Badir.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -143,7 +148,73 @@ export async function atenderMensaje(m) {
     if (palabra) return darDeBaja(tel, id, palabra);
     const perfil = palabraDePerfil(m.text.body);
     if (perfil) return cambiarPerfil(tel, id, perfil);
+    const pide = pideSuLibro(m.text.body);
+    if (pide) return contestarSuLibro(tel, id, pide);
   }
+}
+
+// C849 · «Quiero mi libro»: la tarjeta del libro de esta semana (el mismo del correo: el primero de la vista
+// del correo) y, después, el texto con sus ligas. Primero la imagen y luego el texto, para que lleguen en orden.
+// Si la imagen no sale, el texto sale igual: trae las ligas. Meta puede repetir el aviso: se contesta una vez.
+async function contestarSuLibro(tel, id, lang) {
+  const libro = await libroDeLaSemana();
+  if (!libro) { console.error('wa: «Quiero mi libro» sin catálogo; le llega a Badir en su app'); return; }
+  const en = lang === 'en' && tieneEn(libro);
+  const tarjeta = await armarPieza({ accion: 'tarjeta', cat: 'a', slug: libro._slug, lang: en ? 'en' : 'es' });
+  if (tarjeta) await mandar(tel, tarjeta);
+  const body = textoSuLibro(libro, en, await ligasDelLibro(libro, en));
+  if (await mandar(tel, { type: 'text', text: { preview_url: true, body } })) marcarAtendido(id);
+}
+
+// El libro de esta semana para adultos: el primero de contenido_manual.json, que es el que lee el correo.
+export async function libroDeLaSemana() {
+  const url = RAW + 'contenido_manual.json';
+  let c = cache.get(url);
+  if (!c || Date.now() - c.t > CACHE_MS) c = await cargarCatalogo(url);
+  const libro = c && c.libros[0];
+  return (libro && /^[a-z0-9-]{1,120}$/.test(String(libro._slug || ''))) ? libro : null;
+}
+
+// Las ligas de la tarjeta, la melodía y el video, con el mismo criterio que los botones del lunes: la página de la
+// melodía o del video si existe; si no, la tarjeta con su melodía o el video en YouTube. Sin melodía o sin video, nada.
+const MARCA_QUIERO = '?w=s&utm_content=quiero';   // la página la vuelve utm_source=whatsapp · utm_medium=sala
+export async function ligasDelLibro(libro, en) {
+  const ruta = APP + 't/' + libro._slug + '/';
+  const ligas = { tarjeta: ruta + (en ? 'en/' : '') + MARCA_QUIERO, melodia: '', video: '' };
+  if (musica(libro).length) {
+    ligas.melodia = (await existe(ruta + 'pieza/')) ? ruta + 'pieza/' + MARCA_QUIERO : ruta + (en ? 'en/' : '') + MARCA_QUIERO + '&p=1&m=0';
+  }
+  const v = videos(libro)[0];
+  if (v) ligas.video = (await existe(ruta + 'video/')) ? ruta + 'video/' + MARCA_QUIERO : 'https://youtu.be/' + v.id;
+  return ligas;
+}
+
+// El texto que sigue a la tarjeta: el libro, una liga por pieza que de verdad trae, probar gratis por correo y Kids.
+export function textoSuLibro(libro, en, ligas) {
+  const marca = '?utm_source=whatsapp&utm_medium=quiero';
+  const titulo = limpia((en && libro.titulo_en) || libro.titulo, 120);
+  const autor = limpia(libro.autor, 80);
+  const piezas = [(en ? 'The card: ' : 'La tarjeta: ') + ligas.tarjeta]
+    .concat(ligas.melodia ? [(en ? 'The melody: ' : 'La melodía: ') + ligas.melodia] : [],
+      ligas.video ? [(en ? 'The video: ' : 'El video: ') + ligas.video] : []).join('\n');
+  if (en) {
+    return '📚 This week\'s book: *' + titulo + '*' + (autor ? ', by ' + autor : '') + '.\n' + piezas + '\n\n' +
+      'Want one every week? Try it free by email: https://triggui.com/en/' + marca + '#form\n' +
+      'For kids: https://triggui.com/en/kids/' + marca;
+  }
+  return '📚 El libro de esta semana: *' + titulo + '*' + (autor ? ', de ' + autor : '') + '.\n' + piezas + '\n\n' +
+    '¿Uno cada semana? Pruébalo gratis por correo: https://triggui.com/' + marca + '#form\n' +
+    'Para niños: https://triggui.com/kids/' + marca;
+}
+
+// C849 · el mensaje ya escrito de los botones y anuncios («Quiero mi libro») y el del botón de triggui.com
+// («¡Hola! Quiero que el libro me encuentre»), con saludo, «por favor» o un emoji. Una frase distinta la contesta Badir.
+export function pideSuLibro(texto) {
+  const t = String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(hola )?(quiero (mi|un) libro( de (la|esta) semana)?|quiero que el libro me encuentre)( (por favor|porfa|gracias))?$/.test(t)) return 'es';
+  if (/^(hi |hello )?(i want (my|a) book( of the week)?|i want the book to find me)( please)?$/.test(t)) return 'en';
+  return '';
 }
 
 async function darDeBaja(tel, id, palabra) {

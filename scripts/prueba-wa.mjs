@@ -373,6 +373,73 @@ await prueba('C477, el puente tardó: Meta repite, el Apps Script da la misma re
   assert.strictEqual(aMeta().length, 1, 'y no se manda dos veces');
 });
 
+// C849 · «Quiero mi libro» (opción A): la tarjeta de esta semana y el texto con sus ligas; sin hoja.
+const LIBRO_S = Object.assign({}, LIBRO_A, { _slug: 'libro-de-la-semana', titulo: 'La semana', titulo_en: 'The week', autor: 'Ana Autora' });
+const RUTA_S = 'https://app.triggui.com/t/libro-de-la-semana/';
+const TEXTO_ES = '📚 El libro de esta semana: *La semana*, de Ana Autora.\n' +
+  'La tarjeta: ' + RUTA_S + '?w=s&utm_content=quiero\n' +
+  'La melodía: ' + RUTA_S + 'pieza/?w=s&utm_content=quiero\n' +
+  'El video: ' + RUTA_S + 'video/?w=s&utm_content=quiero\n\n' +
+  '¿Uno cada semana? Pruébalo gratis por correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form\n' +
+  'Para niños: https://triggui.com/kids/?utm_source=whatsapp&utm_medium=quiero';
+
+await prueba('C849, «Quiero mi libro»: primero la tarjeta del primer libro del correo, luego el texto; la hoja no se toca', async () => {
+  catalogoA = [LIBRO_S, LIBRO_A];
+  assert.strictEqual((await post(texto('Quiero mi libro'))).status, 200);
+  assert.deepStrictEqual(aMeta(), [
+    { messaging_product: 'whatsapp', recipient_type: 'individual', to: '5215511111111', type: 'image',
+      image: { link: RUTA_S + 'tarjeta.png', caption: '🌓 Segunda frase.' } },
+    { messaging_product: 'whatsapp', recipient_type: 'individual', to: '5215511111111', type: 'text', text: { preview_url: true, body: TEXTO_ES } }]);
+  assert.strictEqual(alPuente().length, 0, 'sin puente: no toca la hoja');
+  assert.ok(llamadas.some((l) => l.o.method === 'HEAD' && l.url === RUTA_S + 'pieza/'), 'mira la página de la melodía');
+  assert.ok(llamadas.some((l) => l.o.method === 'HEAD' && l.url === RUTA_S + 'video/'), 'mira la página del video');
+});
+
+await prueba('C849, las frases que la piden y las que no', async () => {
+  const si = ['Quiero mi libro', 'quiero mi libro 📚', 'Hola, quiero mi libro!', 'QUIERO MI LIBRO DE LA SEMANA', 'Quiero un libro porfa',
+    '¡Hola! Quiero que el libro me encuentre', 'quiero que el libro me encuentre.'];
+  const no = ['quiero mi libro de cocina', 'no quiero mi libro', 'hola', 'libro', '¿cuánto cuesta?', 'quiero mi libro y mi factura'];
+  for (const f of si) assert.strictEqual(wa.pideSuLibro(f), 'es', f);
+  for (const f of no) assert.strictEqual(wa.pideSuLibro(f), '', f);
+  assert.strictEqual(wa.pideSuLibro('I want my book'), 'en');
+  assert.strictEqual(wa.pideSuLibro('Hi, I want a book of the week please'), 'en');
+  await post(texto('¿cuánto cuesta?'));
+  assert.strictEqual(aMeta().length, 0, 'una frase distinta le llega a Badir');
+});
+
+await prueba('C849, en inglés: la tarjeta en inglés con su frase y el texto con las ligas en inglés', async () => {
+  catalogoA = [LIBRO_S];
+  await post(texto('I want my book'));
+  assert.deepStrictEqual(aMeta()[0].image, { link: RUTA_S + 'tarjeta_en.png', caption: 'Second phrase.' });
+  assert.strictEqual(aMeta()[1].text.body, '📚 This week\'s book: *The week*, by Ana Autora.\n' +
+    'The card: ' + RUTA_S + 'en/?w=s&utm_content=quiero\n' +
+    'The melody: ' + RUTA_S + 'pieza/?w=s&utm_content=quiero\n' +
+    'The video: ' + RUTA_S + 'video/?w=s&utm_content=quiero\n\n' +
+    'Want one every week? Try it free by email: https://triggui.com/en/?utm_source=whatsapp&utm_medium=quiero#form\n' +
+    'For kids: https://triggui.com/en/kids/?utm_source=whatsapp&utm_medium=quiero');
+});
+
+await prueba('C849, dice solo lo que el libro trae, y sin sus páginas usa las mismas salidas que los botones', async () => {
+  const solo = Object.assign({}, LIBRO_S, { autor: '', _musica: { candidatos: [] }, _video: { candidatos: [] } });
+  let l = await wa.ligasDelLibro(solo, false);
+  assert.deepStrictEqual(l, { tarjeta: RUTA_S + '?w=s&utm_content=quiero', melodia: '', video: '' });
+  assert.strictEqual(wa.textoSuLibro(solo, false, l).split('\n\n')[0], '📚 El libro de esta semana: *La semana*.\nLa tarjeta: ' + RUTA_S + '?w=s&utm_content=quiero');
+  hayPaginas = false;
+  l = await wa.ligasDelLibro(LIBRO_S, false);
+  assert.deepStrictEqual(l, { tarjeta: RUTA_S + '?w=s&utm_content=quiero', melodia: RUTA_S + '?w=s&utm_content=quiero&p=1&m=0', video: 'https://youtu.be/vid1' });
+});
+
+await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el aviso: se contesta una vez', async () => {
+  catalogoA = [];
+  await post(texto('Quiero mi libro'));
+  assert.strictEqual(aMeta().length, 0);
+  assert.ok(errores.some((e) => e.includes('sin catálogo')));
+  limpiar(); catalogoA = [LIBRO_S];
+  const c = texto('Quiero mi libro', 'wamid.REPETIDO');
+  await post(c); await post(c);
+  assert.strictEqual(aMeta().length, 2, 'la tarjeta y el texto, una sola vez');
+});
+
 const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', '..', 'triggui-app');
 const AS = path.join(APP_DIR, 'apps-script', 'Triggui WhatsApp.js');
 if (fs.existsSync(AS)) {
