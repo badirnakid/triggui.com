@@ -7,7 +7,8 @@ import assert from 'node:assert';
 const leer = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const portada = { es: leer('index.html'), en: leer('en/index.html') };
 const kids = { es: leer('kids/index.html'), en: leer('en/kids/index.html') };
-const webapp = portada.es.match(/const url="(https:\/\/script\.google\.com\/macros\/s\/[^"]+\/exec)"/)[1];
+const sitio = leer('sitio.js');
+assert.strictEqual((sitio.match(/https:\/\/script\.google\.com\/macros\/s\/[^']+\/exec/g) || []).length, 1, 'el Apps Script vive en un solo lugar');
 let n = 0;
 const ok = m => { n++; console.log('✔ ' + m); };
 
@@ -20,16 +21,19 @@ for (const lang of ['es', 'en']) {
     assert.ok(t.includes(`hreflang="${h}" href="https://triggui.com${u}"`), lang + ': hreflang ' + h);
   ok(lang + ': idioma, canónica y gemelas');
 
-  // El formulario: mismo Apps Script que la portada, perfil Kids, su idioma, el portón antibot.
-  const textos = JSON.parse(t.match(/var T = (\{.*?\});/)[1]);
-  assert.strictEqual(textos.webapp, webapp, lang + ': el formulario no va al mismo Apps Script que la portada');
-  assert.strictEqual(textos.lang, lang, lang + ': idioma del alta');
-  assert.ok(/perfil:'kids'/.test(t) && /source:'triggui_kids_form'/.test(t) && /lang:T\.lang/.test(t), lang + ': el alta no pide Kids');
-  assert.ok(/id="k-hp" name="website"/.test(t) && /t0:String\(window\.__t0/.test(t), lang + ': falta el portón antibot');
-  assert.ok(t.includes("dt:String(window.__t0?Date.now()-window.__t0:'')"), lang + ': falta el tiempo medido con el reloj del teléfono (C844)');
-  for (const id of ['k-nombre', 'k-apellido', 'k-correo', 'k-pais', 'k-tel', 'k-enviar'])
-    assert.ok(t.includes(`id="${id}"`), lang + ': falta ' + id);
-  ok(lang + ': el formulario da de alta en Kids, en ' + lang + ', contra el Apps Script de la portada, con su portón');
+  // El formulario: el código es el mismo de la portada (sitio.js), con perfil Kids; los planes, con la marca de Kids.
+  assert.ok(/<form id="k-forma" data-alta="kids"/.test(t) && t.includes('<script src="/sitio.js" defer></script>') && t.includes('<link rel="stylesheet" href="/sitio.css"/>'), lang + ': el formulario no usa sitio.js');
+  for (const c of ['trampa', 'nombre', 'apellido', 'correo', 'pais', 'tel', 'wa']) assert.ok(t.includes(`data-c="${c}"`), lang + ': falta el campo ' + c);
+  assert.ok(!/data-c="wa"[^>]*checked/.test(t), lang + ': la casilla de WhatsApp nace sin marcar');
+  assert.ok(/class="alta-estado" role="status"/.test(t), lang + ': falta dónde contestar');
+  ok(lang + ': el formulario da de alta en Kids con el mismo código que la portada, y la casilla de WhatsApp nace sin marcar');
+
+  const planes = t.slice(t.indexOf('<div id="planes">'), t.indexOf('class="tg-planes-pie"'));
+  assert.deepStrictEqual([...planes.matchAll(/<b>(\$[\d,]+)<\/b>/g)].map(m => m[1]), ['$129', '$149', '$1,490'], lang + ': los tres planes');
+  assert.deepStrictEqual([...planes.matchAll(/client_reference_id=([a-z-]+)/g)].map(m => m[1]), Array(3).fill('kids-' + lang), lang + ': la marca de Kids en las tres ligas');
+  assert.ok(t.includes('href="#planes"') && t.includes(`href="${lang === 'es' ? '/' : '/en/'}#planes"`), lang + ': la liga a sus planes y a los de adultos');
+  assert.ok(/id="tgPanel"/.test(t) && /TM-CHROME v3/.test(t), lang + ': el menú del teléfono no abre');
+  ok(lang + ': los tres planes con su liga de pago marcada, y el menú completo');
 
   // Las tarjetas del riel y la del héroe existen en el sitio.
   const imgs = [...t.matchAll(/src="(\/vit\/kids-[^"]+\.webp)"/g)].map(m => m[1]);

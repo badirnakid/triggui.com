@@ -8,7 +8,9 @@
 //      un pago cuenta como de Triggui solo si su monto en pesos está en STRIPE_TRIGGUI_MONTOS (si falta:
 //      $149, $1,490 al año, $129 y el plan viejo de $100).
 //   3. Traduce el aviso y lo pasa al Apps Script por el puente (action=stripe_puente):
-//        checkout.session.completed de una suscripción pagada, o invoice.paid de alta → alta
+//        checkout.session.completed de una suscripción pagada → alta (origen «sesion»), con la marca de la liga de pago:
+//          client_reference_id «kids-es», «kids-en», «adultos-es» o «adultos-en» → perfil e idioma de quien pagó
+//        invoice.paid de alta → alta (origen «factura»): no trae la marca, así que el Apps Script espera a la sesión
 //        invoice.paid del mes o de un cambio de plan → renovacion
 //        customer.subscription.deleted → baja (cancelada)
 //        customer.subscription.updated a «unpaid», «incomplete_expired» o «paused» → baja (sin pago o pausada)
@@ -96,6 +98,11 @@ export function planDe(centavos, moneda) {
 const pesos = (c) => (c === null || c === undefined || c === '' || !Number.isFinite(Number(c)) ? '' : (Number(c) / 100).toFixed(2));
 const idDe = (x) => (typeof x === 'string' ? x : String((x && x.id) || ''));   // el cliente o la suscripción pueden venir expandidos
 const fechaDe = (unix) => (Number(unix) > 0 ? new Date(Number(unix) * 1000).toISOString().slice(0, 10) : '');
+// La marca de la liga de pago (client_reference_id): qué página la abrió. Sin marca, o con otra cosa, los dos vacíos.
+export function marcaDe(ref) {
+  const m = /^(kids|adultos)(?:-(es|en))?$/.exec(String(ref || '').trim().toLowerCase());
+  return { perfil: m ? m[1] : '', idioma: (m && m[2]) || '' };
+}
 // Desde la versión 2025-03-31 de la API, la suscripción de una factura vive en parent.subscription_details.
 const suscripcionDeFactura = (f) => idDe(f.subscription) || idDe(((f.parent || {}).subscription_details || {}).subscription);
 
@@ -110,7 +117,7 @@ export function traducir(evento) {
       const datos = { email: c.email || o.customer_email || '', cliente: idDe(o.customer), suscripcion: idDe(o.subscription),
         monto: pesos(monto), moneda: o.currency || '' };
       if (!plan) return Object.assign({ tipo: 'ajeno' }, datos);   // no es un monto de Triggui: solo se le avisa a Badir
-      return Object.assign({ tipo: 'alta', nombre: c.name || '', tel: c.phone || '', plan }, datos);
+      return Object.assign({ tipo: 'alta', origen: 'sesion', nombre: c.name || '', tel: c.phone || '', plan }, marcaDe(o.client_reference_id), datos);
     }
     case 'invoice.paid': {
       const alta = MOTIVOS_DE_ALTA.includes(o.billing_reason);
@@ -118,7 +125,7 @@ export function traducir(evento) {
       const monto = o.subtotal ?? o.amount_paid;
       const plan = planDe(monto, o.currency);
       if (!plan) return null;   // de Trestme, no de Triggui
-      return { tipo: alta ? 'alta' : 'renovacion', email: o.customer_email || '', nombre: o.customer_name || '', tel: o.customer_phone || '',
+      return { tipo: alta ? 'alta' : 'renovacion', origen: 'factura', email: o.customer_email || '', nombre: o.customer_name || '', tel: o.customer_phone || '',
         cliente: idDe(o.customer), suscripcion: suscripcionDeFactura(o), plan, monto: pesos(monto), moneda: o.currency || '' };
     }
     case 'customer.subscription.deleted':

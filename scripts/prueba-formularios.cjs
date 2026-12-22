@@ -1,8 +1,7 @@
-// C844 · Los cuatro formularios de triggui.com, en Chromium: mandan «t0» y «dt» (el tiempo con la página abierta,
-// medido con el reloj del propio teléfono: el antibot del cartero ya no compara dos relojes) y la trampa vacía.
-// Y al darse de alta avisan a Google Analytics: «lead_captured» en la portada y «lead_captured_kids» en Kids
-// (los eventos clave que cuenta Google Ads, C858, 13 de diciembre de 2026).
-// Correr: node scripts/prueba-formularios.cjs
+// El alta desde las cuatro páginas (portada y Kids, en español y en inglés), en Chromium, con el Apps Script de mentira.
+// Qué manda (perfil, idioma, casilla, «t0» y «dt», la trampa vacía), qué contesta según lo que de verdad pasó, los
+// teléfonos como la gente los escribe o los pega, y que nunca diga «Listo» si no se pudo.
+// Correr: node scripts/prueba-formularios.cjs        (con Playwright a la mano: NODE_PATH=/opt/npm-tools/node_modules)
 "use strict";
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path"), assert = require("assert");
@@ -14,56 +13,108 @@ const srv = http.createServer(function (req, res) {
   if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { "Content-Type": TIPOS[path.extname(f)] || "application/octet-stream" }); fs.createReadStream(f).pipe(res);
 });
+const PAGINAS = [["/", "adultos", "es"], ["/en/", "adultos", "en"], ["/kids/", "kids", "es"], ["/en/kids/", "kids", "en"]];
+const boton = 'form[data-alta] button[type="submit"]', dato = function (n) { return 'form[data-alta] [data-c="' + n + '"]'; };
+
 (async function () {
   await new Promise(function (ok) { srv.listen(0, "127.0.0.1", ok); });
-  const base = "http://127.0.0.1:" + srv.address().port;
-  const b = await chromium.launch();
+  const base = "http://127.0.0.1:" + srv.address().port, b = await chromium.launch();
   let bien = 0;
-  for (const d of [["/", "home"], ["/en/", "home"], ["/kids/", "kids"], ["/en/kids/", "kids"]]) {
-    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "es-MX" });
-    const cuerpos = [], errores = [];
+  const ok = function (t) { bien++; console.log("  ✔ " + t); };
+
+  async function abre(ruta, contesta) {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: "es-MX" }), cuerpos = [], errores = [];
     await c.route("**/*", function (route) {
       const u = route.request().url();
-      if (u.startsWith(base)) return route.continue();
-      if (/script\.google\.com\/macros/.test(u) && route.request().method() === "POST") { cuerpos.push(route.request().postData() || ""); return route.fulfill({ status: 200, contentType: "application/json", body: '{"result":"new","first_name":"Ana","ok":true}' }); }
+      if (u.startsWith(base) || /cdn\.tailwindcss\.com/.test(u)) return route.continue();
+      if (/script\.google\.com\/macros/.test(u) && route.request().method() === "POST") {
+        cuerpos.push(new URLSearchParams(route.request().postData() || ""));
+        const r = contesta[Math.min(cuerpos.length, contesta.length) - 1];
+        return r === "red" ? route.abort() : r === "html" ? route.fulfill({ status: 200, contentType: "text/html", body: "<html>error</html>" }) : route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(r) });
+      }
       return route.abort();
     });
     const p = await c.newPage(); p.on("pageerror", function (e) { errores.push(String(e)); });
-    await p.goto(base + d[0], { waitUntil: "domcontentloaded" }); await p.waitForTimeout(1500);
-    const abierta = Date.now();
-    if (d[1] === "home") {
-      await p.fill("#fname", "Ana"); await p.fill("#lname", "Prueba"); await p.fill("#email", "ana@ejemplo.com"); await p.fill("#phone", "5512345678");
-      await p.waitForTimeout(3500);
-      await p.evaluate(function () { const f = document.querySelector('form[onsubmit*="handleCapture"]'); f.requestSubmit ? f.requestSubmit() : f.submit(); });
-    } else {
-      const campos = await p.evaluate(function () { return Array.from(document.querySelectorAll("#k-forma input, #k-forma select")).map(function (e) { return (e.id || e.name) + ":" + e.type; }); });
-      for (const campo of campos) {
-        const id = campo.split(":")[0], tipo = campo.split(":")[1];
-        if (id === "k-hp" || tipo === "hidden" || tipo === "checkbox" || tipo === "select-one") continue;
-        const v = /mail/i.test(id) ? "ana@ejemplo.com" : /tel|phone|num/i.test(id) || tipo === "tel" ? "5512345678" : /apell|last/i.test(id) ? "Prueba" : "Ana";
-        await p.fill("#" + id, v);
-      }
-      const casillas = await p.$$("#k-forma input[type=checkbox]");
-      for (const k of casillas) { try { await k.check(); } catch (e) {} }
-      await p.waitForTimeout(3500);
-      await p.evaluate(function () { const f = document.getElementById("k-forma"); f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); });
-    }
-    await p.waitForTimeout(1500);
-    const transcurrido = Date.now() - abierta;
-    const eventos = await p.evaluate(function () { return (window.dataLayer || []).filter(function (a) { return a && a[0] === "event"; }).map(function (a) { return a[1]; }); });
-    const alta = d[1] === "home" ? "lead_captured" : "lead_captured_kids";
-    assert.ok(eventos.indexOf(alta) >= 0, d[0] + ": sin el evento de alta «" + alta + "» (hubo: " + eventos.join(", ") + ")");
-    assert.strictEqual(cuerpos.length, 1, d[0] + ": se esperaba un envío y hubo " + cuerpos.length);
-    const q = new URLSearchParams(cuerpos[0]);
-    const dt = Number(q.get("dt")), t0 = Number(q.get("t0"));
-    assert.ok(t0 > 0, d[0] + ": sin t0");
-    assert.ok(dt >= 3000 && dt <= transcurrido + 3000, d[0] + ": dt fuera de rango: " + dt + " (página abierta unos " + transcurrido + " ms)");
-    assert.strictEqual(q.get("website"), "", d[0] + ": la trampa debe ir vacía");
-    assert.deepStrictEqual(errores, [], d[0] + ": errores de página");
-    console.log("  ✔ " + d[0] + ": t0 y dt=" + dt + " ms, la trampa vacía, el evento «" + alta + "», sin errores");
-    bien++;
-    await c.close();
+    await p.goto(base + ruta, { waitUntil: "domcontentloaded" }); await p.waitForFunction(function () { return !!window.TGSitio; });
+    return { c: c, p: p, cuerpos: cuerpos, errores: errores };
   }
+  async function llena(p, d) {
+    const v = Object.assign({ nombre: "Ana", apellido: "Prueba", correo: "ana@ejemplo.com", tel: "5512345678" }, d || {});
+    for (const n of ["nombre", "apellido", "correo", "tel"]) await p.fill(dato(n), v[n]);
+    if (v.pais) await p.selectOption(dato("pais"), v.pais);
+    if (v.wa) await p.check(dato("wa"));
+  }
+  const envia = function (p) { return p.click(boton); };
+  const estado = async function (p) { await p.waitForFunction(function () { const e = document.querySelector(".alta-estado"); return e && !e.hidden; }, null, { timeout: 15000 }); return p.textContent(".alta-estado"); };
+
+  for (const [ruta, perfil, lang] of PAGINAS) {
+    const E = await abre(ruta, [{ result: "new", first_name: "Ana", correo: true, wa: true, perfil: perfil }]);
+    assert.strictEqual(await E.p.isChecked(dato("wa")), false, ruta + ": la casilla nace sin marcar");
+    const abierta = Date.now(); await llena(E.p, { wa: true }); await envia(E.p);
+    const texto = await estado(E.p), transcurrido = Date.now() - abierta;
+    const eventos = await E.p.evaluate(function () { return (window.dataLayer || []).filter(function (a) { return a && a[0] === "event"; }).map(function (a) { return a[1]; }); });
+    assert.ok(eventos.indexOf(perfil === "kids" ? "lead_captured_kids" : "lead_captured") >= 0, ruta + ": sin su evento de alta (" + eventos.join(", ") + ")");
+    assert.strictEqual(E.cuerpos.length, 1, ruta + ": un solo envío");
+    const q = E.cuerpos[0], dt = Number(q.get("dt"));
+    assert.deepStrictEqual([q.get("perfil"), q.get("lang"), q.get("wa_ok"), q.get("phone"), q.get("website"), q.get("source")],
+      [perfil, lang, "1", "+525512345678", "", perfil === "kids" ? "triggui_kids_form" : "triggui_god_v18k_form"], ruta);
+    assert.ok(Number(q.get("t0")) > 0 && dt >= 3000 && dt <= transcurrido + 3000, ruta + ": t0 y dt (" + dt + "); a una persona rápida se le espera para que el antibot no la descarte");
+    assert.ok(texto.indexOf("ana@ejemplo.com") >= 0 && /WhatsApp/.test(texto), ruta + ": dice a dónde va: " + texto);
+    assert.ok(perfil === "kids" ? /cuento|story/.test(texto) : /libro|book/.test(texto), ruta + ": " + texto);
+    assert.deepStrictEqual(E.errores, [], ruta + ": errores de página");
+    await E.c.close(); ok(ruta + ": da de alta en " + perfil + " (" + lang + ") con su casilla, y dice «" + texto.slice(0, 60) + "…»");
+  }
+
+  // Lo que contesta, según lo que pasó. En ningún caso de falla dice «Listo», y los datos se quedan puestos.
+  const DICE = [
+    ["sin la casilla no promete WhatsApp", { result: "new", first_name: "Ana", correo: true, wa: false }, /✨ Listo, Ana/, /^Tu primer libro va a ana@ejemplo\.com\. Si no lo ves/, true],
+    ["sin cuota de correo, dice que va mañana", { result: "new", first_name: "Ana", correo: false, wa: true }, /✨ Listo, Ana/, /mañana temprano a ana@ejemplo\.com\. El de esta semana ya va a tu WhatsApp/, true],
+    ["ya estaba", { result: "already_active", first_name: "Ana", correo: false, wa: false }, /✓ Ya estás en Triggui, Ana/, /^Te llega cada lunes a ana@ejemplo\.com\.$/, true],
+    ["cambia de perfil", { result: "cambio", first_name: "Ana", correo: true, wa: false }, /✓ Listo, Ana: ahora te llegan los libros/, /en lugar de los cuentos de Kids/, true],
+    ["vuelve de una baja", { result: "reactivated", first_name: "Ana", correo: true, wa: false }, /de vuelta, Ana/, /El libro de esta semana va a ana@ejemplo\.com/, true],
+    ["vuelve y ya le llegó el de la semana", { result: "reactivated_capped", first_name: "Ana", correo: false, wa: false }, /de vuelta, Ana/, /ya te llegó\. El próximo va el lunes a ana@ejemplo\.com/, true],
+    ["error del servidor", { result: "error" }, /No se pudo/, /Tus datos siguen aquí/, false],
+    ["respuesta que no es JSON", "html", /No se pudo/, /Tus datos siguen aquí/, false],
+    ["sin red", "red", /No se pudo/, /Tus datos siguen aquí/, false]
+  ];
+  for (const [que, r, enBoton, enEstado, limpia] of DICE) {
+    const E = await abre("/", [r]); await llena(E.p); await envia(E.p);
+    const texto = await estado(E.p), btn = await E.p.textContent(boton);
+    assert.ok(enBoton.test(btn), que + ": botón «" + btn + "»"); assert.ok(enEstado.test(texto), que + ": «" + texto + "»");
+    if (!limpia) assert.ok(!/Listo/.test(btn + texto), que + ": dijo «Listo» sin haberlo logrado");
+    assert.strictEqual(await E.p.inputValue(dato("correo")), limpia ? "" : "ana@ejemplo.com", que + ": los datos");
+    await E.c.close();
+  }
+  ok("dice la verdad en los " + DICE.length + " casos: nunca «Listo» si no se pudo, y entonces los datos se quedan");
+
+  { const E = await abre("/", [{ result: "lock_timeout" }, { result: "new", first_name: "Ana", correo: true, wa: false }]);
+    await llena(E.p); await envia(E.p); await estado(E.p); assert.strictEqual(E.cuerpos.length, 2); assert.ok(/Listo/.test(await E.p.textContent(boton))); await E.c.close(); ok("si otra alta iba en ese momento, lo intenta una vez más sola"); }
+
+  for (const ruta of ["/", "/kids/"]) {
+    const E = await abre(ruta, [{ result: "trial_ended", correo: false, wa: false }]); await llena(E.p); await envia(E.p);
+    assert.ok(/Elige tu plan/.test(await estado(E.p))); await E.p.waitForTimeout(4200);
+    const arriba = await E.p.evaluate(function () { return Math.round(document.getElementById("planes").getBoundingClientRect().top - document.querySelector(".tg-head").getBoundingClientRect().bottom); });
+    assert.ok(Math.abs(arriba - 16) <= 2, ruta + ": lo deja en los planes (" + arriba + ")"); await E.c.close();
+  }
+  ok("si su prueba ya terminó, lo lleva a los planes, y cae exacto");
+
+  // Los teléfonos, como la gente los escribe, los pega o los pone el teléfono solo.
+  const TEL = [["+52", "+52 55 1234 5678", "+525512345678"], ["+52", "52 1 55 1234 5678", "+525512345678"], ["+52", "044 55 1234 5678", "+525512345678"], ["+52", "(55) 1234-5678", "+525512345678"],
+    ["+503", "7123 4567", "+50371234567"], ["+34", "0034 612 345 678", "+34612345678"], ["+44", "07911 123456", "+447911123456"], ["+54", "11 2345 6789", "+541123456789"], ["+57", "300 123 4567", "+573001234567"], ["+598", "099 123 456", "+59899123456"]];
+  for (const [pais, escrito, va] of TEL) {
+    const E = await abre("/", [{ result: "new", first_name: "Ana", correo: true, wa: false }]); await llena(E.p, { pais: pais, tel: escrito }); await envia(E.p); await estado(E.p);
+    assert.strictEqual(E.cuerpos[0].get("phone"), va, escrito); await E.c.close();
+  }
+  { const E = await abre("/", [{ result: "new" }]); await llena(E.p, { pais: "+34", tel: "5512345678" }); await envia(E.p); await E.p.waitForTimeout(300);
+    assert.ok(/Tu teléfono lleva 9 dígitos/.test(await E.p.textContent(boton))); assert.strictEqual(E.cuerpos.length, 0);
+    await E.p.waitForTimeout(2600); await E.p.fill(dato("tel"), "612345678"); await E.p.fill(dato("correo"), "ana@"); await envia(E.p); await E.p.waitForTimeout(300);
+    assert.ok(/Revisa tu correo/.test(await E.p.textContent(boton))); assert.strictEqual(E.cuerpos.length, 0); await E.c.close(); }
+  ok(TEL.length + " formas de escribir el teléfono llegan bien; uno incompleto o un correo a medias se dicen y no salen");
+
+  { const E = await abre("/kids/", [{ result: "new" }]);   // el menú del teléfono abre y cierra
+    await E.p.click(".tg-burger"); await E.p.waitForTimeout(500); assert.ok(await E.p.isVisible("#tgPanel a.tg-plink")); assert.strictEqual(await E.p.getAttribute(".tg-burger", "aria-expanded"), "true");
+    await E.p.keyboard.press("Escape"); await E.p.waitForTimeout(500); assert.strictEqual(await E.p.getAttribute(".tg-burger", "aria-expanded"), "false"); assert.deepStrictEqual(E.errores, []); await E.c.close(); ok("/kids/: el menú del teléfono abre y cierra"); }
+
   await b.close(); srv.close();
-  console.log("Todo en verde: " + bien + " formularios.");
-})().catch(function (e) { console.log("  ✘ " + (e && e.message || e)); process.exit(1); });
+  console.log("Todo en verde: " + bien + " grupos.");
+})().catch(function (e) { console.log("  ✘ " + (e && e.stack || e)); process.exit(1); });

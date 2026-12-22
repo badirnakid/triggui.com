@@ -236,10 +236,12 @@ h1,h2,h3{font-family:var(--k-head);font-weight:600;letter-spacing:-.01em;margin:
 @media (max-width:480px){.k-fila{grid-template-columns:1fr}.k-heroe h1{font-size:40px}.k-btn{width:100%}.k-sello{right:4%;top:6px;width:92px;height:92px}.k-forma{padding:28px 18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/sitio.css"/>
+<script src="/sitio.js" defer></script>
 </head>
 <body>
 <div class="k-estrellas" aria-hidden="true"></div>
-<header class="tg-head"><a class="tg-logo" href="/" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="87" height="24" /></a><nav class="tg-nav" aria-label="Principal"><a class="tg-link" href="https://app.triggui.com/espiral/" target="_blank" rel="noopener" data-es="Espiral" data-en="Spiral">Espiral</a><a class="tg-link" href="/en/kids/" data-es="Kids" data-en="Kids">Kids</a><a class="tg-link" href="/trigguift/" data-es="Trigguift" data-en="Trigguift">Trigguift</a><a class="tg-link" href="https://trestme.com" target="_blank" rel="noopener" data-es="Trestme" data-en="Trestme">Trestme</a><a class="tg-link" href="https://trestme.com/moonshot" target="_blank" rel="noopener" data-es="Moonshot" data-en="Moonshot">Moonshot</a><div class="tg-lang" role="group" aria-label="Idioma"><a href="/kids/" hreflang="es-MX" lang="es">Español</a><a href="/en/kids/" hreflang="en" lang="en" class="on">English</a></div><a class="tg-ask" href="https://app.triggui.com" target="_blank" rel="noopener" data-es="Entrar" data-en="Enter">Entrar</a></nav><button class="tg-burger" type="button" aria-expanded="false" aria-controls="tgPanel" aria-label="Abrir menu"><span></span><span></span></button></header>
+<header class="tg-head"><a class="tg-logo" href="/" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="87" height="24" /></a><nav class="tg-nav" aria-label="Main"><a class="tg-link" href="https://app.triggui.com/espiral/" target="_blank" rel="noopener" data-es="Espiral" data-en="Spiral">Spiral</a><a class="tg-link" href="/en/kids/" data-es="Kids" data-en="Kids">Kids</a><a class="tg-link" href="/trigguift/" data-es="Trigguift" data-en="Trigguift">Trigguift</a><a class="tg-link" href="https://trestme.com" target="_blank" rel="noopener" data-es="Trestme" data-en="Trestme">Trestme</a><a class="tg-link" href="https://trestme.com/moonshot" target="_blank" rel="noopener" data-es="Moonshot" data-en="Moonshot">Moonshot</a><div class="tg-lang" role="group" aria-label="Language"><a href="/kids/" hreflang="es-MX" lang="es">Español</a><a href="/en/kids/" hreflang="en" lang="en" class="on">English</a></div><a class="tg-ask" href="https://app.triggui.com" target="_blank" rel="noopener" data-es="Entrar" data-en="Enter">Enter</a></nav><button class="tg-burger" type="button" aria-expanded="false" aria-controls="tgPanel" aria-label="Open menu"><span></span><span></span></button></header><div class="tg-velo" id="tgVelo" aria-hidden="true"></div><div class="tg-panel" id="tgPanel"><a class="tg-plink" href="https://app.triggui.com/espiral/" target="_blank" rel="noopener" data-es="Espiral" data-en="Spiral">Spiral<small data-es="Tus ideas guardadas" data-en="Your saved ideas">Your saved ideas</small></a><a class="tg-plink" href="/en/kids/" data-es="Kids" data-en="Kids">Kids<small data-es="La señal para los niños de la casa" data-en="The signal for the kids at home">The signal for the kids at home</small></a><a class="tg-plink" href="/trigguift/" data-es="Trigguift" data-en="Trigguift">Trigguift<small data-es="Artesanía mexicana y un libro" data-en="Mexican craft and a book">Mexican craft and a book</small></a><a class="tg-plink" href="https://trestme.com" target="_blank" rel="noopener" data-es="Trestme" data-en="Trestme">Trestme<small data-es="El sistema de crecimiento" data-en="The growth system">The growth system</small></a><a class="tg-plink" href="https://trestme.com/moonshot" target="_blank" rel="noopener" data-es="Moonshot" data-en="Moonshot">Moonshot<small data-es="La decisión grande, pensada en frío" data-en="The big decision, thought through cold">The big decision, thought through cold</small></a><a class="tg-ask" href="https://app.triggui.com" target="_blank" rel="noopener" data-es="Entrar" data-en="Enter">Enter</a></div>
 <div class="k-envolver">
 <main>
 <section class="k-heroe">
@@ -292,26 +294,71 @@ h1,h2,h3{font-family:var(--k-head);font-weight:600;letter-spacing:-.01em;margin:
   </div>
 </section>
 
-<section class="k-seccion" id="empieza">
+<section class="k-seccion">
   <div class="k-contenedor">
-    <div class="k-forma">
+    <div class="k-forma" id="empieza">
       <h2>Start today, 28 days free</h2>
-      <form id="k-forma" aria-label="Form to try Triggui Kids" novalidate>
-        <input type="text" id="k-hp" name="website" class="k-oculto" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <form id="k-forma" data-alta="kids" onsubmit="return false" novalidate aria-label="Form to try Triggui Kids">
+        <input type="text" id="k-hp" data-c="trampa" name="website" class="k-oculto" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="k-fila">
-          <input class="k-campo" type="text" id="k-nombre" placeholder="First name" aria-label="First name" autocomplete="given-name" required>
-          <input class="k-campo" type="text" id="k-apellido" placeholder="Last name" aria-label="Last name" autocomplete="family-name" required>
+          <input class="k-campo" type="text" id="k-nombre" data-c="nombre" placeholder="First name" aria-label="First name" autocomplete="given-name">
+          <input class="k-campo" type="text" id="k-apellido" data-c="apellido" placeholder="Last name" aria-label="Last name" autocomplete="family-name">
         </div>
-        <input class="k-campo" type="email" id="k-correo" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <input class="k-campo" type="email" id="k-correo" data-c="correo" placeholder="Email" aria-label="Email" autocomplete="email" inputmode="email">
         <div class="k-tel">
-          <select class="k-campo" id="k-pais" aria-label="Country code"><option value="+52">🇲🇽 +52</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option><option value="+54">🇦🇷 +54</option><option value="+57">🇨🇴 +57</option><option value="+51">🇵🇪 +51</option><option value="+56">🇨🇱 +56</option><option value="+593">🇪🇨 +593</option><option value="+58">🇻🇪 +58</option><option value="+506">🇨🇷 +506</option><option value="+507">🇵🇦 +507</option><option value="+503">🇸🇻 +503</option><option value="+502">🇬🇹 +502</option><option value="+504">🇭🇳 +504</option><option value="+505">🇳🇮 +505</option><option value="+591">🇧🇴 +591</option><option value="+595">🇵🇾 +595</option><option value="+598">🇺🇾 +598</option><option value="+55">🇧🇷 +55</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option><option value="+33">🇫🇷 +33</option><option value="+39">🇮🇹 +39</option><option value="+351">🇵🇹 +351</option></select>
-          <input class="k-campo" type="tel" id="k-tel" placeholder="5512345678" aria-label="5512345678" inputmode="numeric" maxlength="10" autocomplete="tel-national" required>
+          <select class="k-campo" id="k-pais" data-c="pais" aria-label="Country code"><option value="+52">🇲🇽 +52</option><option value="+1">🇺🇸 +1</option><option value="+34">🇪🇸 +34</option><option value="+54">🇦🇷 +54</option><option value="+57">🇨🇴 +57</option><option value="+51">🇵🇪 +51</option><option value="+56">🇨🇱 +56</option><option value="+593">🇪🇨 +593</option><option value="+58">🇻🇪 +58</option><option value="+506">🇨🇷 +506</option><option value="+507">🇵🇦 +507</option><option value="+503">🇸🇻 +503</option><option value="+502">🇬🇹 +502</option><option value="+504">🇭🇳 +504</option><option value="+505">🇳🇮 +505</option><option value="+591">🇧🇴 +591</option><option value="+595">🇵🇾 +595</option><option value="+598">🇺🇾 +598</option><option value="+55">🇧🇷 +55</option><option value="+44">🇬🇧 +44</option><option value="+49">🇩🇪 +49</option><option value="+33">🇫🇷 +33</option><option value="+39">🇮🇹 +39</option><option value="+351">🇵🇹 +351</option></select>
+          <input class="k-campo" type="tel" id="k-tel" data-c="tel" placeholder="5512345678" aria-label="Phone" inputmode="tel" autocomplete="tel-national">
         </div>
+        <label class="alta-wa"><input type="checkbox" id="k-wa" data-c="wa"><span>Yes, Triggui: send me their first story on WhatsApp too. Just one, right now.</span></label>
         <button type="submit" id="k-enviar" class="k-btn k-btn-principal">Try it free for 28 days</button>
+        <p class="alta-estado" role="status" aria-live="polite" hidden></p>
       </form>
-      <p class="k-nota">No card needed. Unsubscribe anytime, from any email.</p>
-      <p class="k-despues">Then from $129 MXN a month. <a href="/en/#planes">See the plans</a>.</p>
+      <p class="k-nota">No card needed. Unsubscribe anytime, from any email. By trying it you accept the <a href="/privacy">privacy notice</a>.</p>
+      <p class="k-despues">Then from $129 MXN a month. <a href="#planes">See the plans</a>.</p>
     </div>
+  </div>
+</section>
+
+<section class="k-seccion">
+  <div class="k-contenedor">
+    <div id="planes">
+      <h2 class="k-titulo k-planes-t">Choose your plan</h2>
+      <div class="k-planes">
+        <article class="k-plan">
+          <h3>🌙 Monthly Basic</h3>
+          <p class="k-precio"><b>$129</b> MXN a month</p>
+          <ul>
+            <li>1 story a week, by email</li>
+            <li><b>The family's Spiral 🌀</b>: the stories they love most stay there</li>
+            <li>The Kids app, free</li>
+          </ul>
+          <a class="k-btn k-btn-suave" href="https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007?client_reference_id=kids-en&amp;utm_content=kids-en&amp;locale=en" data-plan="mensual_basico_kids" data-valor="129">Start</a>
+        </article>
+        <article class="k-plan k-plan-sol">
+          <span class="k-popular">Most popular</span>
+          <h3>⭐ Monthly Complete</h3>
+          <p class="k-precio"><b>$149</b> MXN a month</p>
+          <ul>
+            <li>2 stories a week, by email</li>
+            <li><b>Monday's story also on WhatsApp</b></li>
+            <li><b>The family's Spiral 🌀</b>: the stories they love most stay there</li>
+            <li>The Kids app, free</li>
+          </ul>
+          <a class="k-btn k-btn-principal" href="https://buy.stripe.com/8x2dRb4Zw6YkcuIbzf24003?client_reference_id=kids-en&amp;utm_content=kids-en&amp;locale=en" data-plan="mensual_kids" data-valor="149">Start now</a>
+        </article>
+        <article class="k-plan k-plan-cielo">
+          <h3>🎈 Annual Pro</h3>
+          <p class="k-precio"><b>$1,490</b> MXN a year</p>
+          <p class="k-ahorro"><s>$1,788</s> <b>You save $298</b></p>
+          <ul>
+            <li>Everything in the Complete plan</li>
+            <li><b>2 months free</b> (pay 10, get 12)</li>
+          </ul>
+          <a class="k-btn k-btn-suave" href="https://buy.stripe.com/00w7sN2Ro96s0M0fPv24004?client_reference_id=kids-en&amp;utm_content=kids-en&amp;locale=en" data-plan="anual_kids" data-valor="1490">Pay for the year</a>
+        </article>
+      </div>
+    </div>
+    <p class="tg-planes-pie">You pay on Stripe's secure page and everything arrives from Kids. Is it for you? <a href="/en/#planes">See the Triggui plans</a>.</p>
   </div>
 </section>
 
@@ -335,40 +382,6 @@ h1,h2,h3{font-family:var(--k-head);font-weight:600;letter-spacing:-.01em;margin:
 </main>
 </div>
 <footer class="tg-foot"><div class="tg-fgrid"><div class="tg-fbrand"><img src="/logo_trestme.png" alt="Trestme" width="150" height="28" /><p>E-commerce growth agency in Mexico, data first and AI native. Seven pieces, one system, read every night.</p></div><div><h4>The growth algorithm</h4><a href="https://trestme.com/en/insights">Insights</a><a href="https://trestme.com/en/brand">Brand</a><a href="https://trestme.com/en/paid-media">Paid Media</a><a href="https://trestme.com/en/ecommerce">Ecommerce</a><a href="https://trestme.com/en/b2b">B2B</a><a href="https://trestme.com/en/growth-strategy">Growth Strategy</a><a href="https://trestme.com/en/culture">Culture</a></div><div><h4>Contact</h4><a href="https://trestme.com/en/contact">Ask</a><a href="https://wa.me/5212224101402" target="_blank" rel="noopener">WhatsApp</a><a href="https://www.instagram.com/triggui/" target="_blank" rel="noopener">Instagram</a><a href="https://www.linkedin.com/company/trestme" target="_blank" rel="noopener">LinkedIn</a><a href="https://trestme.com/en#algo-loop">Methodology</a></div></div><div class="tg-fbar"><span>&copy; TRESTME CORP &middot; ALL RIGHTS RESERVED | 2026</span><span>triggui.com</span></div></footer>
-<script>
-(function(){
-  var T = {"lang": "en", "activando": "Activating…", "diez": "Phone: 10 digits", "completa": "Please fill in every field", "invalido": "Invalid email", "listo": "Done{n}. Check your inbox: their first story is on its way", "yaesta": "You're already in Triggui{n}. Check your inbox", "vuelta": "Welcome back{n}! Check your inbox", "webapp": "https://script.google.com/macros/s/AKfycby6OJhLRDItCPo6SonyFeX48mA4OqPEd84evMj_ektG7RT67VOL3CmYpr2QrfcKAKFN0w/exec"};
-  window.__t0 = Date.now();
-  function utm(){var p=new URLSearchParams(location.search);return{source:p.get('utm_source')||'direct',medium:p.get('utm_medium')||'none',campaign:p.get('utm_campaign')||'none'}}
-  function evento(n,v){try{if(typeof gtag!=='undefined')gtag('event',n,{event_category:'conversion',event_label:'kids',value:v||0,currency:'MXN'})}catch(e){}}
-  var tel=document.getElementById('k-tel');
-  if(tel){tel.addEventListener('input',function(e){e.target.value=e.target.value.replace(/\D/g,'').slice(0,10)});tel.addEventListener('paste',function(e){e.preventDefault();e.target.value=(e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'').slice(0,10)})}
-  var forma=document.getElementById('k-forma');
-  if(!forma)return;
-  forma.addEventListener('submit',async function(ev){
-    ev.preventDefault();
-    var btn=document.getElementById('k-enviar'),orig=btn.innerHTML;
-    function aviso(txt,fondo,regresa){btn.innerHTML=txt;btn.style.background=fondo||'';if(regresa)setTimeout(function(){btn.innerHTML=orig;btn.disabled=false;btn.style.opacity='1';btn.style.background=''},2600)}
-    var v=function(id){return(document.getElementById(id).value||'').trim()};
-    var nombre=v('k-nombre'),apellido=v('k-apellido'),correo=v('k-correo'),num=v('k-tel').replace(/\D/g,''),cod=document.getElementById('k-pais').value;
-    if(!nombre||!apellido||!correo||!num){aviso('⚠️ '+T.completa,'#ef4444',true);return}
-    if(num.length!==10){aviso('⚠️ '+T.diez,'#ef4444',true);return}
-    btn.disabled=true;btn.style.opacity='.75';btn.innerHTML='🌙 '+T.activando;
-    var u=utm();
-    var cuerpo=new URLSearchParams({first_name:nombre,last_name:apellido,email:correo,phone:cod+num,source:'triggui_kids_form',perfil:'kids',lang:T.lang,website:(document.getElementById('k-hp')||{value:''}).value,t0:String(window.__t0||''),dt:String(window.__t0?Date.now()-window.__t0:''),utm_source:u.source,utm_medium:u.medium,utm_campaign:u.campaign});
-    try{
-      var r=await fetch(T.webapp,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:cuerpo.toString()});
-      var d=await r.json().catch(function(){return{result:'new',first_name:nombre}});
-      var n=d.first_name?(T.lang==='en'?', '+d.first_name:', '+d.first_name):'';
-      btn.style.opacity='1';
-      if(d.result==='invalid_email'){aviso('⚠️ '+T.invalido,'#ef4444',true);return}
-      if(d.result==='already_active'){evento('lead_duplicate_kids',0);aviso('✓ '+T.yaesta.replace('{n}',n),'linear-gradient(135deg,#5EE6C0,#6EC6FF)')}
-      else if(d.result==='reactivated'||d.result==='reactivated_capped'){evento('lead_reactivated_kids',50);aviso('🌙 '+T.vuelta.replace('{n}',n),'linear-gradient(135deg,#FFC83D,#FF6B4A)')}
-      else{evento('lead_captured_kids',100);aviso('✨ '+T.listo.replace('{n}',n),'linear-gradient(135deg,#5EE6C0,#FFC83D)')}
-      setTimeout(function(){['k-nombre','k-apellido','k-correo','k-tel'].forEach(function(id){document.getElementById(id).value=''});btn.innerHTML=orig;btn.disabled=false;btn.style.background=''},4200);
-    }catch(e){aviso('✨ '+T.listo.replace('{n}',''),'linear-gradient(135deg,#5EE6C0,#FFC83D)');console.warn('Triggui Kids',e)}
-  });
-})();
-</script>
+<script>/* TM-CHROME v3 */(function(){var B=document.querySelector(".tg-burger"),P=document.getElementById("tgPanel"),V=document.getElementById("tgVelo"),H=document.querySelector(".tg-head");var y=0,abierto=false;function bloquea(){y=window.pageYOffset||document.documentElement.scrollTop;document.body.style.position='fixed';document.body.style.top=(-y)+'px';document.body.style.left='0';document.body.style.right='0';document.body.style.width='100%';}function libera(){var R=document.documentElement,sb=R.style.scrollBehavior;R.style.scrollBehavior='auto';document.body.style.position='';document.body.style.top='';document.body.style.left='';document.body.style.right='';document.body.style.width='';window.scrollTo(0,y);R.style.scrollBehavior=sb;}function abre(v){if(!B||!P)return;if(v===abierto)return;abierto=v;B.setAttribute('aria-expanded',String(v));B.setAttribute('aria-label',v?'Close menu':'Open menu');P.classList.toggle('open',v);if(V)V.classList.toggle('open',v);if(v){bloquea();P.scrollTop=0;}else{libera();}}if(B){B.addEventListener('click',function(e){e.preventDefault();abre(!abierto);});}if(V){V.addEventListener('click',function(){abre(false);});V.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});}if(P){P.addEventListener('click',function(e){var a=e.target.closest('a');if(a){abre(false);return;}if(e.target===P)abre(false);});}document.addEventListener('keydown',function(e){if(e.key==='Escape')abre(false);});var mq=window.matchMedia('(min-width:1341px)');var onMq=function(e){if(e.matches)abre(false);};if(mq.addEventListener)mq.addEventListener('change',onMq);else mq.addListener(onMq);var tick=false;function scr(){var s=window.pageYOffset||document.documentElement.scrollTop;if(H)H.classList.toggle('is-flotando',s>4);tick=false;}window.addEventListener('scroll',function(){if(!tick){tick=true;window.requestAnimationFrame(scr);}},{passive:true});scr();})();</script>
 </body>
 </html>

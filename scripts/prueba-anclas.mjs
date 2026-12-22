@@ -1,0 +1,53 @@
+// Dónde caen las ligas a los planes, al formulario y a la Espiral en las cuatro páginas (pedido de Badir, 21 de diciembre
+// de 2026: «que cuando algún link dirige a los planes el scroll le atine perfectamente»). Antes caía hasta dos pantallas
+// arriba en Chrome y en iPhone, porque la página crece después del salto.
+//   · Por liga directa (/#planes) y tocando una liga dentro de la página, en teléfono y en computadora.
+//   · Con la vitrina lenta (3 segundos): la página crece tarde y el destino no se mueve.
+//   · Si la persona se mueve, se suelta; al regresar con «atrás», se queda donde estaba.
+// Uso: node scripts/prueba-anclas.mjs [base] [motores]     (sin base, sirve esta carpeta; motores: chromium,webkit,firefox)
+import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(process.env.NODE_PATH ? process.env.NODE_PATH.replace(/\/?$/, '/') : import.meta.url);
+const pw = require('playwright');
+const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
+let base = process.argv[2] || '', srv = null;
+if (!base) {
+  srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u.endsWith('/')) u += 'index.html'; const f = path.join(RAIZ, u);
+    if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+  await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + srv.address().port;
+}
+const DIRECTAS = [['/', 'planes', 16], ['/en/', 'planes', 16], ['/kids/', 'planes', 16], ['/en/kids/', 'planes', 16], ['/', 'form', 16], ['/kids/', 'empieza', 16], ['/', 'espiral', -40]];
+const TOQUES = [['/', '#espiral a[href="#planes"]', 'planes'], ['/', '.live-badge[href="#form"]', 'form'], ['/kids/', '.k-despues a[href="#planes"]', 'planes'], ['/kids/', '.k-heroe a[href="#empieza"]', 'empieza']];
+const donde = id => Math.round(document.getElementById(id).getBoundingClientRect().top - document.querySelector('.tg-head').getBoundingClientRect().bottom);   // aire bajo la cabecera
+let n = 0; const ok = t => { n++; console.log('✔ ' + t); };
+for (const motor of (process.argv[3] || 'chromium').split(',')) {
+  const b = await pw[motor].launch();
+  for (const [w, h] of [[390, 844], [1280, 800], [1440, 900]]) {
+    const tel = w < 600 && motor !== 'firefox', c = await b.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', isMobile: motor === 'firefox' ? undefined : tel, hasTouch: motor === 'firefox' ? undefined : tel });
+    const abre = async (ruta, lento) => { const p = await c.newPage(); if (lento) await p.route('**/vitrina.json', async r => { await new Promise(x => setTimeout(x, lento)); try { await r.continue(); } catch {} }); await p.goto(base + ruta, { waitUntil: 'load', timeout: 60000 }); return p; };
+    for (const [ruta, id, aire] of DIRECTAS) for (const lento of ruta.includes('kids') ? [0] : [0, 3000]) {
+      const p = await abre(ruta + '#' + id, lento); await p.waitForTimeout(lento + 2600); const d = await p.evaluate(donde, id);
+      assert.ok(Math.abs(d - aire) <= 2, `${motor} ${w}: ${ruta}#${id}${lento ? ' con la vitrina lenta' : ''} queda a ${d} de la cabecera, y va a ${aire}`); await p.close();
+    }
+    for (const [ruta, sel, id] of TOQUES) {
+      const p = await abre(ruta); await p.waitForTimeout(400); await p.evaluate(s => document.querySelector(s).click(), sel); await p.waitForTimeout(3200); const d = await p.evaluate(donde, id);
+      assert.ok(Math.abs(d - 16) <= 2, `${motor} ${w}: tocar ${sel} en ${ruta} deja ${id} a ${d}`); await p.close();
+    }
+    ok(`${motor} ${w}x${h}: ${DIRECTAS.length} ligas directas (también con la vitrina lenta) y ${TOQUES.length} toques caen exactos`);
+    if (w === 1280) {
+      const p = await abre('/#planes', 3000); await p.waitForTimeout(500); await p.mouse.move(600, 400); await p.mouse.wheel(0, 700); await p.waitForTimeout(700);
+      const a = await p.evaluate(() => scrollY); await p.waitForTimeout(3600); const z = await p.evaluate(donde, 'planes');
+      assert.ok(z < -300, `${motor}: la persona bajó y la página la regresó a los planes (${z})`);
+      await p.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' })); await p.waitForTimeout(400);
+      await p.goto(base + '/kids/', { waitUntil: 'load' }); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(5500);
+      const y = await p.evaluate(() => scrollY); assert.ok(Math.abs(y - 300) < 60, `${motor}: al regresar con «atrás» debía quedarse donde estaba (300) y quedó en ${y}`);
+      await p.close(); ok(`${motor}: si la persona se mueve, se suelta (iba en ${a}); con «atrás», se queda donde estaba`);
+    }
+    await c.close();
+  }
+  await b.close();
+}
+if (srv) srv.close();
+console.log(n + ' pruebas en verde');

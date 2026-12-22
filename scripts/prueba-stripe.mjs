@@ -90,8 +90,33 @@ await prueba('el pago completado de una suscripción: alta con correo, nombre, t
   assert.strictEqual((await post(cuerpo)).status, 200);
   const p = alPuente()[0];
   assert.deepStrictEqual(p, { action: 'stripe_puente', clave: ENV.STRIPE_PUENTE_CLAVE, evento: JSON.parse(cuerpo).id, tipo: 'alta',
+    origen: 'sesion', perfil: '', idioma: '',
     email: 'ana@x.com', nombre: 'Ana Pérez', tel: '+525511111111', cliente: 'cus_ANA123', suscripcion: 'sub_ANA123', plan: '149',
     monto: '149.00', moneda: 'mxn' });
+});
+
+await prueba('la marca de la liga de pago: la página donde pagó dice el perfil y el idioma; otra cosa se ignora; la factura no la trae', async () => {
+  const casos = [['kids-es', 'kids', 'es'], ['kids-en', 'kids', 'en'], ['adultos-es', 'adultos', 'es'], ['adultos-en', 'adultos', 'en'], ['kids', 'kids', ''],
+    ['KIDS-ES', 'kids', 'es'], [null, '', ''], ['pedido_123', '', ''], ['kids-fr', '', ''], ['kids-es-otro', '', '']];
+  for (const [ref] of casos) await post(evento('checkout.session.completed', Object.assign({}, SESION, { client_reference_id: ref })));
+  await post(evento('invoice.paid', Object.assign({}, FACTURA, { billing_reason: 'subscription_create' })));
+  const p = alPuente();
+  assert.deepStrictEqual(p.slice(0, casos.length).map((x) => [x.tipo, x.origen, x.perfil, x.idioma]), casos.map(([, a, b]) => ['alta', 'sesion', a, b]));
+  const f = p[casos.length];
+  assert.deepStrictEqual([f.tipo, f.origen, f.perfil, f.idioma], ['alta', 'factura', undefined, undefined]);
+});
+
+await prueba('las ligas de pago de las cuatro páginas llevan la marca de SU página, y el aviso la entiende', async () => {
+  const { readFileSync } = await import('fs');
+  const LIGAS = ['7sYeVfgIebeAbqEdHn24007', '8x2dRb4Zw6YkcuIbzf24003', '00w7sN2Ro96s0M0fPv24004'];
+  for (const [pagina, marca, idioma] of [['index.html', 'adultos-es', 'es-419'], ['en/index.html', 'adultos-en', 'en'], ['kids/index.html', 'kids-es', 'es-419'], ['en/kids/index.html', 'kids-en', 'en']]) {
+    const hay = [...readFileSync(path.join(AQUI, '..', pagina), 'utf8').matchAll(/href="(https:\/\/buy\.stripe\.com\/[^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, '&')));
+    assert.deepStrictEqual(hay.map((u) => u.pathname.slice(1)), LIGAS, pagina + ': las tres ligas, en orden');
+    for (const u of hay) {
+      assert.deepStrictEqual([u.searchParams.get('client_reference_id'), u.searchParams.get('utm_content'), u.searchParams.get('locale')], [marca, marca, idioma], pagina);
+      assert.deepStrictEqual(st.marcaDe(u.searchParams.get('client_reference_id')), { perfil: marca.split('-')[0], idioma: marca.split('-')[1] });
+    }
+  }
 });
 
 await prueba('lo que no es de la suscripción no llega al puente: pago suelto, sesión sin pagar, factura suelta, otros avisos y JSON roto', async () => {

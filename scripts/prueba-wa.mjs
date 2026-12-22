@@ -440,7 +440,7 @@ await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el
   assert.strictEqual(aMeta().length, 2, 'la tarjeta y el texto, una sola vez');
 });
 
-const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', '..', 'triggui-app');
+const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app');   // las dos carpetas, una junto a la otra
 const AS = path.join(APP_DIR, 'apps-script', 'Triggui WhatsApp.js');
 if (fs.existsSync(AS)) {
   await prueba('mismo criterio que el Apps Script: melodías, videos, inglés y la carga de cada botón', async () => {
