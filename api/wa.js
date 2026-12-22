@@ -1,26 +1,33 @@
 // ═══════════════════════════════════════════════════════════
-// 💬 /api/wa · las respuestas del WhatsApp de los lunes
+// 💬 /api/wa · las respuestas del WhatsApp de Triggui
 // ═══════════════════════════════════════════════════════════
-// Meta avisa aquí cuando alguien toca un botón de la plantilla del lunes, cuando
-// escribe y cuando un mensaje se entrega, se lee o falla. Lo que hace:
-//   1. «La tarjeta», «La melodía», «El video»: le manda esa pieza, igual que la sala
-//      de envío (/wa), dentro de la conversación que abrió el toque: sin plantilla.
-//   2. «BAJA» o «STOP» (solo esa palabra): marca la baja en la hoja por el puente del
-//      Apps Script y, si quedó marcada, se lo confirma. Si no se pudo por una falla
+// Meta avisa aquí cuando alguien toca un botón, cuando escribe y cuando un mensaje se
+// entrega, se lee o falla. Lo que hace (rehecho el 22 de diciembre de 2026, encargo de
+// Badir de las 7:23: que dé ganas de tocar y que nunca sea lo mismo):
+//   1. Un botón de la plantilla del lunes (tarjeta, melodía o video): manda esa pieza y,
+//      después, otro mensaje con una frase nueva del libro y los botones de lo que falta
+//      por ver, y «Quiero el libro», que lleva a la tienda. Van dentro de la conversación
+//      que abrió el toque: sin plantilla. Las palabras de los botones cambian con el libro.
+//   2. AJUSTES (o SETTINGS): cómo está la persona y los botones que le sirven: pasar a Kids
+//      o a adultos, un mes de pausa o ya no recibirlos.
+//   3. «BAJA» o «STOP», escrita o con el botón: marca la baja en la hoja por el puente del
+//      Apps Script en ese momento, sin preguntar «¿estás seguro?», y la confirmación trae
+//      «Fue sin querer», que la regresa a como estaba. Si no se pudo por una falla
 //      pasajera, contesta 500 para que Meta repita el aviso más tarde.
-//   3. Entregado, leído, fallido y cada botón: los anota en la hoja para el resumen.
-//   4. user_preferences (C485): quien deja de aceptar el marketing desde el menú de
+//   4. Entregado, leído, fallido y cada botón: los anota en la hoja para el resumen.
+//   5. user_preferences (C485): quien deja de aceptar el marketing desde el menú de
 //      WhatsApp queda de baja en la hoja; si lo vuelve a aceptar, solo se anota.
-//   5. message_template_status_update (C485): si Meta pausa, desactiva, marca o rechaza
+//   6. message_template_status_update (C485): si Meta pausa, desactiva, marca o rechaza
 //      una plantilla nuestra (triggui_…), el Apps Script le escribe a Badir.
-//   6. «kids» o «adultos» (solo esa palabra, C477): cambia su perfil en la hoja por el puente
-//      (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con la liga del libro de
-//      esta semana de su perfil nuevo.
-//   7. «Quiero mi libro» (C849, opción A, go de Badir del 13 de diciembre de 2026): le manda al
-//      instante la tarjeta del libro de esta semana y un texto con su liga, la de probar gratis
-//      por correo y la de Kids. También «¡Hola! Quiero que el libro me encuentre», el mensaje ya
-//      escrito del botón de triggui.com. No toca la hoja: el permiso de WhatsApp se da en el
-//      formulario, como siempre. Si el catálogo no se lee, no contesta y le llega a Badir.
+//   7. «kids» o «adultos» (esa palabra o su botón, C477): cambia su perfil en la hoja por el
+//      puente (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con su libro de
+//      esta semana.
+//   8. «Quiero mi libro» (C849, opción A, go de Badir del 13 de diciembre de 2026): le manda al
+//      instante la tarjeta del libro de esta semana y botones para seguir, uno de ellos con el
+//      de niños, y la liga de probar gratis. También «¡Hola! Quiero que el libro me encuentre»,
+//      el mensaje ya escrito del botón de triggui.com. No toca la hoja ni anota a quien escribe:
+//      el permiso de WhatsApp se da en el formulario, como siempre. Si el catálogo no se lee, no
+//      contesta y le llega a Badir.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -30,8 +37,8 @@
 //      bytes tal cual llegaron, en tiempo constante. Sin firma válida, 401.
 //   3. Solo se atiende el número de WA_NUMERO_ID; lo demás se ignora. Los avisos de
 //      plantillas no traen número: se atienden solo las que se llaman triggui_….
-//   4. La carga de cada botón la arma el Apps Script al mandar; aquí se valida campo
-//      por campo antes de usarla.
+//   4. La carga de cada botón la arma el Apps Script al mandar (tg1) o este archivo al
+//      contestar (tg2 y tga); aquí se valida campo por campo antes de usarla.
 //   5. Lo que no se pudo anotar por una falla pasajera se le devuelve a Meta con 500,
 //      para que repita el aviso (lección 559 del Cerebro).
 //
@@ -44,13 +51,11 @@ import { createHmac, timingSafeEqual } from 'crypto';
 const LARGO_MINIMO = 32;
 const APP = 'https://app.triggui.com/';
 const RAW = 'https://raw.githubusercontent.com/badirnakid/triggui-content/main/';
-const MARCA = '?w=s&utm_content=lunes';   // la página la vuelve utm_source=whatsapp · utm_medium=sala
+const MARCA = '?w=s&utm_content=';   // la página la vuelve utm_source=whatsapp · utm_medium=sala
+const DE = { l: 'lunes', q: 'quiero' };   // de dónde viene la conversación: el envío de la semana o «Quiero mi libro»
 const CACHE_MS = 10 * 60 * 1000;
-const ADIOS = {
-  es: 'Listo, ya no te llegará el libro de los lunes. Gracias por leer con Triggui 💛 Cuando se te antoje otro libro, te espera en la app: https://app.triggui.com',
-  en: "Done, you won't get the Monday book anymore. Thanks for reading with Triggui 💛 Whenever you feel like another book, it's waiting for you in the app: https://app.triggui.com"
-};
 const cache = new Map();
+const espera = (ms) => new Promise((r) => setTimeout(r, Number(process.env.WA_ESPERA_MS || ms)));
 
 const env = (k) => String(process.env[k] || '').trim();
 const version = () => (/^v\d{2}\.\d$/.test(env('WA_VERSION')) ? env('WA_VERSION') : 'v26.0');
@@ -134,18 +139,20 @@ export async function atenderMensaje(m) {
   if (!/^\d{8,15}$/.test(tel)) return;
   const id = String(m.id || '');
   if (yaAtendido(id)) return;
-  if (m.type === 'button' && m.button) {
-    const p = leerCarga(m.button.payload);
-    if (!p) return;
-    const anotar = puente({ tipo: 'boton', tel, wamid: String((m.context || {}).id || ''), accion: p.accion, slug: p.slug });
-    const pieza = await armarPieza(p);   // la pieza no espera a la hoja: sale en cuanto está lista
-    const [, salio] = await Promise.all([anotar, pieza ? mandar(tel, pieza) : Promise.resolve(false)]);
-    if (salio) marcarAtendido(id);
+  const carga = m.type === 'button' ? (m.button || {}).payload
+    : (m.type === 'interactive' && (m.interactive || {}).type === 'button_reply') ? (m.interactive.button_reply || {}).id : '';
+  if (carga) {
+    const p = leerCarga(carga);
+    if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
+    const a = leerAjuste(carga);
+    if (a) return ajustar(tel, id, a);
     return;
   }
   if (m.type === 'text' && m.text) {
     const palabra = palabraDeBaja(m.text.body);
     if (palabra) return darDeBaja(tel, id, palabra);
+    const ajustes = palabraDeAjustes(m.text.body);
+    if (ajustes) return contestarAjustes(tel, id, ajustes);
     const perfil = palabraDePerfil(m.text.body);
     if (perfil) return cambiarPerfil(tel, id, perfil);
     const pide = pideSuLibro(m.text.body);
@@ -153,22 +160,106 @@ export async function atenderMensaje(m) {
   }
 }
 
-// C849 · «Quiero mi libro»: la tarjeta del libro de esta semana (el mismo del correo: el primero de la vista
-// del correo) y, después, el texto con sus ligas. Primero la imagen y luego el texto, para que lleguen en orden.
-// Si la imagen no sale, el texto sale igual: trae las ligas. Meta puede repetir el aviso: se contesta una vez.
+// ─────────────── las piezas del libro ───────────────
+
+// Un botón de pieza: la manda y, después, los botones de lo que falta. La pieza no espera a la hoja: sale en cuanto está lista.
+async function contestarPieza(tel, id, p, contexto) {
+  const anotar = p.de === 'q' ? Promise.resolve() : puente({ tipo: 'boton', tel, wamid: contexto, accion: p.accion, slug: p.slug });
+  const enviar = (async () => {
+    const libro = await libroPorSlug(p.slug, p.cat === 'k');
+    if (!libro) return false;
+    const [salio] = await Promise.all([armarPieza(p, libro).then((formas) => mandarUna(tel, formas)), escribiendo(id)]);
+    if (!salio) return false;
+    const sigue = seguir(p, libro);
+    if (sigue) { await espera(p.accion === 'tarjeta' ? 1200 : 500); await mandar(tel, sigue); }   // primero la pieza, luego los botones
+    return true;
+  })();
+  const [, salio] = await Promise.all([anotar, enviar]);
+  if (salio) marcarAtendido(id);
+}
+
+// Las palabras de los botones: hablan como la persona, porque al tocarlos se quedan escritos en su chat. Hasta 20 letras con su
+// emoji (regla de Meta). Cambian con el libro, para que no sea siempre lo mismo.
+export const TOQUES = {
+  a: {
+    es: { tarjeta: ['✨ Quiero la tarjeta', '✨ Dame la idea', '✨ Cuéntame más'], melodia: ['🎧 Quiero oírlo', '🎧 ¿A qué suena?', '🎧 Ponme su melodía'],
+      video: ['🎬 Quiero verlo', '🎬 ¿Y en video?', '🎬 Muéstramelo'], libro: ['📖 Quiero el libro', '📖 Quiero abrirlo', '📖 Lo quiero leer'] },
+    en: { tarjeta: ['✨ I want the card', '✨ Tell me more', '✨ Give me the idea'], melodia: ['🎧 Let me hear it', '🎧 Play it for me', '🎧 Its melody'],
+      video: ['🎬 Show me', '🎬 I want to see it', '🎬 On video?'], libro: ['📖 I want the book', '📖 I want to open it', '📖 I want to read it'] }
+  },
+  k: {
+    es: { tarjeta: ['✨ Cuéntanos más', '✨ Queremos leerla', '✨ ¿Y qué pasó?'], melodia: ['🎧 ¿A qué suena?', '🎧 Queremos oírlo', '🎧 Ponnos la melodía'],
+      video: [], libro: ['📖 Queremos el libro', '📖 Queremos abrirlo', '📖 Lo queremos leer'] },
+    en: { tarjeta: ['✨ Tell us more', '✨ We want to read it', '✨ What happened?'], melodia: ['🎧 Let us hear it', '🎧 Play it for us', '🎧 Its melody'],
+      video: [], libro: ['📖 We want the book', '📖 Let us open it', '📖 Let us read it'] }
+  }
+};
+const LETRA = { tarjeta: 't', melodia: 'm', video: 'v', libro: 'l' };
+const semilla = (t) => { let h = 0; for (const c of String(t)) h = ((h << 5) - h + c.codePointAt(0)) | 0; return Math.abs(h); };
+const toque = (accion, p, vistas) => {
+  const lista = TOQUES[p.cat][p.lang][accion];
+  return [['tg2', accion, p.cat, p.slug, p.lang, p.m, p.v, vistas, p.de || 'l'].join('|'), lista[semilla(p.slug + accion) % lista.length]];
+};
+
+// Lo que sigue a cada pieza: una frase del libro que no ha visto y los botones de lo que falta. Sin nada que ofrecer, null.
+export function seguir(p, libro) {
+  const en = p.lang === 'en' && tieneEn(libro), kids = p.cat === 'k';
+  const q = Object.assign({}, p, { lang: en ? 'en' : 'es' });
+  const vistas = [...new Set((p.vistas || '') + LETRA[p.accion])].join('');
+  const hay = { tarjeta: true, melodia: !!musica(libro)[p.m], video: !kids && !!videos(libro)[p.v], libro: true };
+  const faltan = ['tarjeta', 'melodia', 'video', 'libro'].filter((a) => hay[a] && !vistas.includes(LETRA[a]));
+  if (!faltan.length) return null;
+  const f = (en ? libro.frases_en : libro.frases) || [], og = (en ? libro.frases_og_en : libro.frases_og) || [];
+  const frase = limpia({ tarjeta: f[2], melodia: f[3], video: og[2], libro: og[3] }[p.accion], 600);
+  const pregunta = {
+    es: { tarjeta: kids ? '¿Les dieron ganas de abrirlo?' : '¿Te dieron ganas de abrirlo?', melodia: kids ? '¿Con qué siguen?' : '¿Con qué sigues?',
+      video: '¿Te quedaste con ganas de más?', libro: kids ? 'Mientras lo abren:' : 'Mientras lo abres:' },
+    en: { tarjeta: kids ? 'Do you feel like opening it together?' : 'Do you feel like opening it?', melodia: 'What comes next?', video: 'Want some more?', libro: 'While you open it:' }
+  }[en ? 'en' : 'es'][p.accion];
+  return conBotones((frase ? frase + '\n\n' : '') + pregunta, faltan.slice(0, 3).map((a) => toque(a, q, vistas)));
+}
+
+const conBotones = (cuerpo, botones) => ({ type: 'interactive', interactive: { type: 'button', body: { text: recorta(cuerpo, 1024) },
+  action: { buttons: botones.map(([id, title]) => ({ type: 'reply', reply: { id, title } })) } } });
+const conLiga = (imagen, cuerpo, boton, url) => ({ type: 'interactive', interactive: Object.assign({ type: 'cta_url' },
+  imagen ? { header: { type: 'image', image: { link: imagen } } } : {},
+  { body: { text: recorta(cuerpo, 1024) }, action: { name: 'cta_url', parameters: { display_text: boton, url } } }) });
+const conTexto = (body, preview) => ({ type: 'text', text: { preview_url: !!preview, body: recorta(body, 4096) } });
+
+// ─────────────── «Quiero mi libro» (C849) ───────────────
+
+// La tarjeta del libro de esta semana (el mismo del correo: el primero de la vista del correo) y, después, cómo seguir: su
+// melodía, su video, el de niños y la liga de probar gratis. Primero la imagen y luego los botones, para que lleguen en orden.
+// Si los botones no salen, sale el texto con sus ligas. Meta puede repetir el aviso: se contesta una vez.
 async function contestarSuLibro(tel, id, lang) {
   const libro = await libroDeLaSemana();
   if (!libro) { console.error('wa: «Quiero mi libro» sin catálogo; le llega a Badir en su app'); return; }
   const en = lang === 'en' && tieneEn(libro);
-  const tarjeta = await armarPieza({ accion: 'tarjeta', cat: 'a', slug: libro._slug, lang: en ? 'en' : 'es' });
-  if (tarjeta) await mandar(tel, tarjeta);
-  const body = textoSuLibro(libro, en, await ligasDelLibro(libro, en));
-  if (await mandar(tel, { type: 'text', text: { preview_url: true, body } })) marcarAtendido(id);
+  const p = { accion: 'tarjeta', cat: 'a', slug: libro._slug, lang: en ? 'en' : 'es', m: 0, v: 0, vistas: '', de: 'q' };
+  const [tarjeta, nino] = await Promise.all([armarPieza(p, libro), libroDeLaSemana(true), escribiendo(id)]);
+  await mandarUna(tel, tarjeta);
+  await espera(1200);
+  if (await mandar(tel, invitacion(libro, nino, p)) ||
+      await mandar(tel, conTexto(textoSuLibro(libro, en, await ligasDelLibro(libro, en)), true))) marcarAtendido(id);
 }
 
-// El libro de esta semana para adultos: el primero de contenido_manual.json, que es el que lee el correo.
-export async function libroDeLaSemana() {
-  const url = RAW + 'contenido_manual.json';
+export function invitacion(libro, nino, p) {
+  const en = p.lang === 'en', marca = '?utm_source=whatsapp&utm_medium=quiero';
+  const titulo = sinNegritas((en && libro.titulo_en) || libro.titulo, 120), autor = limpia(libro.autor, 80);
+  const botones = [];
+  if (musica(libro)[0]) botones.push(toque('melodia', p, 't'));
+  if (videos(libro)[0]) botones.push(toque('video', p, 't'));
+  if (nino) botones.push([['tg2', 'tarjeta', 'k', nino._slug, en && tieneEn(nino) ? 'en' : 'es', 0, 0, '', 'q'].join('|'), en ? '🧸 One for kids' : '🧸 Uno para niños']);
+  if (botones.length < 3) botones.push(toque('libro', p, 't'));
+  return conBotones(en
+    ? '📚 This week\'s book: *' + titulo + '*' + (autor ? ', by ' + autor : '') + '.\n\nWant the next ones? Free for 28 days in your email: https://triggui.com/en/' + marca + '#form'
+    : '📚 El libro de esta semana: *' + titulo + '*' + (autor ? ', de ' + autor : '') + '.\n\n¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/' + marca + '#form',
+  botones.slice(0, 3));
+}
+
+// El libro de esta semana: el primero de contenido_manual.json, que es el que lee el correo; con kids, el primero de Kids.
+export async function libroDeLaSemana(kids) {
+  const url = RAW + (kids ? 'contenido_kids.json' : 'contenido_manual.json');
   let c = cache.get(url);
   if (!c || Date.now() - c.t > CACHE_MS) c = await cargarCatalogo(url);
   const libro = c && c.libros[0];
@@ -177,7 +268,7 @@ export async function libroDeLaSemana() {
 
 // Las ligas de la tarjeta, la melodía y el video, con el mismo criterio que los botones del lunes: la página de la
 // melodía o del video si existe; si no, la tarjeta con su melodía o el video en YouTube. Sin melodía o sin video, nada.
-const MARCA_QUIERO = '?w=s&utm_content=quiero';   // la página la vuelve utm_source=whatsapp · utm_medium=sala
+const MARCA_QUIERO = MARCA + DE.q;
 export async function ligasDelLibro(libro, en) {
   const ruta = APP + 't/' + libro._slug + '/';
   const ligas = { tarjeta: ruta + (en ? 'en/' : '') + MARCA_QUIERO, melodia: '', video: '' };
@@ -217,18 +308,102 @@ export function pideSuLibro(texto) {
   return '';
 }
 
+// ─────────────── AJUSTES, la baja, la pausa y volver ───────────────
+
+const FECHA = (iso, en) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return '';
+  const mes = Number(m[2]) - 1;
+  return en ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][mes] + ' ' + Number(m[3])
+    : Number(m[3]) + ' de ' + ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'][mes];
+};
+const ajuste = (accion, en, titulo) => ['tga|' + accion + '|' + (en ? 'en' : 'es'), titulo];
+
+// «tga|accion|es o en»: los botones de AJUSTES, de la baja y de la pausa.
+export function leerAjuste(texto) {
+  const m = /^tga\|(ajustes|baja|pausa|volver|kids|adultos)\|(es|en)$/.exec(String(texto || ''));
+  return m ? { accion: m[1], lang: m[2] } : null;
+}
+
+function ajustar(tel, id, a) {
+  if (a.accion === 'baja') return darDeBaja(tel, id, a.lang === 'en' ? 'stop' : 'baja');
+  if (a.accion === 'kids' || a.accion === 'adultos') return cambiarPerfil(tel, id, a.accion);
+  if (a.accion === 'pausa' || a.accion === 'volver') return pausarOVolver(tel, id, a);
+  return contestarAjustes(tel, id, a.lang);
+}
+
+async function contestarAjustes(tel, id, lang) {
+  const [r] = await Promise.all([puente({ tipo: 'ajustes', tel }), escribiendo(id)]);
+  if (!r.ok && !r.definitivo) return REINTENTAR;
+  marcarAtendido(id);
+  await mandar(tel, r.ok ? mensajeAjustes(Object.assign({}, r.datos, { lang })) : conTexto(lang === 'en'
+    ? "This number gets nothing from Triggui, so there's nothing to change.\n\nWant this week's book? Write «I want my book»."
+    : 'A este número no le llega nada de Triggui, así que no hay nada que cambiar.\n\n¿Quieres el libro de esta semana? Escribe «Quiero mi libro».'));
+}
+
+// Cómo está la persona y solo los botones que le sirven. d: lo que contestó waComoEsta_ del Apps Script.
+export function mensajeAjustes(d) {
+  const en = d.lang === 'en', kids = d.perfil === 'kids', fecha = FECHA(d.hasta, en);
+  const dice = {
+    lunes: en ? 'Every week a book reaches you here' + (kids ? ' to read with your kids' : '') + '. What would you like to change?'
+      : 'Cada semana te llega aquí un libro' + (kids ? ' para leer con tus niños' : '') + '. ¿Qué quieres cambiar?',
+    pausa: en ? 'You are on a break until ' + fecha + '. After that, your book of the week comes back on its own.'
+      : 'Estás en pausa hasta el ' + fecha + '. Después, tu libro de la semana vuelve solo.',
+    prueba: en ? 'Nothing else will reach you on WhatsApp: your free trial continues in your email.' : 'Por WhatsApp ya no te llega nada más: tu prueba sigue en tu correo.'
+  }[d.estado] || (en ? 'Nothing is reaching you on WhatsApp.' : 'Por WhatsApp no te llega nada.');
+  const correo = d.correo ? (en ? '\n\nYour email is changed at the end of any Triggui email.' : '\n\nLo de tu correo se cambia al final de cualquier correo de Triggui.') : '';
+  const botones = [];
+  if (d.puedePerfil) botones.push(kids ? ajuste('adultos', en, en ? '📚 Switch to adults' : '📚 Pásame a adultos') : ajuste('kids', en, en ? '🧸 Switch to Kids' : '🧸 Pásame a Kids'));
+  if (d.estado === 'lunes') botones.push(ajuste('pausa', en, en ? '⏸️ Pause one month' : '⏸️ Un mes de pausa'));
+  if (d.estado === 'pausa') botones.push(ajuste('volver', en, en ? '▶️ Resume now' : '▶️ Seguir ya'));
+  if (d.estado === 'lunes' || d.estado === 'pausa') botones.push(ajuste('baja', en, en ? '👋 Stop messages' : '👋 Ya no recibirlos'));
+  if (d.estado === 'baja' && d.volveria) botones.push(ajuste('volver', en, en ? '↩️ Get them again' : '↩️ Volver a recibir'));
+  return botones.length ? conBotones(dice + correo, botones) : conTexto(dice + correo);
+}
+
+async function pausarOVolver(tel, id, a) {
+  const en = a.lang === 'en';
+  const r = await puente({ tipo: a.accion, tel });
+  if (!r.ok) {
+    if (!r.definitivo) return REINTENTAR;
+    marcarAtendido(id);
+    console.error('wa: un «' + a.accion + '» que la hoja no pudo marcar (' + r.error + '); le llega a Badir en su app');
+    return;
+  }
+  marcarAtendido(id);
+  const d = r.datos || {}, fecha = FECHA(d.hasta, en);
+  if (a.accion === 'pausa') {
+    return void await mandar(tel, d.estado === 'pausa'
+      ? conBotones(en ? 'Done: on a break until ' + fecha + '. After that, your book of the week comes back on its own.'
+        : 'Listo: en pausa hasta el ' + fecha + '. Después, tu libro de la semana vuelve solo.', [ajuste('volver', en, en ? '▶️ Resume now' : '▶️ Seguir ya')])
+      : conTexto(en ? 'Nothing is reaching you on WhatsApp today, so there is nothing to pause.' : 'Hoy no te llega nada por WhatsApp, así que no hay nada que pausar.'));
+  }
+  await mandar(tel, conTexto(d.estado === 'lunes'
+    ? (en ? 'Great. Everything is as it was: your book of the week keeps reaching you here 💛' : 'Qué bueno. Todo quedó como estaba: tu libro de la semana te sigue llegando por aquí 💛')
+    : (en ? 'Done, everything is as it was.' : 'Listo, todo quedó como estaba.')));
+}
+
+// La baja se aplica en ese momento y la confirmación trae cómo deshacerla: nadie se queda atrapado en un «¿estás seguro?» y
+// nadie se va por accidente. Nunca se confirma sin haberla anotado.
 async function darDeBaja(tel, id, palabra) {
+  const en = palabra === 'stop';
   const r = await puente({ tipo: 'baja', tel, motivo: 'BAJA' });
   if (r.ok) {
     marcarAtendido(id);
-    await mandar(tel, { type: 'text', text: { body: palabra === 'stop' ? ADIOS.en : ADIOS.es } });
+    await mandar(tel, conBotones(en
+      ? 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛' + ((r.datos || {}).correo ? '\n\nYour email stays the same. If you want to stop it too, the link is at the end of any email.' : '')
+      : 'Listo: por WhatsApp ya no te llega nada más. Gracias por leer con Triggui 💛' + ((r.datos || {}).correo ? '\n\nTu correo sigue igual. Si también lo quieres dejar, la liga está al final de cualquier correo.' : ''),
+    [ajuste('volver', en, en ? '↩️ It was a mistake' : '↩️ Fue sin querer')]));
     return;
   }
   if (!r.definitivo) {
     console.error('wa: una baja no se pudo anotar en la hoja (' + r.error + '); Meta reintentará el aviso');
     return REINTENTAR;
   }
+  marcarAtendido(id);
   console.error('wa: una baja que la hoja no pudo marcar (' + r.error + '); le llega a Badir en su app');
+  await mandar(tel, conTexto(en ? "I didn't find this number on our list. If something still reaches you, tell us here and we will remove it by hand."
+    : 'No encontré este número en nuestra lista. Si te sigue llegando algo, dinos por aquí y lo quitamos a mano.'));
 }
 
 // C477 · escribió «kids» o «adultos»: el Apps Script cambia su perfil (solo con PERFIL_ACTIVO) y aquí se le confirma
@@ -241,7 +416,7 @@ async function cambiarPerfil(tel, id, perfil) {
   if (r.ok) {
     marcarAtendido(id);
     const d = r.datos || {};
-    if (d.perfil === 'kids' || d.perfil === 'adultos') await mandar(tel, { type: 'text', text: { preview_url: !!d.liga, body: textoPerfil(d) } });
+    if (d.perfil === 'kids' || d.perfil === 'adultos') await mandarUna(tel, await mensajePerfil(d));
     return;
   }
   if (!r.definitivo) {
@@ -251,17 +426,25 @@ async function cambiarPerfil(tel, id, perfil) {
   marcarAtendido(id);
 }
 
-// La confirmación del cambio, en el idioma de la persona; con el libro de esta semana si el Apps Script lo encontró.
+// La confirmación del cambio, en el idioma de la persona: el libro de esta semana de su perfil nuevo, con su imagen y su botón, si
+// el Apps Script lo encontró; si ese mensaje no sale, el mismo texto con su liga.
+async function mensajePerfil(d) {
+  const cuerpo = textoPerfil(d), en = d.lang === 'en';
+  if (!d.titulo || !d.liga) return [conTexto(cuerpo)];
+  const imagen = String(d.liga).split('?')[0].replace(/en\/$/, '') + (en ? 'og_en.jpg' : 'og.jpg');
+  const boton = d.perfil === 'kids' ? (en ? '📖 Open it together' : '📖 Abrirlo juntos') : (en ? '📖 Open my book' : '📖 Abrir mi libro');
+  return [conLiga((await existe(imagen)) ? imagen : '', cuerpo, boton, d.liga), conTexto(cuerpo + '\n\n' + d.liga, true)];
+}
+
 export function textoPerfil(d) {
   const en = d && d.lang === 'en';
   const kids = d && d.perfil === 'kids';
-  const libro = (d && d.titulo && d.liga)
-    ? (en ? "\n\nThis week's book: *" + d.titulo + '*\n' + d.liga : '\n\nEl libro de esta semana: *' + d.titulo + '*\n' + d.liga) : '';
+  const libro = (d && d.titulo && d.liga) ? (en ? "\n\nThis week's: *" : '\n\nEl de esta semana: *') + sinNegritas(d.titulo, 200) + '*' : '';
   if (en) {
-    return (kids ? 'Done, you are now on Triggui Kids: from now on your books are Kids books.' : 'Done, you are back on Triggui for adults.') +
-      libro + '\n\n' + (kids ? 'To switch back, reply "adults".' : 'For Triggui Kids, reply "kids".');
+    return (kids ? 'Done, you are now on Triggui Kids: from now on your books are to read with your kids.' : 'Done, you are back on Triggui for adults.') +
+      libro + '\n\n' + (kids ? 'To switch back, write «adults».' : 'For Triggui Kids, write «kids».');
   }
-  return (kids ? 'Listo, ya estás en Triggui Kids: desde ahora tus libros son de Kids.' : 'Listo, volviste a Triggui para adultos.') +
+  return (kids ? 'Listo, ya están en Triggui Kids: desde ahora tus libros son para leer con tus niños.' : 'Listo, volviste a Triggui para adultos.') +
     libro + '\n\n' + (kids ? 'Para volver, escribe «adultos».' : 'Para Triggui Kids, escribe «kids».');
 }
 
@@ -313,15 +496,27 @@ export async function anotarPlantilla(v, waba, cuando) {
   return REINTENTAR;
 }
 
-// «tg1|accion|a o k|slug|es o en|melodía|video»: la arma waPayload_ del Apps Script.
+// «tg1|accion|a o k|slug|es o en|melodía|video»: la arma waPayload_ del Apps Script (los botones de la plantilla).
+// «tg2|…|vistas|de»: la arma este archivo (los botones de las respuestas). vistas: lo que ya vio (t, m, v, l); de: l (el envío
+// de la semana) o q («Quiero mi libro»).
 export function leerCarga(texto) {
-  const p = String(texto || '').split('|');
-  if (p.length !== 7 || p[0] !== 'tg1') return null;
-  const [, accion, cat, slug, lang, m, v] = p;
-  if (!['tarjeta', 'melodia', 'video'].includes(accion) || !['a', 'k'].includes(cat) || !/^[a-z0-9-]{1,120}$/.test(slug) ||
-      !['es', 'en'].includes(lang) || !/^[0-9]$/.test(m) || !/^[0-9]$/.test(v)) return null;
+  const c = String(texto || '').split('|');
+  const nueva = c[0] === 'tg2' && c.length === 9;
+  if (!nueva && !(c[0] === 'tg1' && c.length === 7)) return null;
+  const [, accion, cat, slug, lang, m, v, vistas = '', de = 'l'] = c;
+  if (!(['tarjeta', 'melodia', 'video'].includes(accion) || (nueva && accion === 'libro')) || !['a', 'k'].includes(cat) || !/^[a-z0-9-]{1,120}$/.test(slug) ||
+      !['es', 'en'].includes(lang) || !/^[0-9]$/.test(m) || !/^[0-9]$/.test(v) || !/^[tmvl]{0,4}$/.test(vistas) || !DE[de]) return null;
   if (cat === 'k' && accion === 'video') return null;
-  return { accion, cat, slug, lang, m: Number(m), v: Number(v) };
+  return { accion, cat, slug, lang, m: Number(m), v: Number(v), vistas, de };
+}
+
+// Solo la palabra sola: «AJUSTES», «ajustes.», «Pausa», «SETTINGS». Una frase más larga la contesta Badir.
+export function palabraDeAjustes(texto) {
+  const t = String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^(ajustes?|configuracion|opciones|cambios?|una pausa|pausa)$/.test(t)) return 'es';
+  if (/^(settings?|options?|changes?|a break|pause|break)$/.test(t)) return 'en';
+  return '';
 }
 
 // C477 · solo la palabra sola: «kids», «Kids.», «niños» o «adultos», «adults». Una frase más larga la contesta Badir.
@@ -346,11 +541,9 @@ export function palabraDeBaja(texto) {
 export const tieneEn = (b) => !!(b && b.tarjeta_en && (b.frases_en || []).length);
 export const musica = (b) => ((b._musica || {}).candidatos || []).filter((c) => c && c.preview).slice(0, 3);
 export const videos = (b) => ((b._video || {}).candidatos || []).filter((c) => c && c.id).slice(0, 3);
-const limpia = (t, max) => {
-  let s = String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
-  if (max && s.length > max) s = s.slice(0, max - 1).trim() + '…';
-  return s;
-};
+const recorta = (s, max) => (s.length > max ? s.slice(0, max - 1).trim() + '…' : s);
+const limpia = (t, max) => recorta(String(t == null ? '' : t).replace(/\s+/g, ' ').trim(), max || Infinity);
+const sinNegritas = (t, max) => limpia(String(t == null ? '' : t).replace(/[*_~`]/g, ''), max);   // un asterisco en el título rompe las negritas
 
 async function cargarCatalogo(url) {
   try {
@@ -384,29 +577,74 @@ async function existe(url) {
   try { return (await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(2000) })).ok; } catch { return true; }
 }
 
-// La pieza que pidió, con el mismo texto y las mismas ligas que arma la sala de envío.
-export async function armarPieza(p) {
-  const libro = await libroPorSlug(p.slug, p.cat === 'k');
-  if (!libro) return null;
-  const en = p.lang === 'en' && tieneEn(libro);
-  const ruta = APP + (p.cat === 'k' ? 'kids/t/' : 't/') + p.slug + '/';
+// La pieza que pidió, en las formas en que se puede mandar, de la mejor a la de respaldo: la melodía, el video y la tienda van
+// con su imagen y un botón; si Meta no lo acepta, el texto con su liga, como la sala de envío.
+export async function armarPieza(p, dado) {
+  const libro = dado || await libroPorSlug(p.slug, p.cat === 'k');
+  if (!libro) return [];
+  const en = p.lang === 'en' && tieneEn(libro), kids = p.cat === 'k';
+  const ruta = APP + (kids ? 'kids/t/' : 't/') + p.slug + '/';
+  const marca = MARCA + DE[p.de || 'l'];
   if (p.accion === 'tarjeta') {
     const f = (en ? libro.frases_en : libro.frases) || [];
-    return { type: 'image', image: { link: ruta + (en ? 'tarjeta_en.png' : 'tarjeta.png'),
-      caption: limpia(f[1 % Math.max(1, f.length)] || f[0] || '', 1024) } };   // la tarjeta lleva la SIGUIENTE frase
+    return [{ type: 'image', image: { link: ruta + (en ? 'tarjeta_en.png' : 'tarjeta.png'),
+      caption: limpia(f[1 % Math.max(1, f.length)] || f[0] || '', 1024) } }];   // la tarjeta lleva la SIGUIENTE frase
+  }
+  if (p.accion === 'libro') {
+    const titulo = sinNegritas((en && libro.titulo_en) || libro.titulo, 200), autor = limpia(libro.autor, 80);
+    const cuerpo = '📖 *' + titulo + '*' + (autor ? (en ? ', by ' : ', de ') + autor : '') + '.\n\n' + (en
+      ? (kids ? 'If you already have it, open it on any page and read one paragraph out loud. If not, here it is.' : 'If you already have it, open it on any page and read one paragraph. If not, here it is.')
+      : (kids ? 'Si ya lo tienen, ábranlo en cualquier página y lean un párrafo en voz alta. Si todavía no, aquí lo consiguen.' : 'Si ya lo tienes, ábrelo en cualquier página y lee un párrafo. Si todavía no, aquí lo consigues.'));
+    const url = ligaDeTienda(libro, en);
+    return [conLiga('', cuerpo, en ? '📖 Get it' : '📖 Conseguirlo', url), conTexto(cuerpo + '\n' + url)];
   }
   if (p.accion === 'melodia') {
     const c = musica(libro)[p.m];
-    if (!c) return { type: 'text', text: { body: en ? 'This edition has no music.' : 'Esta edición no trae melodía.' } };
-    const pagina = ruta + 'pieza/' + (p.m ? p.m + '/' : '');   // se mira la página exacta que se va a mandar
-    const url = (await existe(pagina)) ? pagina + MARCA : ruta + (en ? 'en/' : '') + MARCA + '&p=1&m=' + p.m;
-    return { type: 'text', text: { preview_url: true,
-      body: ((!en && c.pie) ? c.pie + '\n\n' : '') + '🎧 ' + c.cancion + ' — ' + c.artista + '\n' + url } };
+    if (!c) return [conTexto(en ? 'This edition has no melody.' : 'Esta edición no trae melodía.')];
+    const pagina = ruta + 'pieza/' + (p.m ? p.m + '/' : ''), og = ruta + 'pieza_og' + (p.m ? '_' + p.m : '') + '.jpg';   // la página exacta que se va a mandar
+    const [hay, hayOg] = await Promise.all([existe(pagina), existe(og)]);
+    const url = hay ? pagina + marca : ruta + (en ? 'en/' : '') + marca + '&p=1&m=' + p.m;
+    const pie = limpia(en ? c.pie_en : c.pie, 500);
+    const cuerpo = '🎧 *' + sinNegritas(c.cancion, 160) + '*\n' + limpia(c.artista, 120) + (pie ? '\n\n' + pie : '');
+    return [conLiga(hayOg ? og : '', cuerpo, en ? '🎧 Listen' : '🎧 Escucharla', url), conTexto(cuerpo + '\n' + url, true)];
   }
   const c = videos(libro)[p.v];
-  if (!c) return { type: 'text', text: { body: en ? 'This edition has no video.' : 'Esta edición no trae video.' } };
-  const pagina = ruta + 'video/' + (p.v ? p.v + '/' : '');
-  return { type: 'text', text: { preview_url: true, body: (await existe(pagina)) ? pagina + MARCA : 'https://youtu.be/' + c.id } };
+  if (!c) return [conTexto(en ? 'This edition has no video.' : 'Esta edición no trae video.')];
+  const pagina = ruta + 'video/' + (p.v ? p.v + '/' : ''), og = ruta + 'video_og' + (p.v ? '_' + p.v : '') + '.jpg';
+  const [hay, hayOg] = await Promise.all([existe(pagina), existe(og)]);
+  const url = hay ? pagina + marca : 'https://youtu.be/' + c.id;
+  const min = Math.round(Number(c.dur || 0) / 60), pie = limpia(en ? c.pie_en : c.pie, 500);
+  const datos = [limpia(c.canal, 80), min ? min + ' min' : ''].filter(Boolean).join(' · ');
+  const cuerpo = '🎬 *' + sinNegritas(c.titulo || (en ? 'Its video' : 'Su video'), 200) + '*' + (datos ? '\n' + datos : '') + (pie ? '\n\n' + pie : '');
+  return [conLiga(hayOg ? og : '', cuerpo, en ? '🎬 Watch it' : '🎬 Ver el video', url), conTexto(cuerpo + '\n' + url, true)];
+}
+
+// La liga de compra, por /ir/: en México, la tienda que marcó el horno; fuera, Amazon del país de quien la abre.
+export function ligaDeTienda(libro, en) {
+  const t = libro.tienda_compra || {};
+  const q = new URLSearchParams({ a: 'comprar', t: libro.titulo || '' });
+  if (libro.titulo_en) q.set('te', libro.titulo_en);
+  if (libro.autor) q.set('au', libro.autor);
+  if (t.tienda) q.set('tn', t.tienda);
+  if (t.url) q.set('u', t.url);
+  q.set('i', en ? 'en' : 'es'); q.set('s', libro._slug || ''); q.set('o', 'whatsapp');
+  return APP + 'ir/?' + q.toString();
+}
+
+// Manda la primera forma que Meta acepte. false si ninguna (o si no hay qué mandar).
+async function mandarUna(tel, formas) {
+  for (const f of formas) if (await mandar(tel, f)) return true;
+  return false;
+}
+
+// Mientras llega la respuesta, su mensaje sale leído y ve «escribiendo…». Si Meta no lo acepta, no pasa nada.
+async function escribiendo(id) {
+  if (!/^wamid\./.test(id)) return;
+  try {
+    await fetch(`https://graph.facebook.com/${version()}/${encodeURIComponent(env('WA_NUMERO_ID'))}/messages`, {
+      method: 'POST', headers: { Authorization: 'Bearer ' + env('WA_TOKEN'), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messaging_product: 'whatsapp', status: 'read', message_id: id, typing_indicator: { type: 'text' } }), signal: AbortSignal.timeout(3000) });
+  } catch { /* es un detalle: la respuesta sale igual */ }
 }
 
 export async function mandar(tel, mensaje) {
