@@ -76,7 +76,7 @@ export const TEXTOS = {
       descripcion: 'Every Monday and every Thursday a book finds you: its card, its melody and its video. Thirty seconds that make you want to open it. Free for 28 days.',
       h1: 'A signal to lift your mood.', sub: 'Every Monday and every Thursday a book finds you: its card, its melody and its video. Thirty seconds that make you want to open it.',
       cta: 'I want my first book', cta_corto: 'I want my book', wa: 'Ask for it on WhatsApp', wa_texto: 'I want my book', bajo_cta: 'Free for 28 days, no payment details.',
-      nav: [['#libros', 'Books', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you liked stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/kids/', 'Kids', 'A story that opens a book'], ['/trigguift/', 'Trigguift', 'A handmade piece and a book']],
+      nav: [['#libros', 'Books', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you liked stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/kids/', 'Kids', 'A story that opens a book'], ['/en/trigguift/', 'Trigguift', 'A handmade piece and a book']],
       demo: { barra: 'Business account', semana: 'Your book this week: ', abre: 'Open it here: ', mas: 'Read more', salida: 'Changes or a break? Write SETTINGS. To stop these messages, write STOP.', pie: 'Its card, its melody or its video: tap and it\'s here',
         ayuda: 'This is the one for this week. Tap a button: that is how it answers.', fin: 'That is how it arrives every Monday.', fin_cta: 'I want mine', abajo: 'Go to the latest message', escribe: 'typing…', escucha: '🎧 Listen', pausa: '⏸ Pause', ver: '🎬 Watch it', consigue: '📖 Open it', de: ', by ', min: ' min',
         libro: 'If you already have it, open it on any page and read one paragraph. If not, here it is.',
@@ -91,7 +91,7 @@ export const TEXTOS = {
       familia_h: 'Also in Triggui', familia: [
         { t: 'Triggui Kids', p: 'A story that opens a book. To read out loud with kids from 3 to 8.', ligas: [['/en/kids/', 'Meet Kids', 'familia_kids']] },
         { t: 'The app', p: 'It is free. Tell it how you feel and it gives you a book.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'In your browser', 'app_web']] },
-        { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/trigguift/', 'See Trigguift', 'familia_gift']] }],
+        { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/en/trigguift/', 'See Trigguift', 'familia_gift']] }],
       preguntas: [
         ['What do I get?', 'One book every Monday and another every Thursday, in your email. Each one brings its card (an idea from the book, in its author\'s voice), thirty seconds of a melody that goes with it and a video. It takes a minute, and the paper book does the rest.'],
         ['And on WhatsApp?', 'With Complete and with Annual, Monday\'s book reaches you there too. During the 28 free days we send you the first one, if you add your number.'],
@@ -139,7 +139,7 @@ export const TEXTOS = {
       descripcion: 'Every Monday and every Thursday, a great children\'s book to read out loud with your kids from 3 to 8: its card and its melody. Thirty seconds that make them want to open it. Free for 28 days.',
       h1: 'A story that opens a book.', sub: 'Every Monday and every Thursday you get a great children\'s book: its card, to read out loud, and its melody. Thirty seconds that make them want to open the paper one.',
       cta: 'We want our first story', cta_corto: 'We want a story', wa: 'Ask for it on WhatsApp', wa_texto: 'We want a story', bajo_cta: 'Free for 28 days, no payment details.', chip: 'To read with kids from 3 to 8',
-      nav: [['#cuentos', 'Stories', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you like most stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/', 'For you', 'Triggui for adults'], ['/trigguift/', 'Trigguift', 'A handmade piece and a book']],
+      nav: [['#cuentos', 'Stories', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you like most stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/', 'For you', 'Triggui for adults'], ['/en/trigguift/', 'Trigguift', 'A handmade piece and a book']],
       demo: { barra: 'Business account', semana: 'To read with your kids this week: ', abre: 'Open it together here: ', mas: 'Read more', salida: 'Changes or a break? Write SETTINGS. To stop these messages, write STOP.', pie: 'Its card or its melody: tap and it\'s here',
         ayuda: 'This is the one for this week. Tap a button: that is how it answers.', fin: 'That is how it arrives every Monday.', fin_cta: 'We want ours', abajo: 'Go to the latest message', escribe: 'typing…', escucha: '🎧 Listen', pausa: '⏸ Pause', ver: '🎬 Watch it', consigue: '📖 Open it', de: ', by ', min: ' min',
         libro: 'If you already have it, open it on any page and read one paragraph out loud. If not, here it is.',
@@ -155,7 +155,7 @@ export const TEXTOS = {
       familia_h: 'Also in Triggui', familia: [
         { t: 'The Kids app', p: 'It is free, with no ads. Tell it how you feel and it gives you a book.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.kids, 'In your browser', 'app_web']] },
         { t: 'Triggui, for you', p: 'A signal to lift your mood. One book every Monday and another every Thursday.', ligas: [['/en/', 'Meet Triggui', 'familia_adultos']] },
-        { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/trigguift/', 'See Trigguift', 'familia_gift']] }],
+        { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/en/trigguift/', 'See Trigguift', 'familia_gift']] }],
       preguntas: [
         ['What do we get?', 'One children\'s book every Monday and another every Thursday, in your email. Each one brings its card, a little piece of the story to read out loud, and thirty seconds of a melody that goes with it.'],
         ['And on WhatsApp?', 'With Complete and with Annual, Monday\'s book reaches you there too. During the 28 free days we send you the first one, if you add your number.'],

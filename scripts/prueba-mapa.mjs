@@ -26,7 +26,7 @@ for (const f of paginas) {
   publicas++; assert.equal(archivo(oficial[1]), f, `${f} dice que su dirección oficial es ${oficial[1]}`);
   assert.ok(mapa.has(oficial[1]), `${oficial[1]} no está en el mapa`); assert.equal(mapa.get(oficial[1]), alternas(s), `${f}: las gemelas del mapa no son las de la página`);
 }
-for (const u of ['https://triggui.com/', 'https://triggui.com/en/', 'https://triggui.com/kids/', 'https://triggui.com/en/kids/', 'https://triggui.com/en/privacy']) assert.ok(mapa.has(u), `falta ${u}`);
+for (const u of ['https://triggui.com/', 'https://triggui.com/en/', 'https://triggui.com/kids/', 'https://triggui.com/en/kids/', 'https://triggui.com/trigguift/', 'https://triggui.com/en/trigguift/', 'https://triggui.com/en/privacy']) assert.ok(mapa.has(u), `falta ${u}`);
 ok(`las ${publicas} páginas con dirección oficial están en el mapa con sus gemelas, y ninguna privada`);
 
 const T = JSON.parse(lee('vitrina.json')).tarjetas;

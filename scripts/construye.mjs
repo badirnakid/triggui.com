@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-/* 🏗️ construye.mjs · Escribe la portada y Kids, en español y en inglés, desde una sola fuente (22 de diciembre de 2026):
+/* 🏗️ construye.mjs · Escribe la portada, Kids y Trigguift, en español y en inglés, desde una sola fuente (22 de diciembre de 2026):
  *   fuente/textos.mjs     todas las palabras
  *   fuente/legal.mjs      el aviso de privacidad y los términos
  *   fuente/plantilla.mjs  cómo se acomodan
  *   fuente/perdida.mjs    la página de una dirección que no existe (también la de la app: --app ../triggui-app/public/404.html)
+ *   fuente/gift.mjs       Trigguift: sus palabras y cómo se acomodan
  *   piezas.js             lo que se dibuja con cada libro (la usa también el teléfono de quien abre la página)
  *   libros.json           los libros con que se publicó: la copia de app.triggui.com/vitrina.json (--libros <archivo> la refresca)
  *   api/wa.js             los botones del chat: los mismos que manda WhatsApp
@@ -15,13 +16,14 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { pagina, legal, RUTAS } from '../fuente/plantilla.mjs';
 import { perdida } from '../fuente/perdida.mjs';
+import { regalo } from '../fuente/gift.mjs';
 import { TOQUES } from '../api/wa.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), P = createRequire(import.meta.url)('../piezas.js');
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
 
 if (arg('libros')) writeFileSync(join(R, 'libros.json'), readFileSync(arg('libros'), 'utf8'));
 const V = JSON.parse(readFileSync(join(R, 'libros.json'), 'utf8')), distintas = [];
-const PAGINAS = [['/privacy.html', () => legal('es')], ['/en/privacy.html', () => legal('en')], ['/404.html', () => perdida(V)]];
+const PAGINAS = [['/privacy.html', () => legal('es')], ['/en/privacy.html', () => legal('en')], ['/404.html', () => perdida(V)], [RUTAS.gift.es + 'index.html', () => regalo('es')], [RUTAS.gift.en + 'index.html', () => regalo('en')]];
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) PAGINAS.push([RUTAS[cat][lang] + 'index.html', () => pagina(cat, lang, V[cat], V.generado, P, TOQUES)]);
 for (const [pag, hace] of PAGINAS) {
   const ruta = join(R, pag), html = hace();

@@ -15,7 +15,7 @@ const PAG = { 'adultos es': 'index.html', 'adultos en': 'en/index.html', 'kids e
 const visible = (s) => s.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
 const r = spawnSync('node', [join(R, 'scripts/construye.mjs'), '--revisa'], { encoding: 'utf8' });
-assert.equal(r.status, 0, r.stderr); ok('las seis páginas son exactamente las que salen de la fuente');
+assert.equal(r.status, 0, r.stderr); ok('las ocho páginas son exactamente las que salen de la fuente');
 
 // Las dos lenguas, con las mismas piezas
 const forma = (x) => Array.isArray(x) ? x.map(forma) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, forma(x[k])])) : typeof x;

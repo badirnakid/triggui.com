@@ -1,0 +1,90 @@
+/* ═══ TRIGGUIFT ═══ Lo que solo tiene el regalo: la noche de fiesta, el papel picado, la caja que se abre, las etiquetas y las seis ideas.
+   Lo demás (cabecera, botones, preguntas, pie, flotantes) es de sitio.css, igual que en la portada y en Kids. */
+@font-face{font-family:'Sansita';font-style:normal;font-weight:800;font-display:swap;src:url(/letra/sansita.woff2) format('woff2')}
+html{background:#1B0711}
+.gift{--noche:#1B0711;--noche2:#3B0A20;--tinta:#FFF1DC;--suave:rgba(255,241,220,.84);--tenue:rgba(255,241,220,.7);--linea:rgba(255,241,220,.22);--acento:#FFB21F;--sobre:#2A0714;--l1:#FFB21F;--l2:#FF4F93;--l3:#8C1539;--l4:#2BBFAD;
+  --cabeza:'Sansita','Plus Jakarta Sans',system-ui,sans-serif;--g-tinta:#2A0714;--g-papel:#FFF1DC;
+  background:radial-gradient(760px 560px at 74% 430px,rgba(255,79,147,.36),transparent 72%),linear-gradient(180deg,#1B0711 0,#4A0C26 240px,#8C1539 860px,#7E1335 1800px,#5F0F2E 62%,#3B0A20 88%,#1B0711 100%)}
+.gift main{overflow:hidden;overflow:clip}
+.gift h1,.gift h2,.gift h3{font-weight:800;letter-spacing:-.012em}
+.gift h1{font-size:clamp(48px,7.1vw,92px);line-height:.96}
+.gift h2{line-height:1.02}
+.gift .bt-p{box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 -3px 0 rgba(120,50,0,.26)}
+.gift .bt-s{background:rgba(255,241,220,.08);box-shadow:inset 0 0 0 1.5px rgba(255,241,220,.36)}
+.gift .chip{background:rgba(255,178,31,.14);box-shadow:inset 0 0 0 1.5px rgba(255,178,31,.46);color:#FFE2AA}
+.gift .dudas summary,.gift .pasos b{font-weight:800}
+.gift :focus-visible{outline-color:#8FD3FF}
+/* La entrada: el papel picado cuelga de la cabecera y la caja, abajo */
+.gift .heroe{position:relative;padding:150px 0 clamp(40px,6vw,76px)}
+.g-picado{position:absolute;left:0;right:0;top:-2px;height:190px;pointer-events:none;overflow:hidden}
+.g-picado svg{width:100%;height:100%;max-width:none;overflow:visible}
+.g-atras{opacity:.42}
+.g-ban{transform-box:fill-box;transform-origin:50% 0;animation:gMece 5.2s ease-in-out infinite alternate;animation-delay:calc(var(--r)*-1.1s)}
+@keyframes gMece{from{transform:rotate(-1.6deg) skewX(-1.4deg)}to{transform:rotate(1.6deg) skewX(1.4deg)}}
+.g-escena{display:flex;flex-direction:column;align-items:center;min-width:0}
+.g-caja{position:relative;display:block;flex:none;width:124%;max-width:660px;aspect-ratio:1000/1160;margin:-70px -12% -78px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:40px}
+.g-c{position:absolute;inset:0;width:100%;height:100%}
+.g-c-sombra{z-index:0}.g-c-dentro{z-index:1}.g-c-idea{z-index:3;opacity:0;transform-origin:50% 64%}.g-c-frente{z-index:4}.g-c-tapa{z-index:5;transform-origin:50% 40%}
+.g-caja{--tapa:translate(23%,-37%) rotate(17deg) scale(.86)}
+.g-caja[data-estado=cerrada] .g-c-tapa{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.g-caja[data-estado=llama] .g-c-tapa{animation:gLlama .9s ease-in-out}
+.g-caja[data-estado=abriendo] .g-c-tapa{animation:gTapaAbre .82s cubic-bezier(.3,.7,.3,1) forwards}
+.g-caja[data-estado=abriendo] .g-c-idea{animation:gSale .62s cubic-bezier(.2,1.35,.4,1) .3s both}
+.g-caja[data-estado=abierta] .g-c-tapa{z-index:2;transform:var(--tapa)}
+.g-caja[data-estado=abierta] .g-c-idea{opacity:1}
+.g-caja[data-estado=cerrando] .g-c-tapa{animation:gTapaCierra .46s cubic-bezier(.5,0,.3,1) .1s both}
+.g-caja[data-estado=cerrando] .g-c-idea{animation:gEntra .24s ease-in forwards}
+@media(hover:hover){.g-caja[data-estado=cerrada]:hover .g-c-tapa{transform:translateY(-1.6%) rotate(-1.4deg)}}
+@keyframes gLlama{0%,100%{transform:none}20%{transform:translateY(-3%) rotate(-2.4deg)}45%{transform:translateY(0) rotate(1.8deg)}70%{transform:translateY(-1.4%) rotate(-1deg)}}
+@keyframes gTapaAbre{0%{transform:none;z-index:5}48%{transform:translate(4%,-56%) rotate(6deg) scale(.95);z-index:5}49%{z-index:2}100%{transform:var(--tapa);z-index:2}}
+@keyframes gTapaCierra{0%{transform:var(--tapa);z-index:2}40%{transform:translate(4%,-50%) rotate(5deg) scale(.95);z-index:2}41%{z-index:5}100%{transform:none;z-index:5}}
+@keyframes gSale{0%{opacity:0;transform:translateY(16%) scale(.5)}30%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes gEntra{to{opacity:0;transform:translateY(16%) scale(.5)}}
+.g-papelitos{position:absolute;left:46%;top:46%;z-index:6;width:0;height:0}
+.g-papelitos i{position:absolute;width:var(--w);height:var(--h);background:var(--c);border-radius:var(--b);animation:gVuela var(--t) cubic-bezier(.15,.7,.35,1) forwards}
+@keyframes gVuela{0%{transform:translate(-50%,-50%) scale(.3)}12%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--g)) scale(1)}}
+.g-linea{position:relative;z-index:7;max-width:27em;min-height:3.1em;text-align:center;font-weight:700;font-size:16.5px;line-height:1.5;color:#FFE2AA;text-wrap:balance}
+/* Los tres pasos, en etiquetas de regalo */
+.g-pasos{list-style:none;margin:70px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.g-pasos li{position:relative;padding:74px 28px 34px;color:var(--g-tinta);filter:drop-shadow(0 16px 22px rgba(27,7,17,.34));isolation:isolate}
+.g-pasos li::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 50% 32px,transparent 10px,#E2C79C 10.6px,#E2C79C 14px,var(--g-papel) 14.6px);clip-path:polygon(46px 0,calc(100% - 46px) 0,100% 46px,100% 100%,0 100%,0 46px)}
+.g-pasos li::after{content:"";position:absolute;left:50%;top:-40px;width:2.5px;height:66px;background:var(--acento);border-radius:2px;transform-origin:50% 100%;transform:rotate(9deg)}
+.g-pasos li:nth-child(1){transform:rotate(-1.3deg)}.g-pasos li:nth-child(2){transform:translateY(14px) rotate(.9deg)}.g-pasos li:nth-child(3){transform:rotate(-.6deg)}
+.g-pasos h3{font-size:27px;line-height:1.08}.g-pasos p{margin-top:9px;font-size:16.5px;line-height:1.55;color:#5B2A3C}
+.g-pasos span{position:absolute;left:28px;top:30px;font:800 30px/1 var(--cabeza);color:#D81B60}
+/* Las seis ideas: en las anchas, la pieza grande abajo a la derecha; en las altas, arriba */
+.g-ideas{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;margin-top:44px}
+.g-idea{position:relative;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;isolation:isolate}
+.g-idea:nth-child(4n+1),.g-idea:nth-child(4n){grid-column:span 7}
+.g-idea:nth-child(4n+2),.g-idea:nth-child(4n+3){grid-column:span 5}
+.g-idea>img{align-self:center;width:84%;height:auto;margin:10px 0 -18px}
+.g-idea>div{position:relative;flex:1;padding:34px 34px 36px;display:flex;flex-direction:column;align-items:flex-start}
+.g-idea h3{font-size:clamp(30px,2.9vw,40px);line-height:1;margin-bottom:14px}
+.g-idea p{max-width:25em;font-size:17px;line-height:1.5;font-weight:600}
+.g-idea .g-dato{margin-top:9px;font-size:15.5px;font-weight:500;opacity:.94}
+.g-ligas{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin-top:auto;padding-top:22px}
+@media(min-width:861px){
+  .g-idea:nth-child(4n+1)>img,.g-idea:nth-child(4n)>img{position:absolute;right:-1.5%;bottom:-1%;width:72%;margin:0}
+  .g-idea:nth-child(4n+1) .g-ligas,.g-idea:nth-child(4n) .g-ligas{flex-direction:column;align-items:flex-start;gap:8px}}
+.g-bt{min-height:50px;padding:12px 22px;font-size:15.5px;background:var(--g-tinta);color:#fff}
+@media(hover:hover){.g-bt:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(27,7,17,.3)}}
+.g-liga{color:inherit;font-weight:700;font-size:15.5px;text-underline-offset:4px;text-decoration-thickness:1.5px;padding:8px 0}
+.g-rosa{background:#D81B60;color:#fff}.g-azul{background:#1E3AA8;color:#fff}.g-rosa .g-bt,.g-azul .g-bt{background:#fff;color:var(--g-tinta)}
+.g-cempa{background:#FFB21F;color:var(--g-tinta)}.g-turq{background:#2BBFAD;color:var(--g-tinta)}.g-papel{background:#FFE9CB;color:var(--g-tinta)}.g-naranja{background:#F4742B;color:var(--g-tinta)}
+/* Los libros, con su imagen de la app */
+.g-riel{padding-top:12px}
+.g-libro{flex-basis:min(272px,70vw)}
+.g-libro img{width:100%;height:auto;border-radius:18px;box-shadow:0 22px 44px rgba(27,7,17,.42)}
+/* Varios regalos: el papel visto desde arriba, con su listón */
+.g-envoltura{position:relative;border-radius:36px;overflow:hidden;padding:76px 24px;display:flex;justify-content:center;background:linear-gradient(90deg,transparent calc(50% - 34px),#D95F00 calc(50% - 34px),#FF7A00 calc(50% - 30px),#FF8E1F 50%,#FF7A00 calc(50% + 30px),#D95F00 calc(50% + 34px),transparent calc(50% + 34px)),linear-gradient(180deg,transparent calc(50% - 34px),#D95F00 calc(50% - 34px),#FF7A00 calc(50% - 30px),#FF8E1F 50%,#FF7A00 calc(50% + 30px),#D95F00 calc(50% + 34px),transparent calc(50% + 34px)),url(/trigguift/img/papel.webp) 50% 50%/380px 380px;box-shadow:0 30px 60px rgba(27,7,17,.36)}
+.g-tarjeton{background:var(--g-papel);color:var(--g-tinta);border-radius:22px;padding:42px 40px 40px;max-width:560px;text-align:center;transform:rotate(-1.4deg);box-shadow:0 18px 34px rgba(42,7,20,.34),inset 0 0 0 7px var(--g-papel),inset 0 0 0 9px rgba(216,27,96,.5)}
+.g-tarjeton h2{font-size:clamp(32px,3.8vw,46px)}.g-tarjeton p{margin:14px 0 24px;color:#5B2A3C;font-size:17px}
+/* Los flotantes: aquí el botón ya es de WhatsApp, no hacen falta dos */
+@media(max-width:1080px){.gift .flota-wa{display:none}}
+@media(max-width:860px){
+  .g-picado{height:150px}.gift .heroe{padding-top:122px}.gift .heroe .ancho{gap:6px}
+  .g-caja{width:min(112vw,540px);margin:18px -40px -58px;--tapa:translate(15%,-36%) rotate(15deg) scale(.8)}
+  .g-pasos{grid-template-columns:minmax(0,1fr);gap:46px;max-width:440px}.g-pasos li:nth-child(2){transform:rotate(.9deg)}
+  .g-idea:nth-child(n){grid-column:span 6}.g-idea>div{padding:30px 26px 32px}}
+@media(max-width:640px){
+  .g-idea:nth-child(n){grid-column:span 12}.g-envoltura{margin:0 calc(-1*var(--margen));border-radius:0;padding:60px 20px}.g-tarjeton{padding:36px 24px 34px}.g-tarjeton .bt{width:100%}}
