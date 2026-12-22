@@ -337,4 +337,22 @@
     avisa(plan, { event_category: 'conversion', event_label: kids ? 'kids' : (u('utm_source') || 'direct'), value: valor, currency: 'MXN' });
     avisa('begin_checkout', { currency: 'MXN', value: valor, items: [{ item_id: plan, item_name: a.getAttribute('data-nombre'), item_category: kids ? 'kids' : 'adultos', price: valor, quantity: 1 }] });
   });
+
+  // La página de pago con la marca de Triggui (/api/pagar), del color de esta semana. El botón sigue siendo la liga de pago: si la
+  // función falla, tarda más de 3 segundos o la persona abre en otra pestaña, se va por ahí. Nadie se queda sin pagar.
+  d.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('a[data-pagar]') : null;
+    if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || !w.fetch || !w.AbortController) return;
+    ev.preventDefault();
+    if (a.getAttribute('aria-busy') === 'true') return;
+    var liga = a.href, de = '', color = '', corta = new AbortController(), reloj = w.setTimeout(function () { corta.abort(); }, 3000), ido = false;
+    function ve(url) { if (ido) return; ido = true; w.clearTimeout(reloj); w.location.href = url; }
+    try { de = new URL(liga).searchParams.get('client_reference_id') || ''; color = w.getComputedStyle(a).getPropertyValue('--acento').trim(); } catch (e) { /* sale con el color de la casa */ }
+    a.setAttribute('aria-busy', 'true');
+    w.fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: a.getAttribute('data-pagar'), de: de, color: color }), signal: corta.signal })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (j) { ve(/^https:\/\/checkout\.stripe\.com\//.test(String(j.url || '')) ? j.url : liga); })
+      .catch(function () { ve(liga); });
+  });
+  w.addEventListener('pageshow', function () { d.querySelectorAll('a[data-pagar][aria-busy]').forEach(function (a) { a.removeAttribute('aria-busy'); }); });
 })();

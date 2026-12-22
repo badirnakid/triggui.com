@@ -1,0 +1,99 @@
+// ═══════════════════════════════════════════════════════════
+// 💳 /api/pagar · la página de pago, con la marca de Triggui
+// ═══════════════════════════════════════════════════════════
+// La cuenta de Stripe es de Trestme, así que las ligas de pago salen con el logo de Trestme. Una sesión de Checkout sí puede
+// llevar otra marca (branding_settings): esta función abre la de cada plan con el logo, el nombre, los colores y el idioma de
+// Triggui, y contesta su dirección. Lo demás es igual que en la liga de pago: el mismo precio, la misma marca de quién paga
+// (client_reference_id «kids-es»…), el teléfono en Completo y Anual, y la misma página de gracias. Por eso /api/stripe y
+// /gracias no cambian. (C977, 22 de diciembre de 2026.)
+//
+//   POST { plan: 'basico'|'completo'|'anual', de: 'adultos-es'|'adultos-en'|'kids-es'|'kids-en', color: '#RRGGBB' }
+//     → 200 { url: 'https://checkout.stripe.com/…' }   ·   cualquier otra cosa → sin url
+//
+// Si algo falla o tarda, sitio.js se va a la liga de pago de siempre: nadie se queda sin pagar por esta función.
+//
+// Variable en Vercel: STRIPE_PAGO_CLAVE, una clave de Stripe con un solo permiso, escribir sesiones de pago (Checkout Sessions).
+// La crea y la pega Badir. No se escribe en ningún registro ni sale en ninguna respuesta. Sin ella, contesta 503 y no hace nada.
+// ═══════════════════════════════════════════════════════════
+
+const SITIO = 'https://triggui.com';
+const VERSION = '2025-09-30.clover';   // la primera con branding_settings; no depende de la versión de la cuenta
+const ESPERA_MS = 2500;                // sitio.js espera 3 segundos: esta función se rinde antes
+const POR_MINUTO = 12;                 // por persona y por servidor: alcanza para cambiar de opinión, no para abusar
+
+// Los mismos precios de las tres ligas de pago (leídos en Stripe el 22 de diciembre de 2026).
+export const PRECIOS = {
+  basico: { precio: 'price_1TW1xJRqE14zWMWPBylPmoMH', valor: '129', telefono: false },
+  completo: { precio: 'price_1SoC9pRqE14zWMWPdlvFEt04', valor: '149', telefono: true },
+  anual: { precio: 'price_1SoCNTRqE14zWMWPtVU709aS', valor: '1490', telefono: true }
+};
+const PAGINA = { 'adultos-es': '/', 'adultos-en': '/en/', 'kids-es': '/kids/', 'kids-en': '/en/kids/' };
+const MARCA = {   // la noche del sitio, y en Kids la suya; la letra es la más parecida de las que ofrece Stripe
+  adultos: { fondo: '#0B0F1A', boton: '#E8A838', letra: 'be_vietnam_pro' },
+  kids: { fondo: '#141B3A', boton: '#FFC83D', letra: 'nunito' }
+};
+// Lo que se lee junto al botón. En inglés dice también lo que llega: el producto de Stripe solo está en español.
+const NOTA = {
+  es: { todos: 'El cobro sale a nombre de Trestme, la empresa de Triggui. Lo cancelas cuando quieras en «Mi plan».' },
+  en: { basico: 'A book every Monday in your inbox, with its card, its melody and its video, and Your Spiral, where the ones you like stay. ',
+    completo: 'Two books a week in your inbox, Monday and Thursday. Monday\'s also reaches you on WhatsApp, at the phone you enter here (to stop, text STOP). ',
+    anual: 'Everything in Complete for a year, with two months free. Monday\'s book also reaches you on WhatsApp, at the phone you enter here (to stop, text STOP). ',
+    todos: 'The charge appears as Trestme, the company behind Triggui. Cancel whenever you like in My plan.' }
+};
+
+const env = (k) => String(process.env[k] || '').trim();
+const json = (cuerpo, status) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
+export const claveLista = () => /^(rk|sk)_[A-Za-z0-9_]{20,}$/.test(env('STRIPE_PAGO_CLAVE'));
+
+// Solo desde el propio sitio (o su vista previa en Vercel): el navegador manda Origin en cada POST.
+export function deCasa(origen) {
+  try { const u = new URL(String(origen || '')); return u.protocol === 'https:' && (/^(www\.)?triggui\.com$/.test(u.hostname) || /^triggui-[a-z0-9-]+\.vercel\.app$/.test(u.hostname)); } catch { return false; }
+}
+
+const toques = new Map();
+export function deMas(quien, ahora = Date.now()) {
+  const v = (toques.get(quien) || []).filter((t) => ahora - t < 60000); v.push(ahora); toques.set(quien, v);
+  if (toques.size > 5000) toques.clear();
+  return v.length > POR_MINUTO;
+}
+
+// Los datos de la sesión, tal como los pide Stripe. null si el plan o la página no existen.
+export function sesion({ plan, de, color } = {}) {
+  const p = Object.hasOwn(PRECIOS, String(plan)) ? PRECIOS[plan] : null, pagina = Object.hasOwn(PAGINA, String(de)) ? PAGINA[de] : null;
+  if (!p || !pagina) return null;
+  const [perfil, idioma] = de.split('-'), m = MARCA[perfil], boton = /^#[0-9a-f]{6}$/i.test(String(color || '')) ? color : m.boton;
+  const b = new URLSearchParams({
+    mode: 'subscription', 'line_items[0][price]': p.precio, 'line_items[0][quantity]': '1',
+    client_reference_id: de, locale: idioma === 'en' ? 'en' : 'es-419',
+    success_url: `${SITIO}/gracias?plan=${p.valor}&s={CHECKOUT_SESSION_ID}&utm_content=${de}`, cancel_url: `${SITIO}${pagina}#planes`,
+    'branding_settings[display_name]': perfil === 'kids' ? 'Triggui Kids' : 'Triggui',
+    'branding_settings[logo][type]': 'url', 'branding_settings[logo][url]': `${SITIO}/og/pago-logo.png`,
+    'branding_settings[icon][type]': 'url', 'branding_settings[icon][url]': `${SITIO}/og/pago-icono.png`,
+    'branding_settings[background_color]': m.fondo, 'branding_settings[button_color]': boton,
+    'branding_settings[border_style]': 'pill', 'branding_settings[font_family]': m.letra,
+    'custom_text[submit][message]': (NOTA[idioma][plan] || '') + NOTA[idioma].todos,
+    'subscription_data[metadata][perfil]': perfil, 'subscription_data[metadata][idioma]': idioma, 'subscription_data[metadata][origen]': 'triggui.com'
+  });
+  if (p.telefono) b.set('phone_number_collection[enabled]', 'true');
+  return b;
+}
+
+export async function GET() { return json({ error: 'Se pide con POST.' }, 405); }
+
+export async function POST(request) {
+  if (!claveLista()) return json({ error: 'apagada' }, 503);
+  if (!deCasa(request.headers.get('origin'))) return json({ error: 'origen' }, 403);
+  if (deMas(String(request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'nadie')) return json({ error: 'espera' }, 429);
+  let pedido; try { pedido = JSON.parse((await request.text()).slice(0, 500)); } catch { pedido = null; }
+  const cuerpo = pedido && typeof pedido === 'object' ? sesion(pedido) : null;
+  if (!cuerpo) return json({ error: 'plan' }, 400);
+  try {
+    const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', body: cuerpo, signal: AbortSignal.timeout(ESPERA_MS),
+      headers: { Authorization: 'Bearer ' + env('STRIPE_PAGO_CLAVE'), 'Stripe-Version': VERSION } });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && /^https:\/\/checkout\.stripe\.com\//.test(String(j.url || ''))) return json({ url: j.url }, 200);
+    const e = j.error || {};   // qué dijo Stripe, sin su texto: ahí a veces viene parte de la clave
+    console.error('pagar: Stripe contestó ' + r.status + ' ' + [e.type, e.code, e.param].filter(Boolean).join(' · '));
+  } catch (e) { console.error('pagar: Stripe no contestó a tiempo (' + (e && e.name) + ')'); }
+  return json({ error: 'stripe' }, 502);
+}

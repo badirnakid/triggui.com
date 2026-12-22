@@ -7,6 +7,10 @@ export const WHATSAPP = { liga: 'https://wa.me/5215532394017', es: '55 3239 4017
 export const MI_PLAN = 'https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000';
 export const APP = { web: 'https://app.triggui.com/', kids: 'https://app.triggui.com/kids/', iphone: 'https://apps.apple.com/mx/app/triggui/id6752839016', android: 'https://play.google.com/store/apps/details?id=com.triggui.app', espiral: 'https://app.triggui.com/mi/' };
 
+/* 💳 La página de pago con la marca de Triggui (/api/pagar). Se prende cuando Badir ponga STRIPE_PAGO_CLAVE en Vercel; apagada, los
+ * botones van a la liga de pago de siempre, que también es a donde se va si la función falla o tarda. */
+export const PAGO_PROPIO = false;
+
 /* El plan lo decide el importe (Stripe y el Apps Script); aquí solo se dicen su nombre, su precio y su liga. */
 export const PLANES = [
   { id: 'basico', evento: 'mensual_basico', valor: 129, precio: '$129', liga: 'https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007' },

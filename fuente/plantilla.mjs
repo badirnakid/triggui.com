@@ -1,6 +1,6 @@
 /* 🏗️ La plantilla de la portada y de Kids. Las palabras viven en textos.mjs; los libros, en libros.json (la copia de
  * app.triggui.com/vitrina.json con que se publicó); lo que se dibuja con ellos, en piezas.js. Aquí solo se acomoda. */
-import { TEXTOS, PLANES, WHATSAPP, MI_PLAN, APP } from './textos.mjs';
+import { TEXTOS, PLANES, WHATSAPP, MI_PLAN, APP, PAGO_PROPIO } from './textos.mjs';
 import { LEGAL } from './legal.mjs';
 
 const GA = 'G-ZKG8ZNSB35';
@@ -90,7 +90,7 @@ function planes(cat, lang, T) {
   const marca = cat + '-' + lang, sufijo = cat === 'kids' ? '_kids' : '';
   return `<section class="tramo"><div class="ancho" id="planes"><h2>${esc(T.planes_h)}</h2><p class="entrada">${esc(T.planes_p)}</p><div class="planes">${PLANES.map((p) => {
     const nombre = T[p.id], si = p.id === 'completo';
-    return `<article class="plan${si ? ' plan-si' : ''}"><h3>${nombre}${si ? `<span>${T.mas}</span>` : ''}</h3><p class="plan-precio"><b>${p.precio}</b>${p.id === 'anual' ? T.anio : T.mes}</p>${p.id === 'anual' ? `<p class="plan-ahorro">${T.ahorro}</p>` : ''}<ul>${T.incluye[p.id].map((x) => `<li>${x}</li>`).join('')}</ul><a class="bt ${si ? 'bt-p' : 'bt-s'}" href="${p.liga}?client_reference_id=${marca}&amp;utm_content=${marca}&amp;locale=${lang === 'en' ? 'en' : 'es-419'}" data-plan="${p.evento}${sufijo}" data-valor="${p.valor}" data-nombre="Triggui ${TEXTOS.adultos.es[p.id]}">${T.elegir}${nombre}</a></article>`;
+    return `<article class="plan${si ? ' plan-si' : ''}"><h3>${nombre}${si ? `<span>${T.mas}</span>` : ''}</h3><p class="plan-precio"><b>${p.precio}</b>${p.id === 'anual' ? T.anio : T.mes}</p>${p.id === 'anual' ? `<p class="plan-ahorro">${T.ahorro}</p>` : ''}<ul>${T.incluye[p.id].map((x) => `<li>${x}</li>`).join('')}</ul><a class="bt ${si ? 'bt-p' : 'bt-s'}" href="${p.liga}?client_reference_id=${marca}&amp;utm_content=${marca}&amp;locale=${lang === 'en' ? 'en' : 'es-419'}" data-plan="${p.evento}${sufijo}" data-valor="${p.valor}" data-nombre="Triggui ${TEXTOS.adultos.es[p.id]}"${PAGO_PROPIO ? ` data-pagar="${p.id}"` : ''}>${T.elegir}${nombre}</a></article>`;
   }).join('')}</div><p class="planes-pie">${T.stripe}<span>${T.otro}</span></p></div></section>`;
 }
 
