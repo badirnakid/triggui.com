@@ -297,10 +297,12 @@ export function textoSuLibro(libro, en, ligas, kids) {
     (kids ? (en ? 'For you: ' : 'Para ti: ') + sitio + marca : (en ? 'For kids: ' : 'Para niños: ') + sitio + 'kids/' + marca);
 }
 
-// «Quiero mi libro» y «Queremos un cuento», en los dos idiomas. { lang, kids }, o null si escribió otra cosa.
+// «Quiero mi libro» y «Queremos un cuento», en los dos idiomas, y los comandos del chat («/libro», «/cuento»; «/ajustes» y «/baja»
+// ya se entienden, porque allá la diagonal no cuenta). { lang, kids }, o null si escribió otra cosa.
 export function pideSuLibro(texto) {
   const t = String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/^\s*\/(libro|cuento|book|story)\b/i.test(String(texto || '')) && /^(libro|cuento|book|story)$/.test(t)) return { lang: /libro|cuento/.test(t) ? 'es' : 'en', kids: /cuento|story/.test(t) };
   if (/^(hola )?(quiero (mi|un)( primer)? libro( de (la|esta) semana)?|quiero que el libro me encuentre)( (por favor|porfa|gracias))?$/.test(t)) return { lang: 'es', kids: false };
   if (/^(hi |hello )?(i want (my|a)( first)? book( of the week)?|i want the book to find me)( please)?$/.test(t)) return { lang: 'en', kids: false };
   if (/^(hola )?(quiero|queremos) (un|el|mi|su|nuestro)( primer)? cuento( de (la|esta) semana)?( (por favor|porfa|gracias))?$/.test(t)) return { lang: 'es', kids: true };

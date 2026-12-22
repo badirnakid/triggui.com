@@ -522,6 +522,9 @@ await prueba('C849, las frases que la piden y las que no', async () => {
   for (const f of no.concat('queremos un cuento de terror', 'cuento contigo', 'quiero contarte un cuento')) assert.strictEqual(wa.pideSuLibro(f), null, f);
   for (const f of ['I want my book', 'I want my first book', 'Hi, I want a book of the week please']) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'en', kids: false }, f);
   for (const f of ['We want a story', 'we want our first story please']) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'en', kids: true }, f);
+  // los comandos del chat, con su diagonal
+  for (const [f, lang, kids] of [['/libro', 'es', false], ['/Libro ', 'es', false], ['/cuento', 'es', true], ['/book', 'en', false], ['/story', 'en', true]]) assert.deepStrictEqual(wa.pideSuLibro(f), { lang, kids }, f);
+  assert.strictEqual(wa.palabraDeAjustes('/ajustes'), 'es'); assert.ok(wa.palabraDeBaja('/baja')); for (const f of ['/libro roto', '/libros', 'cuento']) assert.strictEqual(wa.pideSuLibro(f), null, f);
   await post(texto('¿cuánto cuesta?'));
   assert.strictEqual(aMeta().length, 0, 'una frase distinta le llega a Badir');
 });
