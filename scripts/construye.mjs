@@ -3,7 +3,7 @@
  *   fuente/textos.mjs     todas las palabras
  *   fuente/legal.mjs      el aviso de privacidad y los términos
  *   fuente/plantilla.mjs  cómo se acomodan
- *   fuente/perdida.mjs    la página de una dirección que no existe (también la de la app: --app ../triggui-app/404.html)
+ *   fuente/perdida.mjs    la página de una dirección que no existe (también la de la app: --app ../triggui-app/public/404.html)
  *   piezas.js             lo que se dibuja con cada libro (la usa también el teléfono de quien abre la página)
  *   libros.json           los libros con que se publicó: la copia de app.triggui.com/vitrina.json (--libros <archivo> la refresca)
  *   api/wa.js             los botones del chat: los mismos que manda WhatsApp
