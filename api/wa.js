@@ -156,7 +156,7 @@ export async function atenderMensaje(m) {
     const perfil = palabraDePerfil(m.text.body);
     if (perfil) return cambiarPerfil(tel, id, perfil);
     const pide = pideSuLibro(m.text.body);
-    if (pide) return contestarSuLibro(tel, id, pide);
+    if (pide) return contestarSuLibro(tel, id, pide.lang, pide.kids);
   }
 }
 
@@ -226,34 +226,38 @@ const conLiga = (imagen, cuerpo, boton, url) => ({ type: 'interactive', interact
   { body: { text: recorta(cuerpo, 1024) }, action: { name: 'cta_url', parameters: { display_text: boton, url } } }) });
 const conTexto = (body, preview) => ({ type: 'text', text: { preview_url: !!preview, body: recorta(body, 4096) } });
 
-// ─────────────── «Quiero mi libro» (C849) ───────────────
+// ─────────────── «Quiero mi libro» (C849) y «Queremos un cuento» ───────────────
 
 // La tarjeta del libro de esta semana (el mismo del correo: el primero de la vista del correo) y, después, cómo seguir: su
 // melodía, su video, el de niños y la liga de probar gratis. Primero la imagen y luego los botones, para que lleguen en orden.
 // Si los botones no salen, sale el texto con sus ligas. Meta puede repetir el aviso: se contesta una vez.
-async function contestarSuLibro(tel, id, lang) {
-  const libro = await libroDeLaSemana();
+// Son las palabras de los botones de triggui.com y de triggui.com/kids (fuente/textos.mjs): quien las toca allá, aquí las recibe.
+async function contestarSuLibro(tel, id, lang, kids) {
+  const libro = await libroDeLaSemana(kids);
   if (!libro) { console.error('wa: «Quiero mi libro» sin catálogo; le llega a Badir en su app'); return; }
   const en = lang === 'en' && tieneEn(libro);
-  const p = { accion: 'tarjeta', cat: 'a', slug: libro._slug, lang: en ? 'en' : 'es', m: 0, v: 0, vistas: '', de: 'q' };
-  const [tarjeta, nino] = await Promise.all([armarPieza(p, libro), libroDeLaSemana(true), escribiendo(id)]);
+  const p = { accion: 'tarjeta', cat: kids ? 'k' : 'a', slug: libro._slug, lang: en ? 'en' : 'es', m: 0, v: 0, vistas: '', de: 'q' };
+  const [tarjeta, otro] = await Promise.all([armarPieza(p, libro), libroDeLaSemana(!kids), escribiendo(id)]);
   await mandarUna(tel, tarjeta);
   await espera(1200);
-  if (await mandar(tel, invitacion(libro, nino, p)) ||
-      await mandar(tel, conTexto(textoSuLibro(libro, en, await ligasDelLibro(libro, en)), true))) marcarAtendido(id);
+  if (await mandar(tel, invitacion(libro, otro, p)) ||
+      await mandar(tel, conTexto(textoSuLibro(libro, en, await ligasDelLibro(libro, en, kids), kids), true))) marcarAtendido(id);
 }
 
-export function invitacion(libro, nino, p) {
-  const en = p.lang === 'en', marca = '?utm_source=whatsapp&utm_medium=quiero';
+// «otro» es el de la otra lista: el de niños para quien pide su libro, y el de adultos para quien pide un cuento.
+export function invitacion(libro, otro, p) {
+  const en = p.lang === 'en', kids = p.cat === 'k', alta = 'https://triggui.com/' + (en ? 'en/' : '') + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=quiero#form';
   const titulo = sinNegritas((en && libro.titulo_en) || libro.titulo, 120), autor = limpia(libro.autor, 80);
   const botones = [];
   if (musica(libro)[0]) botones.push(toque('melodia', p, 't'));
-  if (videos(libro)[0]) botones.push(toque('video', p, 't'));
-  if (nino) botones.push([['tg2', 'tarjeta', 'k', nino._slug, en && tieneEn(nino) ? 'en' : 'es', 0, 0, '', 'q'].join('|'), en ? '🧸 One for kids' : '🧸 Uno para niños']);
-  if (botones.length < 3) botones.push(toque('libro', p, 't'));
-  return conBotones(en
-    ? '📚 This week\'s book: *' + titulo + '*' + (autor ? ', by ' + autor : '') + '.\n\nWant the next ones? Free for 28 days in your email: https://triggui.com/en/' + marca + '#form'
-    : '📚 El libro de esta semana: *' + titulo + '*' + (autor ? ', de ' + autor : '') + '.\n\n¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/' + marca + '#form',
+  if (!kids && videos(libro)[0]) botones.push(toque('video', p, 't'));
+  if (kids) botones.push(toque('libro', p, 't'));
+  if (otro) botones.push([['tg2', 'tarjeta', kids ? 'a' : 'k', otro._slug, en && tieneEn(otro) ? 'en' : 'es', 0, 0, '', 'q'].join('|'),
+    kids ? (en ? '📚 One for me' : '📚 Uno para mí') : (en ? '🧸 One for kids' : '🧸 Uno para niños')]);
+  if (!kids && botones.length < 3) botones.push(toque('libro', p, 't'));
+  const este = kids ? (en ? "🧸 This week's story: *" : '🧸 El cuento de esta semana: *') : (en ? "📚 This week's book: *" : '📚 El libro de esta semana: *');
+  return conBotones(este + titulo + '*' + (autor ? (en ? ', by ' : ', de ') + autor : '') + '.\n\n' +
+    (en ? 'Want the next ones? Free for 28 days in your email: ' : (kids ? '¿Quieren los que siguen? 28 días gratis en tu correo: ' : '¿Quieres los que siguen? 28 días gratis en tu correo: ')) + alta,
   botones.slice(0, 3));
 }
 
@@ -269,43 +273,39 @@ export async function libroDeLaSemana(kids) {
 // Las ligas de la tarjeta, la melodía y el video, con el mismo criterio que los botones del lunes: la página de la
 // melodía o del video si existe; si no, la tarjeta con su melodía o el video en YouTube. Sin melodía o sin video, nada.
 const MARCA_QUIERO = MARCA + DE.q;
-export async function ligasDelLibro(libro, en) {
-  const ruta = APP + 't/' + libro._slug + '/';
+export async function ligasDelLibro(libro, en, kids) {
+  const ruta = APP + (kids ? 'kids/t/' : 't/') + libro._slug + '/';
   const ligas = { tarjeta: ruta + (en ? 'en/' : '') + MARCA_QUIERO, melodia: '', video: '' };
   if (musica(libro).length) {
     ligas.melodia = (await existe(ruta + 'pieza/')) ? ruta + 'pieza/' + MARCA_QUIERO : ruta + (en ? 'en/' : '') + MARCA_QUIERO + '&p=1&m=0';
   }
-  const v = videos(libro)[0];
+  const v = kids ? null : videos(libro)[0];
   if (v) ligas.video = (await existe(ruta + 'video/')) ? ruta + 'video/' + MARCA_QUIERO : 'https://youtu.be/' + v.id;
   return ligas;
 }
 
 // El texto que sigue a la tarjeta: el libro, una liga por pieza que de verdad trae, probar gratis por correo y Kids.
-export function textoSuLibro(libro, en, ligas) {
-  const marca = '?utm_source=whatsapp&utm_medium=quiero';
-  const titulo = limpia((en && libro.titulo_en) || libro.titulo, 120);
-  const autor = limpia(libro.autor, 80);
+export function textoSuLibro(libro, en, ligas, kids) {
+  const marca = '?utm_source=whatsapp&utm_medium=quiero', sitio = 'https://triggui.com/' + (en ? 'en/' : '');
+  const titulo = limpia((en && libro.titulo_en) || libro.titulo, 120), autor = limpia(libro.autor, 80);
   const piezas = [(en ? 'The card: ' : 'La tarjeta: ') + ligas.tarjeta]
     .concat(ligas.melodia ? [(en ? 'The melody: ' : 'La melodía: ') + ligas.melodia] : [],
       ligas.video ? [(en ? 'The video: ' : 'El video: ') + ligas.video] : []).join('\n');
-  if (en) {
-    return '📚 This week\'s book: *' + titulo + '*' + (autor ? ', by ' + autor : '') + '.\n' + piezas + '\n\n' +
-      'Want one every week? Try it free by email: https://triggui.com/en/' + marca + '#form\n' +
-      'For kids: https://triggui.com/en/kids/' + marca;
-  }
-  return '📚 El libro de esta semana: *' + titulo + '*' + (autor ? ', de ' + autor : '') + '.\n' + piezas + '\n\n' +
-    '¿Uno cada semana? Pruébalo gratis por correo: https://triggui.com/' + marca + '#form\n' +
-    'Para niños: https://triggui.com/kids/' + marca;
+  const este = kids ? (en ? "🧸 This week's story: *" : '🧸 El cuento de esta semana: *') : (en ? "📚 This week's book: *" : '📚 El libro de esta semana: *');
+  return este + titulo + '*' + (autor ? (en ? ', by ' : ', de ') + autor : '') + '.\n' + piezas + '\n\n' +
+    (en ? 'Want the next ones? Free for 28 days in your email: ' : (kids ? '¿Quieren los que siguen? 28 días gratis en tu correo: ' : '¿Quieres los que siguen? 28 días gratis en tu correo: ')) + sitio + (kids ? 'kids/' : '') + marca + '#form\n' +
+    (kids ? (en ? 'For you: ' : 'Para ti: ') + sitio + marca : (en ? 'For kids: ' : 'Para niños: ') + sitio + 'kids/' + marca);
 }
 
-// C849 · el mensaje ya escrito de los botones y anuncios («Quiero mi libro») y el del botón de triggui.com
-// («¡Hola! Quiero que el libro me encuentre»), con saludo, «por favor» o un emoji. Una frase distinta la contesta Badir.
+// «Quiero mi libro» y «Queremos un cuento», en los dos idiomas. { lang, kids }, o null si escribió otra cosa.
 export function pideSuLibro(texto) {
   const t = String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (/^(hola )?(quiero (mi|un) libro( de (la|esta) semana)?|quiero que el libro me encuentre)( (por favor|porfa|gracias))?$/.test(t)) return 'es';
-  if (/^(hi |hello )?(i want (my|a) book( of the week)?|i want the book to find me)( please)?$/.test(t)) return 'en';
-  return '';
+  if (/^(hola )?(quiero (mi|un)( primer)? libro( de (la|esta) semana)?|quiero que el libro me encuentre)( (por favor|porfa|gracias))?$/.test(t)) return { lang: 'es', kids: false };
+  if (/^(hi |hello )?(i want (my|a)( first)? book( of the week)?|i want the book to find me)( please)?$/.test(t)) return { lang: 'en', kids: false };
+  if (/^(hola )?(quiero|queremos) (un|el|mi|su|nuestro)( primer)? cuento( de (la|esta) semana)?( (por favor|porfa|gracias))?$/.test(t)) return { lang: 'es', kids: true };
+  if (/^(hi |hello )?(i|we) want (a|my|our|their)( first)? story( of the week)?( please)?$/.test(t)) return { lang: 'en', kids: true };
+  return null;
 }
 
 // ─────────────── AJUSTES, la baja, la pausa y volver ───────────────

@@ -1,0 +1,76 @@
+// 🏗️ prueba-sitio.mjs · La portada, Kids y el aviso, en español y en inglés (22 de diciembre de 2026): que lo publicado salga de la
+// fuente, que las dos lenguas digan lo mismo, que cada promesa sea la de los planes y que ninguna palabra vieja regrese.
+// Uso: node scripts/prueba-sitio.mjs      (sin navegador; las del chat y los anchos, en prueba-chat.cjs)
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { TEXTOS, PLANES, WHATSAPP, MI_PLAN } from '../fuente/textos.mjs';
+import { LEGAL } from '../fuente/legal.mjs';
+import { pideSuLibro, seguir, armarPieza } from '../api/wa.js';
+const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
+let n = 0; const ok = (t) => { n++; console.log('✔ ' + t); };
+const PAG = { 'adultos es': 'index.html', 'adultos en': 'en/index.html', 'kids es': 'kids/index.html', 'kids en': 'en/kids/index.html' }, LEG = { es: 'privacy.html', en: 'en/privacy.html' };
+const visible = (s) => s.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+
+const r = spawnSync('node', [join(R, 'scripts/construye.mjs'), '--revisa'], { encoding: 'utf8' });
+assert.equal(r.status, 0, r.stderr); ok('las seis páginas son exactamente las que salen de la fuente');
+
+// Las dos lenguas, con las mismas piezas
+const forma = (x) => Array.isArray(x) ? x.map(forma) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, forma(x[k])])) : typeof x;
+for (const c of ['adultos', 'kids']) assert.deepEqual(forma(TEXTOS[c].es), forma(TEXTOS[c].en), c + ': una lengua trae piezas que la otra no');
+assert.deepEqual(forma(LEGAL.es), forma(LEGAL.en)); ok('español e inglés traen las mismas piezas, en la portada, en Kids y en el aviso');
+
+for (const [quien, f] of Object.entries(PAG)) {
+  const [cat, lang] = quien.split(' '), s = lee(f), T = TEXTOS[cat][lang], marca = cat + '-' + lang;
+  assert.equal((s.match(/<h1[ >]/g) || []).length, 1, f + ': un solo título principal');
+  assert.ok(s.includes(`<html lang="${lang}">`) && s.includes('<title>' + T.titulo + '</title>'), f + ': idioma y título');
+  const planes = s.slice(s.indexOf('id="planes"'), s.indexOf('class="planes-pie"'));
+  assert.deepEqual([...planes.matchAll(/<p class="plan-precio"><b>(\$[\d,]+)<\/b>/g)].map((m) => m[1]), ['$129', '$149', '$1,490'], f + ': los tres precios');
+  assert.deepEqual([...planes.matchAll(/href="(https:\/\/buy\.stripe\.com\/\w+)\?client_reference_id=([a-z-]+)&amp;utm_content=([a-z-]+)&amp;locale=([\w-]+)"/g)].map((m) => m.slice(1)), PLANES.map((p) => [p.liga, marca, marca, lang === 'en' ? 'en' : 'es-419']), f + ': cada plan con su liga de pago, marcada dos veces y en su idioma');
+  assert.deepEqual([...planes.matchAll(/data-plan="(\w+)" data-valor="(\d+)"/g)].map((m) => [m[1], Number(m[2])]), PLANES.map((p) => [p.evento + (cat === 'kids' ? '_kids' : ''), p.valor]), f + ': lo que se le cuenta a Analytics');
+  assert.ok(s.includes(MI_PLAN), f + ': dónde se cancela');
+  for (const c of ['trampa', 'nombre', 'correo', 'pais', 'tel']) assert.ok(s.includes(`data-c="${c}"`), f + ': falta el campo ' + c);
+  assert.ok(new RegExp(`<form class="alta" id="alta" data-alta="${cat}"`).test(s) && /class="alta-estado" role="status"/.test(s), f + ': el alta');
+  assert.ok(!/<img(?![^>]*\balt=)/.test(s), f + ': una imagen sin su texto');
+  const og = /property="og:image" content="https:\/\/triggui\.com\/(og\/[\w-]+\.jpg)"/.exec(s); assert.ok(og && existsSync(join(R, og[1])), f + ': falta su imagen para compartir');
+  for (const j of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(j[1]);
+  const D = JSON.parse(/<script type="application\/json" id="tg-datos">([\s\S]*?)<\/script>/.exec(s)[1]); assert.equal(D.lang + D.cat, lang + cat);
+}
+ok('las cuatro: un título, tres planes con su precio, su liga y su marca, el alta completa y su imagen para compartir');
+
+// Toda liga de casa lleva a algo que existe
+const ids = (s) => new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])), archivo = (p) => (p.endsWith('/') ? p.slice(1) + 'index.html' : p.slice(1) + '.html');
+for (const f of [...Object.values(PAG), ...Object.values(LEG)]) for (const m of lee(f).matchAll(/href="((?:https:\/\/triggui\.com)?(?:\/|#)[^"]*)"/g)) {
+  const [p, h] = m[1].replace('https://triggui.com', '').split('#'), dest = p === '' ? f : /\.\w+$/.test(p) ? p.slice(1) : archivo(p);
+  assert.ok(existsSync(join(R, dest)), `${f}: ${m[1]} no existe`); if (h) assert.ok(ids(lee(dest)).has(h), `${f}: ${m[1]} no cae en ningún lado`);
+}
+ok('cada liga de casa lleva a una página, y a un lugar de ella, que existe');
+
+// La voz: lo que ya no se dice, en ningún idioma
+const NUNCA = /sin tarjeta|no card\b|señales|cuando menos lo esperas|cronobiolog|chronobiolog|mensual (básico|completo)|anual pro|monthly (basic|complete)|annual pro|edici[oó]n viva|living edition|chispa|activar|activamos|\busted(es)?\b|testimonio|Laura M\.|Carlos R\.|Ana G\.|Jorge M\.|agencia de crecimiento|info@trestme\.com|—|–/i;
+const CIUDAD = /\b(CDMX|Ciudad de México|Monterrey|Guadalajara|Puebla|Querétaro|Mexico City)\b/;
+for (const [quien, f] of Object.entries(PAG)) { const v = visible(lee(f)), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && v.slice(Math.max(0, m.index - 30), m.index + 40)}»`); assert.ok(!CIUDAD.test(v), f + ': nombra una ciudad'); }
+for (const f of Object.values(LEG)) { const v = visible(lee(f)).replace(/info@trestme\.com/g, ''), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && m[0]}»`); assert.equal((v.match(/Puebla/g) || []).length, 1, f + ': el domicilio de quien responde, una vez'); }
+ok('ninguna palabra que ya no se usa, ninguna raya larga y ninguna ciudad (solo el domicilio que pide la ley, en el aviso)');
+
+// El chat de la portada dice lo mismo que el de WhatsApp (api/wa.js), con el mismo libro
+const V = JSON.parse(lee('libros.json')), P = (await import('node:module')).createRequire(import.meta.url)('../piezas.js');
+globalThis.fetch = async () => ({ ok: true });
+for (const [cat, c] of [['adultos', 'a'], ['kids', 'k']]) for (const lang of ['es', 'en']) {
+  const l = V[cat].libros[0], v = l[lang], es = l.es, en = l.en, D = TEXTOS[cat][lang].demo, lista = JSON.parse(/id="tg-datos">([\s\S]*?)<\/script>/.exec(lee(PAG[cat + ' ' + lang]))[1]).toques;
+  const crudo = { _slug: l.slug, titulo: es.titulo, titulo_en: en.titulo, autor: l.autor, tarjeta_en: {}, frases: es.frases, frases_en: en.frases, frases_og: ['', '', es.mas.video, es.mas.libro], frases_og_en: ['', '', en.mas.video, en.mas.libro],
+    _musica: { candidatos: es.melodia ? [{ cancion: es.melodia.cancion, artista: es.melodia.artista, preview: 'x', pie: es.melodia.pie, pie_en: en.melodia.pie }] : [] }, _video: { candidatos: es.video ? [{ id: 'x', titulo: es.video.titulo, canal: es.video.canal, dur: es.video.minutos * 60, pie: es.video.pie, pie_en: en.video.pie }] : [] } };
+  const limpio = (h) => visible(h.replace(/<br>/g, ' ')).replace(/9:4[12]( ✓✓)?/g, '').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim(), llano = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+  for (const accion of ['tarjeta', 'melodia', ...(es.video ? ['video'] : []), 'libro']) {
+    const p = { accion, cat: c, slug: l.slug, lang, m: 0, v: 0, vistas: '', de: 'l' }, real = seguir(p, crudo).interactive, mio = P.sigue(l, lang, accion, [accion], D, lista);
+    assert.equal(limpio(mio), llano(real.body.text) + ' ' + real.action.buttons.map((b) => b.reply.title).join(' '), `${cat} ${lang} ${accion}: lo que sigue no es lo del chat`);
+    if (accion !== 'tarjeta') { const [pieza] = await armarPieza(p, crudo), i = pieza.interactive, texto = limpio(P.pieza(l, lang, accion, D, TEXTOS[cat][lang])); assert.ok(texto.replace(/ · |, /g, ' ').startsWith(llano(i.body.text).replace(/ · |, /g, ' ')), `${cat} ${lang} ${accion}: «${texto}» no es «${llano(i.body.text)}»`); }
+  }
+}
+ok('el chat de la portada contesta, palabra por palabra y con los mismos botones, lo que contesta el de WhatsApp');
+
+for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) { const T = TEXTOS[cat][lang], q = pideSuLibro(T.wa_texto); assert.deepEqual([q.lang, q.kids], [lang, cat === 'kids'], `«${T.wa_texto}» no se entiende en WhatsApp`); assert.ok(lee(PAG[cat + ' ' + lang]).includes(WHATSAPP.liga + '?text=' + encodeURIComponent(T.wa_texto))); }
+ok('«Quiero mi libro», «I want my book», «Queremos un cuento» y «We want a story» se contestan solos en WhatsApp');
+console.log(`Todo en verde: ${n} pruebas.`);

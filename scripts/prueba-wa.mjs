@@ -492,7 +492,7 @@ const TEXTO_ES = '📚 El libro de esta semana: *La semana*, de Ana Autora.\n' +
   'La tarjeta: ' + RUTA_S + '?w=s&utm_content=quiero\n' +
   'La melodía: ' + RUTA_S + 'pieza/?w=s&utm_content=quiero\n' +
   'El video: ' + RUTA_S + 'video/?w=s&utm_content=quiero\n\n' +
-  '¿Uno cada semana? Pruébalo gratis por correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form\n' +
+  '¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form\n' +
   'Para niños: https://triggui.com/kids/?utm_source=whatsapp&utm_medium=quiero';
 
 await prueba('C849, «Quiero mi libro»: la tarjeta del primer libro del correo y botones para seguir, uno con el de niños; la hoja no se toca', async () => {
@@ -517,10 +517,11 @@ await prueba('C849, las frases que la piden y las que no', async () => {
   const si = ['Quiero mi libro', 'quiero mi libro 📚', 'Hola, quiero mi libro!', 'QUIERO MI LIBRO DE LA SEMANA', 'Quiero un libro porfa',
     '¡Hola! Quiero que el libro me encuentre', 'quiero que el libro me encuentre.'];
   const no = ['quiero mi libro de cocina', 'no quiero mi libro', 'hola', 'libro', '¿cuánto cuesta?', 'quiero mi libro y mi factura'];
-  for (const f of si) assert.strictEqual(wa.pideSuLibro(f), 'es', f);
-  for (const f of no) assert.strictEqual(wa.pideSuLibro(f), '', f);
-  assert.strictEqual(wa.pideSuLibro('I want my book'), 'en');
-  assert.strictEqual(wa.pideSuLibro('Hi, I want a book of the week please'), 'en');
+  for (const f of si.concat('Quiero mi primer libro')) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'es', kids: false }, f);
+  for (const f of ['Queremos un cuento', 'Hola, queremos nuestro primer cuento!', 'quiero un cuento porfa', 'Queremos el cuento de esta semana']) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'es', kids: true }, f);
+  for (const f of no.concat('queremos un cuento de terror', 'cuento contigo', 'quiero contarte un cuento')) assert.strictEqual(wa.pideSuLibro(f), null, f);
+  for (const f of ['I want my book', 'I want my first book', 'Hi, I want a book of the week please']) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'en', kids: false }, f);
+  for (const f of ['We want a story', 'we want our first story please']) assert.deepStrictEqual(wa.pideSuLibro(f), { lang: 'en', kids: true }, f);
   await post(texto('¿cuánto cuesta?'));
   assert.strictEqual(aMeta().length, 0, 'una frase distinta le llega a Badir');
 });
@@ -531,6 +532,17 @@ await prueba('C849, en inglés: la tarjeta en inglés con su frase y el texto co
   assert.deepStrictEqual(aMeta()[0].image, { link: RUTA_S + 'tarjeta_en.png', caption: 'Second phrase.' });
   assert.strictEqual(aMeta()[1].interactive.body.text, '📚 This week\'s book: *The week*, by Ana Autora.\n\nWant the next ones? Free for 28 days in your email: https://triggui.com/en/?utm_source=whatsapp&utm_medium=quiero#form');
   assert.strictEqual(botonesDe(aMeta()[1])[2][1], '🧸 One for kids');
+});
+
+await prueba('«Queremos un cuento», de la página de Kids: la tarjeta del primero de Kids, su melodía, el libro y uno para quien lo lee; con su liga de Kids', async () => {
+  catalogoA = [LIBRO_S];
+  await post(texto('Queremos un cuento'));
+  const [tarjeta, sigue] = aMeta();
+  assert.ok(/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-prueba\/tarjeta\.png$/.test(tarjeta.image.link), tarjeta.image.link);
+  assert.ok(/^🧸 El cuento de esta semana: \*/.test(sigue.interactive.body.text) && /¿Quieren los que siguen\? 28 días gratis en tu correo: https:\/\/triggui\.com\/kids\/\?utm_source=whatsapp&utm_medium=quiero#form$/.test(sigue.interactive.body.text), sigue.interactive.body.text);
+  const b = botonesDe(sigue); assert.ok(b.every(([, t]) => [...t].length <= 20), 'hasta 20 letras'); assert.ok(!b.some(([c]) => /\|video\|/.test(c)), 'Kids no manda video');
+  assert.deepStrictEqual(b[b.length - 1], ['tg2|tarjeta|a|libro-de-la-semana|es|0|0||q', '📚 Uno para mí']);
+  assert.strictEqual(alPuente().length, 0, 'sin puente: no toca la hoja');
 });
 
 await prueba('C849, dice solo lo que el libro trae, y sin sus páginas usa las mismas salidas que los botones', async () => {

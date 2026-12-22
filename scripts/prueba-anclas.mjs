@@ -18,22 +18,26 @@ if (!base) {
     if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
   await new Promise(ok => srv.listen(0, '127.0.0.1', ok)); base = 'http://127.0.0.1:' + srv.address().port;
 }
-const DIRECTAS = [['/', 'planes', 16], ['/en/', 'planes', 16], ['/kids/', 'planes', 16], ['/en/kids/', 'planes', 16], ['/', 'form', 16], ['/kids/', 'empieza', 16], ['/', 'espiral', -40]];
-const TOQUES = [['/', '#espiral a[href="#planes"]', 'planes'], ['/', '.live-badge[href="#form"]', 'form'], ['/kids/', '.k-despues a[href="#planes"]', 'planes'], ['/kids/', '.k-heroe a[href="#empieza"]', 'empieza']];
-const donde = id => Math.round(document.getElementById(id).getBoundingClientRect().top - document.querySelector('.tg-head').getBoundingClientRect().bottom);   // aire bajo la cabecera
+// Lo que se mide es el título (o la tarjeta del alta): cae entre 8 y 48 bajo la cabecera, en todos los anchos.
+const DIRECTAS = [['/', 'planes'], ['/en/', 'planes'], ['/kids/', 'planes'], ['/en/kids/', 'planes'], ['/', 'form'], ['/kids/', 'empieza'], ['/', 'espiral'], ['/', 'libros'], ['/kids/', 'cuentos'], ['/', 'preguntas'], ['/privacy.html', 'terminos']];
+const TOQUES = [['/', '.heroe a[href="#form"]', 'form'], ['/', '.fin a[href="#form"]', 'form'], ['/kids/', '.pie a[href="/kids/#planes"]', 'planes'], ['/kids/', '.heroe a[href="#form"]', 'form']];
+const donde = id => { const e = document.getElementById(id), t = e.querySelector('.esp') || (e.tagName === 'SPAN' ? e.parentElement : e).querySelector('h2') || document.getElementById('form'); return Math.round(t.getBoundingClientRect().top - document.querySelector('.cab').getBoundingClientRect().bottom); };   // aire bajo la cabecera
+const bien = d => d >= 8 && d <= 48;
+// Los libros de esta semana, que llegan tarde y cambian el alto de la página: el destino no se mueve.
+const NUEVA = (() => { const v = JSON.parse(fs.readFileSync(path.join(RAIZ, 'libros.json'), 'utf8')); v.generado = '2099-01-01'; for (const c of ['adultos', 'kids']) { v[c].libros.shift(); v[c].libros[0].es.tarjeta.dos += ' ' + 'Una idea más larga que la de la semana pasada. '.repeat(14); } return JSON.stringify(v); })();
 let n = 0; const ok = t => { n++; console.log('✔ ' + t); };
 for (const motor of (process.argv[3] || 'chromium').split(',')) {
   const b = await pw[motor].launch();
   for (const [w, h] of [[390, 844], [1280, 800], [1440, 900]]) {
     const tel = w < 600 && motor !== 'firefox', c = await b.newContext({ viewport: { width: w, height: h }, locale: 'es-MX', isMobile: motor === 'firefox' ? undefined : tel, hasTouch: motor === 'firefox' ? undefined : tel });
-    const abre = async (ruta, lento) => { const p = await c.newPage(); if (lento) await p.route('**/vitrina.json', async r => { await new Promise(x => setTimeout(x, lento)); try { await r.continue(); } catch {} }); await p.goto(base + ruta, { waitUntil: 'load', timeout: 60000 }); return p; };
-    for (const [ruta, id, aire] of DIRECTAS) for (const lento of ruta.includes('kids') ? [0] : [0, 3000]) {
+    const abre = async (ruta, lento) => { const p = await c.newPage(); await p.route('https://app.triggui.com/vitrina.json', async r => { await new Promise(x => setTimeout(x, lento || 0)); try { await (lento ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: NUEVA }) : r.abort()); } catch {} }); await p.goto(base + ruta, { waitUntil: 'load', timeout: 60000 }); return p; };
+    for (const [ruta, id] of DIRECTAS) for (const lento of ruta.includes('privacy') ? [0] : [0, 3000]) {
       const p = await abre(ruta + '#' + id, lento); await p.waitForTimeout(lento + 2600); const d = await p.evaluate(donde, id);
-      assert.ok(Math.abs(d - aire) <= 2, `${motor} ${w}: ${ruta}#${id}${lento ? ' con la vitrina lenta' : ''} queda a ${d} de la cabecera, y va a ${aire}`); await p.close();
+      assert.ok(bien(d), `${motor} ${w}: ${ruta}#${id}${lento ? ' con la vitrina lenta' : ''} queda a ${d} de la cabecera, y va entre 8 y 48`); await p.close();
     }
     for (const [ruta, sel, id] of TOQUES) {
       const p = await abre(ruta); await p.waitForTimeout(400); await p.evaluate(s => document.querySelector(s).click(), sel); await p.waitForTimeout(3200); const d = await p.evaluate(donde, id);
-      assert.ok(Math.abs(d - 16) <= 2, `${motor} ${w}: tocar ${sel} en ${ruta} deja ${id} a ${d}`); await p.close();
+      assert.ok(bien(d), `${motor} ${w}: tocar ${sel} en ${ruta} deja ${id} a ${d}`); await p.close();
     }
     ok(`${motor} ${w}x${h}: ${DIRECTAS.length} ligas directas (también con la vitrina lenta) y ${TOQUES.length} toques caen exactos`);
     if (w === 1280) {

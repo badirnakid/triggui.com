@@ -1,0 +1,74 @@
+/* 🧩 piezas.js · Lo que el sitio dibuja con los libros: la tarjeta, el riel, el mensaje de WhatsApp y la Espiral. Una sola copia para
+   quien construye las páginas (scripts/construye.mjs) y para el teléfono de quien las abre (sitio.js): así, lo que se publica y lo que
+   se refresca cada lunes y cada jueves son lo mismo. Los datos son los de app.triggui.com/vitrina.json (triggui-app, scripts/vitrina.mjs). */
+(function (raiz, fabrica) { if (typeof module === 'object' && module.exports) module.exports = fabrica(); else raiz.TGPiezas = fabrica(); })(typeof self === 'undefined' ? this : self, function () {
+  'use strict';
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  /* [[resaltado]] del libro y *negritas* de WhatsApp, ya escapado lo demás */
+  function resaltes(t) { return esc(t).replace(/\[\[(.*?)\]\]/g, '<mark>$1</mark>'); }
+  function renglones(t) { return esc(t).replace(/\*([^*]+)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
+  function voz(l, lang) { return l[lang] || l.es; }
+
+  /* La tarjeta, como llega: hoja blanca, la portada a la derecha, el autor, la idea con sus resaltes y su número. */
+  function hoja(l, lang, T) {
+    var v = voz(l, lang), t = v.tarjeta;
+    return '<div class="tj-hoja"><img class="tj-portada" src="' + esc(l.portada.src) + '" width="' + l.portada.w + '" height="' + l.portada.h + '" alt="' + esc(T.portada + ' ' + v.titulo) + '" loading="lazy" decoding="async">' +
+      '<h3>' + esc(t.titulo) + '</h3><p class="tj-autor">' + esc(l.autor) + '</p><p class="tj-texto">' + resaltes(t.uno) + ' ' + resaltes(t.dos) + '</p>' +
+      (l.n ? '<p class="tj-num">' + esc(T.edicion) + ' <b>#' + l.n + '</b></p>' : '') + '</div>';
+  }
+  function tarjeta(l, lang, T) {
+    var v = voz(l, lang);
+    return '<article class="tj" style="--acento:' + l.acento + ';--resalte:' + l.resalte + ';--letra:' + l.tinta + '">' + hoja(l, lang, T) + '<div class="tj-pie">' +
+      (v.melodia ? '<button class="tj-son" type="button" data-audio="' + esc(v.melodia.audio) + '" data-slug="' + esc(l.slug) + '" aria-label="' + esc(T.oir + ': ' + v.melodia.cancion) + '" aria-pressed="false">' + PLAY + '</button>' : '') +
+      '<a class="tj-abrir" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-e="riel_abrir">' + esc(T.abrir) + '</a></div></article>';
+  }
+  var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="ir" d="M8 5.2v13.6L19 12z"/><path class="alto" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>';
+  function riel(libros, lang, T) { return libros.map(function (l) { return tarjeta(l, lang, T); }).join(''); }
+
+  /* El mensaje de la semana, palabra por palabra el de WhatsApp (triggui-app, apps-script/Triggui WhatsApp.js: WA_PLANTILLAS). */
+  function hora() { return '<span class="wm-hora">9:41</span>'; }
+  function toques(lista) { return '<div class="wm-toques">' + lista.map(function (x) { return '<button type="button" data-accion="' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8V4l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
+  function mensaje(l, lang, D) {
+    var v = voz(l, lang), orden = ['tarjeta', 'melodia', 'video'].filter(function (a) { return v.botones[a] && (a !== 'melodia' || v.melodia) && (a !== 'video' || v.video); });
+    return '<div class="wm-grupo"><div class="wm wm-el"><img src="' + esc(v.og) + '" width="1200" height="630" alt="' + esc(v.titulo) + '" decoding="async"><p>' + esc(D.semana) + '<strong>' + esc(v.titulo) + '</strong><br>' + esc(v.frases[0]) + '</p><p>' + esc(D.abre) +
+      '<a href="' + esc(v.url) + '" target="_blank" rel="noopener" data-e="demo_liga">https://' + esc(v.corta) + '</a></p><p class="wm-resto"><button type="button" class="wm-mas" aria-expanded="false">' + esc(D.mas) + '</button><span hidden>' + esc(D.salida) + '</span></p><p class="wm-pie">' + esc(D.pie) + hora() + '</p></div>' +
+      toques(orden.map(function (a) { return [a, v.botones[a]]; })) + '</div>';
+  }
+
+  /* Lo que contesta el chat después de cada toque: lo mismo que manda api/wa.js (armarPieza y seguir), con sus mismos botones. */
+  function semilla(t) { var h = 0; Array.from(String(t)).forEach(function (c) { h = ((h << 5) - h + c.codePointAt(0)) | 0; }); return Math.abs(h); }
+  function mia(texto) { return '<div class="wm wm-yo"><p>' + esc(texto) + '<span class="wm-hora">9:42 <i>✓✓</i></span></p></div>'; }
+  function globo(imagen, cuerpo, boton, ancho, alto) {
+    return '<div class="wm-grupo"><div class="wm wm-el">' + (imagen ? '<img src="' + esc(imagen) + '" width="' + (ancho || 1200) + '" height="' + (alto || 630) + '" alt="" decoding="async">' : '') + (cuerpo ? '<p>' + cuerpo + hora() + '</p>' : '') + '</div>' + (boton || '') + '</div>';
+  }
+  function liga(texto, url, extra) { return '<div class="wm-toques"><a href="' + esc(url) + '" target="_blank" rel="noopener"' + (extra || '') + '>' + esc(texto) + '</a></div>'; }
+  function pieza(l, lang, accion, D, T) {
+    var v = voz(l, lang), m = v.melodia, x = v.video;
+    if (accion === 'tarjeta') return '<div class="wm-grupo"><div class="wm wm-el wm-tj" style="--acento:' + l.acento + ';--resalte:' + l.resalte + ';--letra:' + l.tinta + '">' + hoja(l, lang, T) + '<p>' + esc(v.frases[1]) + hora() + '</p></div></div>';
+    if (accion === 'melodia') return globo(m.imagen, renglones('🎧 *' + m.cancion + '*\n' + m.artista + (m.pie ? '\n\n' + m.pie : '')), '<div class="wm-toques"><button type="button" class="wm-oye" data-audio="' + esc(m.audio) + '" data-slug="' + esc(l.slug) + '" data-si="' + esc(D.pausa) + '" data-no="' + esc(D.escucha) + '">' + esc(D.escucha) + '</button></div>');
+    if (accion === 'video') return globo(x.imagen, renglones('🎬 *' + x.titulo + '*\n' + [x.canal, x.minutos ? x.minutos + D.min : ''].filter(Boolean).join(', ') + (x.pie ? '\n\n' + x.pie : '')), liga(D.ver, x.url, ' data-e="demo_video"'));
+    return globo('', renglones('📖 *' + v.titulo + '*' + (l.autor ? D.de + l.autor : '') + '.\n\n' + D.libro), liga(D.consigue, v.url, ' data-e="demo_libro"'));
+  }
+  function sigue(l, lang, accion, vistas, D, lista) {
+    var v = voz(l, lang), hay = { tarjeta: true, melodia: !!v.melodia, video: !!v.video && !!(lista.video || []).length, libro: true };
+    var faltan = ['tarjeta', 'melodia', 'video', 'libro'].filter(function (a) { return hay[a] && vistas.indexOf(a) < 0; });
+    if (!faltan.length) return '';
+    var frase = { tarjeta: v.frases[2], melodia: v.frases[3], video: v.mas.video, libro: v.mas.libro }[accion];
+    return '<div class="wm-grupo"><div class="wm wm-el"><p>' + (frase ? esc(frase) + '<br><br>' : '') + esc(D.sigue[accion]) + hora() + '</p></div>' +
+      toques(faltan.slice(0, 3).map(function (a) { return [a, lista[a][semilla(l.slug + a) % lista[a].length]]; })) + '</div>';
+  }
+
+  /* La Espiral: las portadas sobre una espiral logarítmica, de la más nueva (afuera) a la más vieja (adentro). El tamaño de cada
+     una va con su distancia al centro, así que nunca se enciman; la línea que las une se dibuja con la misma cuenta. */
+  var ESP = { r: 40, b: 0.13, paso: 0.56, inicio: -0.5, k: 0.41 };
+  function punto(a) { var r = ESP.r * Math.exp(-ESP.b * a), t = ESP.inicio + a; return { r: r, x: 50 + r * Math.cos(t), y: 50 + r * Math.sin(t) }; }
+  function espiral(lista, lang) {
+    var n = lista.length, linea = '', fin = (n - 1) * ESP.paso + 5.2, a, p;
+    for (a = -0.35; a <= fin; a += 0.12) { p = punto(a); linea += (linea ? 'L' : 'M') + p.x.toFixed(2) + ' ' + p.y.toFixed(2); }
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="' + linea + '"/></svg>' + lista.map(function (b, i) {
+      var q = punto(i * ESP.paso), t = lang === 'en' ? b.en : b.t;
+      return '<a href="' + esc(b.u + (lang === 'en' ? 'en/' : '')) + '" target="_blank" rel="noopener" data-e="espiral_portada" title="' + esc(t) + '" style="left:' + q.x.toFixed(2) + '%;top:' + q.y.toFixed(2) + '%;width:' + (q.r * ESP.k).toFixed(2) + '%;--i:' + (n - i) + '"><img src="' + esc(b.s) + '" alt="' + esc(t) + '" width="640" height="960" loading="lazy" decoding="async"></a>';
+    }).join('');
+  }
+  return { esc: esc, tarjeta: tarjeta, riel: riel, mensaje: mensaje, mia: mia, pieza: pieza, sigue: sigue, espiral: espiral, semilla: semilla, renglones: renglones, resaltes: resaltes };
+});

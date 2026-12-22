@@ -1,3 +1,4 @@
-# Lo que no es del sitio no se publica: las pruebas, los guiones y el README (C284, P4-08).
+# Lo que no es del sitio no se publica: las pruebas, los guiones, la fuente de las páginas y el README (C284, P4-08).
 scripts/
+fuente/
 README.md
