@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Esta página no está · Triggui</title>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#0B0F1A"/>
+<link rel="icon" type="image/png" href="/favicon-180.png"/>
+<style>
+@font-face{font-family:'Fraunces';font-weight:500 600;font-display:swap;src:url(/letra/fraunces.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-weight:400 700;font-display:swap;src:url(/letra/jakarta.woff2) format('woff2')}
+:root{--l1:#0D5C73;--l2:#14B8B0;--ac:#4CCCF0}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 24px;background:#0B0F1A;color:#F5F0E8;font:17px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center;-webkit-font-smoothing:antialiased;isolation:isolate;position:relative;overflow-x:hidden}
+body::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:radial-gradient(60% 46% at 78% 8%,var(--l1),transparent 70%),radial-gradient(56% 50% at 12% 74%,var(--l2),transparent 72%)}
+main{max-width:460px}
+.logo{display:block;width:104px;height:auto;margin:0 auto 40px}
+h1{font:600 clamp(34px,9vw,48px)/1.08 'Fraunces',Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+p{margin:16px auto 26px;color:rgba(245,240,232,.76);max-width:34ch;text-wrap:pretty}
+.libro{display:inline-block;color:inherit;text-decoration:none}
+.libro img{display:block;width:150px;height:auto;margin:0 auto 14px;border-radius:8px;box-shadow:0 22px 50px rgba(0,0,0,.5);transition:transform .3s}
+.libro:hover img{transform:translateY(-4px)}
+.libro b{display:block;font-weight:700}
+.libro span{color:rgba(245,240,232,.66);font-size:15px}
+.ligas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
+.ligas a{min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:99px;font-weight:700;font-size:16px;text-decoration:none;color:#F5F0E8;border:1px solid rgba(245,240,232,.24)}
+.ligas a:first-child{background:var(--ac);border-color:transparent;color:#0B0F1A}
+a:focus-visible{outline:3px solid var(--ac);outline-offset:4px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){.libro img{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a href="https://triggui.com/" aria-label="Triggui"><img class="logo" src="/trigguiletrasblanco.webp" alt="Triggui" width="174" height="48"/></a>
+<h1 id="h">Esta página no está. El libro sí.</h1>
+<p id="p">Quizá la liga cambió o se cortó al copiarla. Mientras, el de esta semana:</p>
+<a class="libro" id="l" href="https://app.triggui.com/t/el-hombre-en-busca-de-sentido/"><img id="c" src="https://app.triggui.com/portadas/el-hombre-en-busca-de-sentido.873e7d9d52.640.webp" alt="Portada de El hombre en busca de sentido" width="1600" height="2454"/><b id="n">El hombre en busca de sentido</b><span id="d">de Viktor E. Frankl</span></a>
+<div class="ligas"><a id="a" href="https://app.triggui.com/t/el-hombre-en-busca-de-sentido/">Abrir el libro</a><a id="i" href="https://triggui.com/">Ir a triggui.com</a></div>
+</main>
+<script>
+(function () {
+  var T = {"es":{"t":"Esta página no está · Triggui","h":"Esta página no está. El libro sí.","p":"Quizá la liga cambió o se cortó al copiarla. Mientras, el de esta semana:","de":"de","a":"Abrir el libro","k":"Abrirlo juntos","i":"Ir a triggui.com","ik":"Ir a Triggui Kids","port":"Portada de"},"en":{"t":"This page isn't here · Triggui","h":"This page isn't here. The book is.","p":"Maybe the link changed or got cut when it was copied. Meanwhile, this week's book:","de":"by","a":"Open the book","k":"Open it together","i":"Go to triggui.com","ik":"Go to Triggui Kids","port":"Cover of"}}, L = {"adultos":{"autor":"Viktor E. Frankl","src":"https://app.triggui.com/portadas/el-hombre-en-busca-de-sentido.873e7d9d52.640.webp","w":1600,"h":2454,"luces":["#0D5C73","#14B8B0"],"acento":"#4CCCF0","es":{"titulo":"El hombre en busca de sentido","url":"https://app.triggui.com/t/el-hombre-en-busca-de-sentido/"},"en":{"titulo":"Man's Search for Meaning","url":"https://app.triggui.com/t/el-hombre-en-busca-de-sentido/en/"}},"kids":{"autor":"Oscar Wilde","src":"https://app.triggui.com/portadas/el-principe-feliz.9932050e8a.640.webp","w":1400,"h":2106,"luces":["#DF9091","#CB4D6F"],"acento":"#E88282","es":{"titulo":"El príncipe feliz","url":"https://app.triggui.com/kids/t/el-principe-feliz/"},"en":{"titulo":"The Happy Prince","url":"https://app.triggui.com/kids/t/el-principe-feliz/en/"}}}, d = document, e = function (x) { return d.getElementById(x); };
+  var ruta = location.pathname.toLowerCase(), kids = /(^|\/)kids(\/|$)/.test(ruta), en = /(^|\/)en(\/|$)/.test(ruta) || (!/(^|\/)(t|kids)(\/|$)/.test(ruta) && /^en/i.test(navigator.language || ''));
+  function pinta(b) {
+    var t = T[en ? 'en' : 'es'], x = b[en ? 'en' : 'es'], casa = 'https://triggui.com/' + (en ? 'en/' : '') + (kids ? 'kids/' : ''), r = d.documentElement;
+    r.lang = en ? 'en' : 'es'; d.title = t.t; e('h').textContent = t.h; e('p').textContent = t.p; e('n').textContent = x.titulo; e('d').textContent = t.de + ' ' + b.autor;
+    e('c').src = b.src; e('c').alt = t.port + ' ' + x.titulo; e('c').width = b.w; e('c').height = b.h; e('l').href = e('a').href = x.url; e('a').textContent = kids ? t.k : t.a; e('i').href = casa; e('i').textContent = kids ? t.ik : t.i;
+    r.style.setProperty('--l1', b.luces[0]); r.style.setProperty('--l2', b.luces[1]); r.style.setProperty('--ac', b.acento);
+  }
+  pinta(L[kids ? 'kids' : 'adultos']);
+  if (window.fetch) fetch('https://app.triggui.com/vitrina.json').then(function (r) { return r.json(); }).then(function (v) { var b = v[kids ? 'kids' : 'adultos'].libros[0]; if (b && b.es && b.en && b.portada && b.luces) { b.src = b.portada.src; b.w = b.portada.w; b.h = b.portada.h; pinta(b); } }).catch(function () {});
+})();
+</script>
+</body>
+</html>
