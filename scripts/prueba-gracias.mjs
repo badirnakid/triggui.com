@@ -25,7 +25,7 @@ for (const motor of (process.argv[3] || 'chromium').split(',')) {
   await c.route(/googletagmanager|_vercel|fonts\.g/, r => r.abort());
   const abre = async q => { const p = await c.newPage(); const errores = []; p.on('pageerror', e => errores.push(String(e))); await p.goto(base + '/gracias' + q, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(120);
     const x = await p.evaluate(() => ({ url: location.href, lang: document.documentElement.lang, clase: document.documentElement.className, h1: document.querySelector('h1').innerText, texto: document.querySelector('main').innerText,
-      app: document.getElementById('app').getAttribute('href'), logo: document.getElementById('logo').getAttribute('href'), wa: decodeURIComponent(document.getElementById('ayuda-wa').href), caracol: (document.getElementById('caracol').getAttribute('d') || '').length,
+      app: document.getElementById('app').getAttribute('href'), espiral: document.getElementById('espiral').getAttribute('href'), plan: document.getElementById('mi-plan').getAttribute('href'), logo: document.getElementById('logo').getAttribute('href'), wa: decodeURIComponent(document.getElementById('ayuda-wa').href), caracol: (document.getElementById('caracol').getAttribute('d') || '').length,
       ancho: document.documentElement.scrollWidth, capa: (window.dataLayer || []).map(a => [].slice.call(a)) }));
     x.compras = x.capa.filter(a => a[0] === 'event' && a[1] === 'purchase').map(a => a[2]); assert.deepStrictEqual(errores, []); return [p, x]; };
   for (const plan of ['129', '149', '1490']) for (const perfil of ['adultos', 'kids']) for (const lang of ['es', 'en']) {
@@ -38,7 +38,7 @@ for (const motor of (process.argv[3] || 'chromium').split(',')) {
     assert.strictEqual(/jueves|Thursday/.test(x.texto), wa, cual + ': dos por semana solo en el Completo y el Anual');
     assert.strictEqual(/cuento|story/.test(x.texto), kids, cual); assert.strictEqual(/libro|book/.test(x.texto), !kids, cual);
     if (en) assert.ok(!/[áéíóúñ¿¡]|tu |correo/.test(x.texto), cual + ': quedó español en la página en inglés'); else assert.ok(!/\b(the|your|and)\b/i.test(x.texto), cual + ': quedó inglés');
-    assert.strictEqual(x.app, kids ? 'https://app.triggui.com/kids' : 'https://app.triggui.com', cual); assert.strictEqual(x.logo, (en ? '/en' : '') + (kids ? '/kids/' : '/'), cual);
+    assert.strictEqual(x.app, kids ? 'https://app.triggui.com/kids' : 'https://app.triggui.com', cual); assert.strictEqual(x.espiral, kids ? 'https://app.triggui.com/mi/' : 'https://app.triggui.com/espiral/', cual); assert.ok(x.plan.startsWith('https://billing.stripe.com/p/login/'), cual); assert.strictEqual(x.logo, (en ? '/en' : '') + (kids ? '/kids/' : '/'), cual);
     assert.ok(x.wa.startsWith('https://wa.me/5215532394017?text=' + (en ? 'Hi,' : 'Hola,')), cual); assert.ok(x.caracol > 1000, cual);
     assert.ok(x.ancho <= 320, cual + ': se sale de la pantalla (' + x.ancho + ')');
     assert.ok(!x.url.includes('cs_live') && x.url.endsWith(`/gracias?plan=${plan}&de=${perfil}-${lang}`), cual + ': ' + x.url);

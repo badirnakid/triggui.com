@@ -36,7 +36,7 @@ gtag('config','G-ZKG8ZNSB35',{page_location:location.origin+'/gracias',page_titl
   var G=window.TG_GRACIAS; if(!G.sesion) return;                       // sin sesión de pago no hubo pago: no se cuenta
   var k='tg_compra_'+G.sesion; try{ if(localStorage.getItem(k)) return; localStorage.setItem(k,'1'); }catch(e){}   // una sola vez
   gtag('event','purchase',{transaction_id:G.sesion,value:Number(G.plan),currency:'MXN',
-    items:[{item_id:'triggui-'+G.plan,item_name:{129:'Mensual Básico',149:'Mensual Completo',1490:'Anual Pro'}[G.plan],item_variant:G.perfil,price:Number(G.plan),quantity:1}]});
+    items:[{item_id:'triggui-'+G.plan,item_name:{129:'Triggui Básico',149:'Triggui Completo',1490:'Triggui Anual'}[G.plan],item_variant:G.perfil,price:Number(G.plan),quantity:1}]});
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -103,7 +103,7 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
   </ol>
   <a class="boton" id="app" href="https://app.triggui.com" data-t="cta">Abrir la app</a>
   <a class="liga" id="espiral" href="https://app.triggui.com/espiral/" data-t="espiral">Conocer mi Espiral</a>
-  <p class="ayuda"><span data-t="ayuda">¿Algo no te llegó, o quieres cambiar algo de tu plan?</span> <a id="ayuda-wa" href="https://wa.me/5215532394017?text=Hola,%20acabo%20de%20pagar%20Triggui%20y%20necesito%20ayuda" target="_blank" rel="noopener" data-t="ayuda_wa">Escríbenos por WhatsApp</a> <span data-t="ayuda_o">o a</span> <a href="mailto:info@trestme.com">info@trestme.com</a>.</p>
+  <p class="ayuda"><span data-t="plan">Tu forma de pago, tus recibos y cómo cancelar están en</span> <a id="mi-plan" href="https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000" data-t="mi_plan">Mi plan</a>. <span data-t="ayuda">¿Algo no te llegó?</span> <a id="ayuda-wa" href="https://wa.me/5215532394017?text=Hola,%20acabo%20de%20pagar%20Triggui%20y%20necesito%20ayuda" target="_blank" rel="noopener" data-t="ayuda_wa">Escríbenos por WhatsApp</a>.</p>
 </main>
 <script>
 (function () {
@@ -121,7 +121,7 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
     ritmo_t: wa ? 'Every Monday and Thursday' : 'Every Monday',
     ritmo: (kids ? 'A new story in your inbox.' : 'A new book in your inbox.') + (wa ? " Monday's also comes by WhatsApp." : ''),
     cta: kids ? 'Open the Kids app' : 'Open the app', espiral: kids ? 'See our Spiral' : 'See my Spiral',
-    ayuda: "Something didn't arrive, or you want to change your plan?", ayuda_wa: 'Write to us on WhatsApp', ayuda_o: 'or at', hola: 'Hi, I just paid for Triggui and I need help'
+    plan: 'Your payment method, your receipts and how to cancel are in', mi_plan: 'My plan', ayuda: "Something didn't arrive?", ayuda_wa: 'Write to us on WhatsApp', hola: 'Hi, I just paid for Triggui and I need help'
   } : {
     pestana: 'Listo · Triggui',
     titulo: kids ? '¡Listo! Ya están en Triggui Kids.' : 'Listo. Ya estás en Triggui.',
@@ -135,13 +135,13 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
     ritmo_t: wa ? 'Cada lunes y cada jueves' : 'Cada lunes',
     ritmo: (kids ? 'Un cuento nuevo en tu correo.' : 'Un libro nuevo en tu correo.') + (wa ? ' El del lunes, también en tu WhatsApp.' : ''),
     cta: kids ? 'Abrir la app de Kids' : 'Abrir la app', espiral: kids ? 'Conocer nuestra Espiral' : 'Conocer mi Espiral',
-    ayuda: '¿Algo no te llegó, o quieres cambiar algo de tu plan?', ayuda_wa: 'Escríbenos por WhatsApp', ayuda_o: 'o a', hola: 'Hola, acabo de pagar Triggui y necesito ayuda'
+    plan: 'Tu forma de pago, tus recibos y cómo cancelar están en', mi_plan: 'Mi plan', ayuda: '¿Algo no te llegó?', ayuda_wa: 'Escríbenos por WhatsApp', hola: 'Hola, acabo de pagar Triggui y necesito ayuda'
   };
   d.title = T.pestana;
   [].forEach.call(d.querySelectorAll('[data-t]'), function (n) { n.textContent = T[n.getAttribute('data-t')]; });
   d.getElementById('paso-wa').hidden = !wa;                                      // el Básico no incluye WhatsApp
   d.getElementById('logo').href = (en ? '/en' : '') + (kids ? '/kids/' : '/');
-  if (kids) d.getElementById('app').href = 'https://app.triggui.com/kids';
+  if (kids) { d.getElementById('app').href = 'https://app.triggui.com/kids'; d.getElementById('espiral').href = 'https://app.triggui.com/mi/'; }   // la Espiral de la familia, no la de adultos
   d.getElementById('ayuda-wa').href = 'https://wa.me/5215532394017?text=' + encodeURIComponent(T.hola);
   // El caracol de la Espiral: crece parejo en cada vuelta.
   var p = '', V = 3.1, R = 46;

@@ -98,13 +98,13 @@
     .sub {
       font-size: 15px;
       line-height: 1.55;
-      color: rgba(245, 240, 232, 0.55);
+      color: rgba(245, 240, 232, 0.78);
       margin: 0 0 28px;
     }
     .sub-small {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(245, 240, 232, 0.45);
+      color: rgba(245, 240, 232, 0.72);
       margin: 0;
     }
     .sub a, .sub-small a {
@@ -143,8 +143,8 @@
     }
     .btn-confirm {
       background: transparent;
-      color: rgba(245, 240, 232, 0.6);
-      border-color: rgba(245, 240, 232, 0.18);
+      color: rgba(245, 240, 232, 0.78);
+      border-color: rgba(245, 240, 232, 0.28);
     }
     .btn-confirm:hover {
       background: rgba(245, 240, 232, 0.04);
@@ -203,18 +203,19 @@
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
         </svg>
       </div>
-      <h1>¿Cancelar tu suscripción?</h1>
-      <p class="sub">Si confirmas, dejarás de recibir las señales de Triggui en tu correo.</p>
+      <h1 data-t="pregunta">¿Dejar de recibir Triggui?</h1>
+      <p class="sub" data-t="que">Si confirmas, ya no te llegarán nuestros libros por correo.</p>
+      <p class="sub-small hidden" id="nota-plan" style="margin-bottom:24px"><span data-t="nota">Esto solo detiene los correos. Tu plan se cancela aparte, en</span> <a href="https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000" data-t="plan">Mi plan</a>.</p>
       <div class="actions">
-        <button class="btn-stay" id="btn-stay" type="button">Mantenerme suscrito</button>
-        <button class="btn-confirm" id="btn-confirm" type="button">Sí, cancelar</button>
+        <button class="btn-stay" id="btn-stay" type="button" data-t="sigo">Quiero que sigan</button>
+        <button class="btn-confirm" id="btn-confirm" type="button" data-t="si">Sí, dejar de recibirlos</button>
       </div>
     </div>
 
     <!-- Estado 2: PROCESANDO (loading spinner) -->
     <div id="state-loading" class="hidden">
       <div class="loading"></div>
-      <p class="sub-small">Procesando…</p>
+      <p class="sub-small" data-t="cargando">Un momento…</p>
     </div>
 
     <!-- Estado 3: ÉXITO (solo si la baja quedó; una firma válida de un correo que ya no está también: no recibe nada) -->
@@ -225,7 +226,8 @@
         </svg>
       </div>
       <h1 id="mensaje">Entendido.</h1>
-      <p class="sub-small">Si quieres volver, te esperamos en <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small"><span data-t="fuera">Ya no te llegarán nuestros correos. Si un día quieres volver, te esperamos en</span> <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small hidden" id="plan-activo" style="margin-top:14px"><span data-t="activo">Tu plan sigue activo. Si también quieres cancelarlo, hazlo en</span> <a href="https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000" data-t="plan">Mi plan</a>.</p>
     </div>
 
     <!-- Estado 4: ENLACE VIEJO (la firma ya no sirve: se ofrece uno nuevo por correo) -->
@@ -235,11 +237,11 @@
           <path d="M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1"/>
         </svg>
       </div>
-      <h1>Este enlace ya no sirve</h1>
-      <p class="sub">Lo cambiamos para proteger tu correo. Te mandamos uno nuevo y con él confirmas que ya no quieres recibir Triggui.</p>
+      <h1 data-t="viejo">Este enlace ya no sirve</h1>
+      <p class="sub" data-t="viejoSub">Lo cambiamos para proteger tu correo. Te mandamos uno nuevo y con él lo confirmas.</p>
       <div class="actions">
-        <button class="btn-stay" id="btn-quedarme" type="button">Mantenerme suscrito</button>
-        <button class="btn-confirm" id="btn-nuevo" type="button">Mándame el enlace nuevo</button>
+        <button class="btn-stay" id="btn-quedarme" type="button" data-t="sigo">Quiero que sigan</button>
+        <button class="btn-confirm" id="btn-nuevo" type="button" data-t="nuevo">Mándame el enlace nuevo</button>
       </div>
     </div>
 
@@ -250,8 +252,8 @@
           <path d="M5 12.5l4.5 4.5L19 7.5"/>
         </svg>
       </div>
-      <h1>Revisa tu correo</h1>
-      <p class="sub-small">Si ese correo está en Triggui, en unos minutos te llega el enlace nuevo. Con él confirmas tu baja.</p>
+      <h1 data-t="revisa">Revisa tu correo</h1>
+      <p class="sub-small" data-t="revisaSub">Si ese correo está en Triggui, en unos minutos te llega el enlace nuevo.</p>
     </div>
 
     <!-- Estado 6: NO SE PUDO (se dice, y si sirve, se puede intentar otra vez) -->
@@ -261,17 +263,17 @@
           <path d="M12 7.5v6M12 16.5v.5"/>
         </svg>
       </div>
-      <h1 id="error-titulo">No pudimos confirmar tu baja</h1>
+      <h1 id="error-titulo">No pudimos guardarlo</h1>
       <p class="sub" id="error-detalle">Intenta de nuevo en unos minutos.</p>
       <div class="actions" id="error-acciones">
-        <button class="btn-confirm" id="btn-reintentar" type="button">Intentar de nuevo</button>
+        <button class="btn-confirm" id="btn-reintentar" type="button" data-t="reintentar">Intentar de nuevo</button>
       </div>
     </div>
 
     <!-- Estado 7: SIN DATOS (se abrió /entendido sin el enlace de un correo) -->
     <div id="state-sin-datos" class="hidden">
-      <h1>Para dejar de recibir Triggui</h1>
-      <p class="sub-small">Usa el enlace que viene al final de cualquiera de nuestros correos.</p>
+      <h1 data-t="sinDatos">Para dejar de recibir Triggui</h1>
+      <p class="sub-small" data-t="sinDatosSub">Toca «Dejar de recibir estos correos» al final de cualquiera de ellos.</p>
     </div>
 
     <noscript>
@@ -280,8 +282,8 @@
           <path d="M5 12.5l4.5 4.5L19 7.5"/>
         </svg>
       </div>
-      <h1>Cancelar suscripción</h1>
-      <p class="sub-small">Tu navegador necesita JavaScript para confirmar la baja. Si quieres volver, te esperamos en <a href="https://triggui.com">triggui.com</a></p>
+      <h1>Para dejar de recibir Triggui</h1>
+      <p class="sub-small">Tu navegador necesita JavaScript para confirmarlo. También puedes contestar cualquiera de nuestros correos y lo hacemos nosotros.</p>
     </noscript>
   </div>
 
@@ -298,12 +300,12 @@
       //   2. Si scanner (SafeLinks, Proofpoint, etc.) carga la página:
       //      → NO hace click en botones → no procesa unsub
       //      → El usuario real RECIBE el email normalmente
-      //   3. Si usuario humano realmente quiere cancelar:
-      //      → Click en "Sí, cancelar"
+      //   3. Si la persona de verdad ya no los quiere:
+      //      → Click en "Sí, dejar de recibirlos"
       //      → fetch al Apps Script con format=json
       //      → Muestra "Entendido, [Nombre]" con animación
-      //   4. Si usuario humano NO quiere cancelar:
-      //      → Click en "Mantenerme suscrito"
+      //   4. Si fue sin querer:
+      //      → Click en "Quiero que sigan"
       //      → Redirect a triggui.com
       //
       // Por qué es nivel quark:
@@ -330,22 +332,45 @@
         }
       }
 
-      function showSuccess(firstName) {
+      // Parsea email + token de URL. l=en: la página en inglés; m=1: quien paga (su correo lo dice), para avisarle que
+      // detener los correos no cancela su plan. La respuesta de la baja lo confirma con «miembro».
+      var params = new URLSearchParams(window.location.search);
+      var EN = params.get("l") === "en";
+      var T = EN ? {
+        pregunta: "Stop getting Triggui?", que: "If you confirm, our books will stop coming to your inbox.",
+        nota: "This only stops the emails. Your plan is cancelled separately, in", plan: "My plan", sigo: "Keep them coming", si: "Yes, stop them",
+        cargando: "One moment\u2026", listo: "Done", fuera: "Our emails have stopped. If you ever want to come back, we\u2019ll be at",
+        activo: "Your plan is still active. If you want to cancel it too, do it in", viejo: "This link no longer works",
+        viejoSub: "We changed it to protect your email. We\u2019ll send you a new one, and with it you confirm.", nuevo: "Send me the new link",
+        revisa: "Check your inbox", revisaSub: "If that email is in Triggui, the new link arrives in a few minutes.", error: "We couldn\u2019t save it",
+        intenta: "Try again in a few minutes.", red: "Check your connection and try again.", reintentar: "Try again",
+        muchos: "We\u2019ve sent many links today", manana: "Try tomorrow, or reply to any Triggui email and we\u2019ll do it for you.",
+        incompleto: "The link is incomplete", contesta: "Reply to any Triggui email and we\u2019ll do it for you.", noEnlace: "We couldn\u2019t send the link",
+        sinDatos: "To stop getting Triggui", sinDatosSub: "Tap \u201cStop these emails\u201d at the end of any of them."
+      } : {
+        listo: "Entendido", error: "No pudimos guardarlo", intenta: "Intenta de nuevo en unos minutos.", red: "Revisa tu conexión e intenta de nuevo.",
+        muchos: "Hoy ya mandamos muchos enlaces", manana: "Intenta mañana, o contesta cualquier correo de Triggui y lo hacemos nosotros.",
+        incompleto: "El enlace está incompleto", contesta: "Contesta cualquier correo de Triggui y lo hacemos nosotros.", noEnlace: "No pudimos mandar el enlace"
+      };
+      if (EN) {
+        document.documentElement.setAttribute("lang", "en");
+        [].forEach.call(document.querySelectorAll("[data-t]"), function (n) { n.textContent = T[n.getAttribute("data-t")]; });
+      }
+      if (params.get("m") === "1") $("nota-plan").classList.remove("hidden");
+
+      function showSuccess(firstName, miembro) {
         var nombre = (firstName || "").trim();
-        $("mensaje").textContent = nombre
-          ? "Entendido, " + nombre + "."
-          : "Entendido.";
+        $("mensaje").textContent = T.listo + (nombre ? ", " + nombre : "") + ".";
+        $("plan-activo").classList[miembro ? "remove" : "add"]("hidden");
         showState("state-success");
       }
 
-      function showSuccessWithDelay(firstName, startTime) {
+      function showSuccessWithDelay(data, startTime) {
         var elapsed = Date.now() - startTime;
         var remaining = Math.max(0, MIN_LOADING_MS - elapsed);
-        setTimeout(function() { showSuccess(firstName); }, remaining);
+        setTimeout(function() { showSuccess(data.first_name || "", data.miembro === true); }, remaining);
       }
 
-      // Parsea email + token de URL
-      var params = new URLSearchParams(window.location.search);
       var email = params.get("email") || "";
       var token = params.get("token") || "";
 
@@ -381,7 +406,7 @@
       }
 
       function pedirBaja() {
-        // Usuario confirmó cancelación: proceder con fetch al Apps Script
+        // La persona confirmó: fetch al Apps Script
         ultimoIntento = pedirBaja;
         showState("state-loading");
         var startTime = Date.now();
@@ -396,16 +421,16 @@
           .then(function(r) { return r.json(); })
           .then(function(data) {
             if (data && data.ok === true) {
-              showSuccessWithDelay(data.first_name || "", startTime);
+              showSuccessWithDelay(data, startTime);
             } else if (data && (data.error === "token" || data.error === "parametros")) {
               conPausa(startTime, function() { showState("state-viejo"); });
             } else {
-              conPausa(startTime, function() { mostrarError("No pudimos confirmar tu baja", "Intenta de nuevo en unos minutos.", true); });
+              conPausa(startTime, function() { mostrarError(T.error, T.intenta, true); });
             }
           })
           .catch(function(err) {
             console.error("Triggui · unsubscribe fetch error:", err);
-            conPausa(startTime, function() { mostrarError("No pudimos confirmar tu baja", "Revisa tu conexión e intenta de nuevo.", true); });
+            conPausa(startTime, function() { mostrarError(T.error, T.red, true); });
           });
       }
 
@@ -425,16 +450,16 @@
             if (data && data.ok === true) {
               conPausa(startTime, function() { showState("state-enviado"); });
             } else if (data && data.error === "tope") {
-              conPausa(startTime, function() { mostrarError("Hoy ya mandamos muchos enlaces", "Intenta mañana, o responde a cualquier correo de Triggui pidiendo tu baja.", false); });
+              conPausa(startTime, function() { mostrarError(T.muchos, T.manana, false); });
             } else if (data && data.error === "correo") {
-              conPausa(startTime, function() { mostrarError("El enlace está incompleto", "Responde a cualquier correo de Triggui pidiendo tu baja.", false); });
+              conPausa(startTime, function() { mostrarError(T.incompleto, T.contesta, false); });
             } else {
-              conPausa(startTime, function() { mostrarError("No pudimos mandar el enlace", "Intenta de nuevo en unos minutos.", true); });
+              conPausa(startTime, function() { mostrarError(T.noEnlace, T.intenta, true); });
             }
           })
           .catch(function(err) {
             console.error("Triggui · nuevo enlace fetch error:", err);
-            conPausa(startTime, function() { mostrarError("No pudimos mandar el enlace", "Revisa tu conexión e intenta de nuevo.", true); });
+            conPausa(startTime, function() { mostrarError(T.noEnlace, T.red, true); });
           });
       }
 

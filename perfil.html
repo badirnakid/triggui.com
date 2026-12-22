@@ -91,13 +91,13 @@
     .sub {
       font-size: 15px;
       line-height: 1.55;
-      color: rgba(245, 240, 232, 0.55);
+      color: rgba(245, 240, 232, 0.78);
       margin: 0 0 28px;
     }
     .sub-small {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(245, 240, 232, 0.45);
+      color: rgba(245, 240, 232, 0.72);
       margin: 0;
     }
     .sub a, .sub-small a {
@@ -136,8 +136,8 @@
     }
     .btn-confirm {
       background: transparent;
-      color: rgba(245, 240, 232, 0.6);
-      border-color: rgba(245, 240, 232, 0.18);
+      color: rgba(245, 240, 232, 0.78);
+      border-color: rgba(245, 240, 232, 0.28);
     }
     .btn-confirm:hover {
       background: rgba(245, 240, 232, 0.04);
@@ -198,8 +198,9 @@
       <h1><span id="tituloConfirm">Cambiar de perfil</span></h1>
       <p class="sub"><span id="subConfirm">Elige tu perfil.</span></p>
       <div class="actions">
-        <button class="btn-stay" id="btn-stay" type="button"><span id="btnNo">Mejor no</span></button>
-        <button class="btn-confirm" id="btn-confirm" type="button"><span id="btnSi">Sí, cambiar</span></button>
+        <!-- Quien llega aquí tocó «cambiar»: el sí va primero y en color -->
+        <button class="btn-stay" id="btn-confirm" type="button"><span id="btnSi">Sí, cambiar</span></button>
+        <button class="btn-confirm" id="btn-stay" type="button"><span id="btnNo">Mejor no</span></button>
       </div>
     </div>
 
@@ -241,14 +242,14 @@
       <h1><span id="errorTitulo">No pudimos guardar tu cambio</span></h1>
       <p class="sub"><span id="errorDetalle">Intenta de nuevo en unos minutos.</span></p>
       <div class="actions">
-        <button class="btn-confirm" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
+        <button class="btn-stay" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
       </div>
     </div>
 
     <!-- Estado 6: SIN DATOS (se abrió /perfil sin la liga de un correo) -->
     <div id="state-sin-datos" class="hidden">
       <h1><span id="sinDatosTitulo">Para cambiar tu perfil</span></h1>
-      <p class="sub-small"><span id="sinDatosSub">Usa la franja al inicio de cualquier correo de Triggui.</span></p>
+      <p class="sub-small"><span id="sinDatosSub">Toca «Cambiar a Kids» o «Cambiar a adultos» al final de cualquier correo de Triggui.</span></p>
     </div>
 
     <noscript>
@@ -282,12 +283,12 @@
       var K = (P === "kids");
       var T = (L === "en") ? {
         titulo: K ? "Switch to Triggui Kids?" : "Back to Triggui for adults?",
-        sub: K ? "From your next email you\u2019ll get the Kids book of the week instead of the one for adults. You can switch back anytime."
-               : "From your next email you\u2019ll get the book of the week for adults again.",
+        sub: K ? "From your next email you\u2019ll get the story of the week, to read aloud with your kids, instead of the book for adults. You can switch back anytime."
+               : "From your next email you\u2019ll get the book of the week again, for you.",
         no: "Not now", si: K ? "Yes, switch to Kids" : "Yes, back to adults",
         cargando: "Working\u2026", listo: "Done",
-        exito: K ? "From your next email you get Triggui Kids. To switch back, use the bar at the top of any email."
-                 : "From your next email you get Triggui for adults. For Triggui Kids, use the bar at the top of any email.",
+        exito: K ? "From your next email you get Triggui Kids. To go back, tap \u201cSwitch to adults\u201d at the end of any email."
+                 : "From your next email you get books for you again. For Triggui Kids, tap \u201cSwitch to Kids\u201d at the end of any email.",
         viejoTitulo: "This link no longer works",
         viejoSub: "Your next Triggui email brings a new one to change your profile.",
         errorTitulo: "We couldn\u2019t save your change",
@@ -295,16 +296,16 @@
         errorRed: "Check your connection and try again.",
         reintentar: "Try again",
         sinDatosTitulo: "To change your profile",
-        sinDatosSub: "Use the bar at the top of any Triggui email.",
+        sinDatosSub: "Tap \u201cSwitch to Kids\u201d or \u201cSwitch to adults\u201d at the end of any Triggui email.",
         doc: "en"
       } : {
         titulo: K ? "\u00bfCambiar a Triggui Kids?" : "\u00bfVolver a Triggui para adultos?",
-        sub: K ? "Desde tu pr\u00f3ximo correo recibir\u00e1s el libro Kids de la semana en lugar del de adultos. Puedes regresar cuando quieras."
-               : "Desde tu pr\u00f3ximo correo volver\u00e1s a recibir el libro de la semana para adultos.",
+        sub: K ? "Desde tu pr\u00f3ximo correo te llega el cuento de la semana, para leer en voz alta con tus ni\u00f1os, en lugar del libro para adultos. Puedes regresar cuando quieras."
+               : "Desde tu pr\u00f3ximo correo te llega otra vez el libro de la semana, para ti.",
         no: "Mejor no", si: K ? "S\u00ed, cambiar a Kids" : "S\u00ed, volver a adultos",
         cargando: "Procesando\u2026", listo: "Listo",
-        exito: K ? "Desde tu pr\u00f3ximo correo recibes Triggui Kids. Para regresar, usa la franja al inicio de cualquier correo."
-                 : "Desde tu pr\u00f3ximo correo recibes Triggui para adultos. Para Triggui Kids, usa la franja al inicio de cualquier correo.",
+        exito: K ? "Desde tu pr\u00f3ximo correo recibes Triggui Kids. Para regresar, toca \u00abCambiar a adultos\u00bb al final de cualquier correo."
+                 : "Desde tu pr\u00f3ximo correo te llegan libros para ti. Para Triggui Kids, toca \u00abCambiar a Kids\u00bb al final de cualquier correo.",
         viejoTitulo: "Este enlace ya no sirve",
         viejoSub: "Tu pr\u00f3ximo correo de Triggui trae uno nuevo para cambiar tu perfil.",
         errorTitulo: "No pudimos guardar tu cambio",
@@ -312,7 +313,7 @@
         errorRed: "Revisa tu conexi\u00f3n e intenta de nuevo.",
         reintentar: "Intentar de nuevo",
         sinDatosTitulo: "Para cambiar tu perfil",
-        sinDatosSub: "Usa la franja al inicio de cualquier correo de Triggui.",
+        sinDatosSub: "Toca \u00abCambiar a Kids\u00bb o \u00abCambiar a adultos\u00bb al final de cualquier correo de Triggui.",
         doc: "es"
       };
       var _p = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };

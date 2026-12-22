@@ -98,13 +98,13 @@
     .sub {
       font-size: 15px;
       line-height: 1.55;
-      color: rgba(245, 240, 232, 0.55);
+      color: rgba(245, 240, 232, 0.78);
       margin: 0 0 28px;
     }
     .sub-small {
       font-size: 14px;
       line-height: 1.6;
-      color: rgba(245, 240, 232, 0.45);
+      color: rgba(245, 240, 232, 0.72);
       margin: 0;
     }
     .sub a, .sub-small a {
@@ -143,8 +143,8 @@
     }
     .btn-confirm {
       background: transparent;
-      color: rgba(245, 240, 232, 0.6);
-      border-color: rgba(245, 240, 232, 0.18);
+      color: rgba(245, 240, 232, 0.78);
+      border-color: rgba(245, 240, 232, 0.28);
     }
     .btn-confirm:hover {
       background: rgba(245, 240, 232, 0.04);
@@ -206,8 +206,9 @@
       <h1><span id="tituloConfirm">Cambiar de idioma</span></h1>
       <p class="sub"><span id="subConfirm">Elige tu idioma.</span></p>
       <div class="actions">
-        <button class="btn-stay" id="btn-stay" type="button"><span id="btnNo">Mejor no</span></button>
-        <button class="btn-confirm" id="btn-confirm" type="button"><span id="btnSi">Sí, cambiar</span></button>
+        <!-- Quien llega aquí tocó «cambiar»: el sí va primero y en color -->
+        <button class="btn-stay" id="btn-confirm" type="button"><span id="btnSi">Sí, cambiar</span></button>
+        <button class="btn-confirm" id="btn-stay" type="button"><span id="btnNo">Mejor no</span></button>
       </div>
     </div>
 
@@ -249,24 +250,19 @@
       <h1><span id="errorTitulo">No pudimos guardar tu idioma</span></h1>
       <p class="sub"><span id="errorDetalle">Intenta de nuevo en unos minutos.</span></p>
       <div class="actions">
-        <button class="btn-confirm" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
+        <button class="btn-stay" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
       </div>
     </div>
 
     <!-- Estado 6: SIN DATOS (se abrió /idioma sin el enlace de un correo) -->
     <div id="state-sin-datos" class="hidden">
       <h1><span id="sinDatosTitulo">Para cambiar tu idioma</span></h1>
-      <p class="sub-small"><span id="sinDatosSub">Usa la barra al inicio de cualquier correo de Triggui.</span></p>
+      <p class="sub-small"><span id="sinDatosSub">Toca «Read in English» al final de cualquier correo de Triggui.</span></p>
     </div>
 
     <noscript>
-      <div class="icon-circle icon-success">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M5 12.5l4.5 4.5L19 7.5"/>
-        </svg>
-      </div>
-      <h1>Cancelar suscripción</h1>
-      <p class="sub-small">Tu navegador necesita JavaScript para confirmar la baja. Si quieres volver, te esperamos en <a href="https://triggui.com">triggui.com</a></p>
+      <h1>Cambiar de idioma</h1>
+      <p class="sub-small">Tu navegador necesita JavaScript para guardar el cambio. Te esperamos en <a href="https://triggui.com">triggui.com</a></p>
     </noscript>
   </div>
 
@@ -334,11 +330,11 @@
       var L = (params.get("l") === "en") ? "en" : "es";
       var T = (L === "en") ? {
         titulo: "Switch to English?",
-        sub: "From now on you will receive Triggui in English.",
+        sub: "From now on Triggui comes to you in English.",
         no: "Not now", si: "Yes, switch to English",
         cargando: "Working\u2026", listo: "Done",
-        exito: "This week\u2019s email is on its way in English. You can switch back anytime from the bar at the top of any email.",
-        guardado: "Your preference is saved. From now on you will receive Triggui in English.",
+        exito: "This week\u2019s book is on its way in English. You can switch back anytime, at the end of any email.",
+        guardado: "From your next email, Triggui comes to you in English.",
         viejoTitulo: "This link no longer works",
         viejoSub: "We changed it to protect your email. Your next Triggui email brings a new one to switch the language.",
         errorTitulo: "We couldn't save your language",
@@ -346,15 +342,15 @@
         errorRed: "Check your connection and try again.",
         reintentar: "Try again",
         sinDatosTitulo: "To change your language",
-        sinDatosSub: "Use the bar at the top of any Triggui email.",
+        sinDatosSub: "Tap \u201cLeer en espa\u00f1ol\u201d at the end of any Triggui email.",
         doc: "en"
       } : {
         titulo: "\u00bfCambiar a espa\u00f1ol?",
-        sub: "A partir de ahora recibir\u00e1s Triggui en espa\u00f1ol.",
+        sub: "Desde ahora Triggui te llega en espa\u00f1ol.",
         no: "Mejor no", si: "S\u00ed, cambiar a espa\u00f1ol",
         cargando: "Procesando\u2026", listo: "Listo",
-        exito: "El correo de esta semana va en camino en espa\u00f1ol. Puedes cambiarlo cuando quieras desde la barra al inicio de cualquier correo.",
-        guardado: "Tu preferencia qued\u00f3 guardada. A partir de ahora recibes Triggui en espa\u00f1ol.",
+        exito: "Tu libro de esta semana va en camino en espa\u00f1ol. Puedes cambiarlo cuando quieras, al final de cualquier correo.",
+        guardado: "Desde tu pr\u00f3ximo correo, Triggui te llega en espa\u00f1ol.",
         viejoTitulo: "Este enlace ya no sirve",
         viejoSub: "Lo cambiamos para proteger tu correo. Tu próximo correo de Triggui trae uno nuevo para cambiar el idioma.",
         errorTitulo: "No pudimos guardar tu idioma",
@@ -362,7 +358,7 @@
         errorRed: "Revisa tu conexión e intenta de nuevo.",
         reintentar: "Intentar de nuevo",
         sinDatosTitulo: "Para cambiar tu idioma",
-        sinDatosSub: "Usa la barra al inicio de cualquier correo de Triggui.",
+        sinDatosSub: "Toca \u00abRead in English\u00bb al final de cualquier correo de Triggui.",
         doc: "es"
       };
       try {
