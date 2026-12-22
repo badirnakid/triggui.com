@@ -1428,7 +1428,7 @@ h2.text-fire,p.text-fire,span.text-fire{padding-bottom:.14em;display:inline-bloc
         '<span class="esp-marca">triggui</span>' +
         '<span class="esp-libro">' + esc(c.libro) + "</span>" +
         '<span class="esp-autor" style="background:' + esc(acc) + ';color:' + esc(tx[0] || "#0B0F1A") + '">' + esc(t.autor) + "</span>" +
-        '<span class="esp-hola">' + esc(c.saludo) + "</span>" +
+        '<span class="esp-hola">' + (lang === "en" ? "Hi, Ana" : "Hola, Ana") + "</span>" +   /* el ejemplo no lleva el nombre de una persona real (P1-24) */
       "</div>" +
       '<div class="esp-cuerpo">' +
         '<img class="esp-tarjeta" src="' + esc(t.thumb[lang] || t.thumb.es) + '" alt="" width="640" height="960" loading="lazy" decoding="async">' +
