@@ -165,7 +165,7 @@ export function legal(lang) {
 ${cab}
 <main class="ancho hoja-legal">
 <h1>${esc(L.h1)}</h1><p class="entrada">${esc(L.entrada)}</p><p class="bajo">${esc(L.fecha)}</p><nav class="indice">${L.indice.map(([u, t]) => `<a class="liga" href="${u}">${esc(t)}</a>`).join('')}</nav>
-${L.partes.map(([id, h, xs]) => `<section id="${id}"><h2>${esc(h)}</h2>${xs.map(([t, c]) => `<h3>${esc(t)}</h3>${c}`).join('')}</section>`).join('\n')}
+${L.partes.map(([id, h, xs]) => `<section id="${id}"><h2>${esc(h)}</h2>${xs.map(([t, c, ancla]) => `<h3${ancla ? ` id="${ancla}"` : ''}>${esc(t)}</h3>${c}`).join('')}</section>`).join('\n')}
 </main>
 ${pie('adultos', lang)}
 </body>
