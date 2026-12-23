@@ -12,6 +12,11 @@ const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</
 const plano = (s) => String(s).replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
 const fuera = (u) => (/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : '');
 const wa = (texto) => WHATSAPP.liga + '?text=' + encodeURIComponent(texto);
+/** Dentro de la app de las tiendas (window.ReactNativeWebView solo existe ahí) el sitio no enseña planes ni formularios: App Store (3.1.1(a)) y
+ *  Google Play (Pagos, 4) no permiten llevar a otro pago desde la app. Sus páginas regresan a la app; solo se abre el aviso de privacidad,
+ *  que las dos tiendas piden también adentro: sin menú, sin pie, sin términos y con su regreso; el correo y «Mi plan», como texto, porque la app
+ *  no abre correos y no lleva a pagos. Lo cuida scripts/prueba-en-la-app.mjs. */
+export const EN_LA_APP = (kids) => `if(window.ReactNativeWebView)location.replace('https://app.triggui.com/${kids ? 'kids/' : ''}')`;
 export const RUTAS = { adultos: { es: '/', en: '/en/' }, kids: { es: '/kids/', en: '/en/kids/' }, gift: { es: '/trigguift/', en: '/en/trigguift/' } };
 
 function cabeza(cat, lang, T, l) {
@@ -29,7 +34,7 @@ function cabeza(cat, lang, T, l) {
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${esc(T.titulo)}</title>
 <meta name="description" content="${esc(T.descripcion)}"/>
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js';${EN_LA_APP(kids)}</script>
 <link rel="icon" type="image/png" href="/favicon-180.png"/>
 <link rel="apple-touch-icon" href="/favicon-180.png"/>
 <link rel="canonical" href="${url}"/>
@@ -143,7 +148,7 @@ export function legal(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${esc(L.titulo)}</title>
 <meta name="description" content="${esc(L.descripcion)}"/>
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js'+(window.ReactNativeWebView?' en-app':'')</script>
 <link rel="icon" type="image/png" href="/favicon-180.png"/>
 <link rel="canonical" href="${url[lang]}"/>
 <link rel="alternate" hreflang="es" href="${url.es}"/>
@@ -164,10 +169,12 @@ export function legal(lang) {
 <body class="adultos">
 ${cab}
 <main class="ancho hoja-legal">
+<a class="volver" href="https://app.triggui.com/" onclick="if(history.length>1){history.back();return false}"><span aria-hidden="true">‹</span> ${lang === 'en' ? 'Back' : 'Volver'}</a>
 <h1>${esc(L.h1)}</h1><p class="entrada">${esc(L.entrada)}</p><p class="bajo">${esc(L.fecha)}</p><nav class="indice">${L.indice.map(([u, t]) => `<a class="liga" href="${u}">${esc(t)}</a>`).join('')}</nav>
 ${L.partes.map(([id, h, xs]) => `<section id="${id}"><h2>${esc(h)}</h2>${xs.map(([t, c, ancla]) => `<h3${ancla ? ` id="${ancla}"` : ''}>${esc(t)}</h3>${c}`).join('')}</section>`).join('\n')}
 </main>
 ${pie('adultos', lang)}
+<script>if(window.ReactNativeWebView){document.querySelector('h1').textContent=document.title=document.querySelector('#privacidad h2').textContent;document.querySelectorAll('.hoja-legal section a[href]').forEach(function(a){a.removeAttribute('href')})}</script>
 </body>
 </html>
 `;
