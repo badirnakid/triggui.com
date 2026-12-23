@@ -4,7 +4,7 @@
  * Todavía no hay catálogo: aquí se dan ideas y el regalo se arma por WhatsApp. Por eso no hay precios, existencias ni tiempos.
  * Las imágenes son ilustraciones nuestras y la página lo dice. */
 import { TEXTOS, WHATSAPP, APP } from './textos.mjs';
-import { cabecera, pie, RUTAS } from './plantilla.mjs';
+import { cabecera, pie, RUTAS, EN_LA_APP } from './plantilla.mjs';
 import { readFileSync } from 'node:fs';
 
 const PICADO = readFileSync(new URL('./picado.svg', import.meta.url), 'utf8').trim();   // el papel picado: una bandera con un libro abierto, repetida en dos hilos
@@ -112,7 +112,7 @@ export function regalo(lang) {
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>${esc(G.titulo)}</title>
 <meta name="description" content="${esc(G.descripcion)}"/>
-<script>document.documentElement.className='js'</script>
+<script>document.documentElement.className='js';${EN_LA_APP()}</script>
 <link rel="icon" type="image/png" href="/favicon-180.png"/>
 <link rel="apple-touch-icon" href="/favicon-180.png"/>
 <link rel="canonical" href="${url}"/>
