@@ -131,7 +131,7 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
     wa: kids ? 'El cuento de la semana también te llega ahí, al teléfono que pusiste al pagar.' : 'El libro de la semana también te llega ahí, al teléfono que pusiste al pagar.',
     wa_n: 'Guarda el número como «Triggui» y sabrás que somos nosotros.',
     ritmo_t: wa ? 'Cada lunes y cada jueves' : 'Cada lunes',
-    ritmo: (kids ? 'Un cuento nuevo en tu correo.' : 'Un libro nuevo en tu correo.') + (wa ? ' El del lunes, también en tu WhatsApp.' : ''),
+    ritmo: (kids ? 'Un cuento nuevo en tu correo.' : 'Un libro nuevo en tu correo.') + (!wa ? '' : kids ? ' El del lunes, también en tu WhatsApp.' : ' Y cada lunes, en tu WhatsApp, uno para cómo llegas.'),
     cta: kids ? 'Abrir la app de Kids' : 'Abrir la app', espiral: kids ? 'Conocer nuestra Espiral' : 'Conocer mi Espiral',
     plan: 'Tu forma de pago, tus recibos y cómo cancelar están en', mi_plan: 'Mi plan', ayuda: '¿Algo no te llegó?', ayuda_wa: 'Escríbenos por WhatsApp', hola: 'Hola, acabo de pagar Triggui y necesito ayuda'
   };
