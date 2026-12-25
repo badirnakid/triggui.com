@@ -31,7 +31,7 @@ const LIBRO_K = { _slug: 'cuento-de-prueba', titulo: 'Cuento', frases: ['K1', 'K
 
 // C1030: las puertas de verdad (triggui-app/public/puertas.json) si está el repositorio de la app; si no, una de muestra con la misma forma.
 const RUTA_PUERTAS = path.join(process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app'), 'public', 'puertas.json');
-const PUERTAS = fs.existsSync(RUTA_PUERTAS) ? JSON.parse(fs.readFileSync(RUTA_PUERTAS, 'utf8')) : { puertas: { clima: { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] } }, libros: { 1: [['why-we-sleep', 0]], 2: [['esencialismo', 0]], 3: [['el-alquimista', 0]] } };
+const PUERTAS = fs.existsSync(RUTA_PUERTAS) ? JSON.parse(fs.readFileSync(RUTA_PUERTAS, 'utf8')) : { puertas: { clima: { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] } }, libros: { 1: [['why-we-sleep', 0]], 2: [['esencialismo', 0]], 3: [['grit', 1, 'og2']] }, reserva: { 1: [], 2: [], 3: [] } };
 let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 globalThis.fetch = async (url, o = {}) => {
@@ -587,6 +587,11 @@ await prueba('la puerta: un toque, un libro, un botón, y ahí termina; lo prime
   assert.strictEqual(m[0].interactive.body.text, 'Con nubes se lee más rico.\n\n' + f + '\n\n*Why We Sleep*, de Autora');
   assert.deepStrictEqual(m[0].interactive.action.parameters, { display_text: '📖 Quiero el libro', url: URL_LIBRO('why-we-sleep') });
   const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].animo, p[0].puerta, p[0].slug, p[0].cual], ['puerta', '5215511111111', 'wamid.T1', '1', 'clima', 'why-we-sleep', '1']); assert.ok(/^wamid\.IN/.test(p[0].toque));
+});
+
+await prueba('la puerta: si la frase de la imagen no va con ese ánimo, sale la imagen con otra de sus frases', async () => {
+  const suya = [...PUERTAS.libros[3], ...PUERTAS.reserva[3]].find((x) => x[2]); assert.ok(suya, 'hay al menos un libro con imagen propia'); catalogoPuertas = [LIBRO_P(suya[0], 'Su Libro')]; puenteResp = { ok: true, vez: 1 };
+  await post(boton(PUERTA(3, 'clima', 'frase', suya[0]))); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/lunes/libros/' + suya[0] + '.jpg'); assert.strictEqual(aMeta()[0].interactive.action.parameters.url, URL_LIBRO(suya[0]));
 });
 
 await prueba('la puerta: el regalo cambia de forma (melodía o reto de papel) y siempre acaba en un botón', async () => {
