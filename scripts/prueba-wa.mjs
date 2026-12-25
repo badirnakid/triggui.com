@@ -29,13 +29,17 @@ const LIBRO_A = {
 const LIBRO_K = { _slug: 'cuento-de-prueba', titulo: 'Cuento', frases: ['K1', 'K2'],
   _musica: { candidatos: [{ cancion: 'KC', artista: 'KA', pie: 'KP', preview: 'https://k' }] }, _video: { candidatos: [] } };
 
-let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo;
+// C1030: las puertas de verdad (triggui-app/public/puertas.json) si está el repositorio de la app; si no, una de muestra con la misma forma.
+const RUTA_PUERTAS = path.join(process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app'), 'public', 'puertas.json');
+const PUERTAS = fs.existsSync(RUTA_PUERTAS) ? JSON.parse(fs.readFileSync(RUTA_PUERTAS, 'utf8')) : { puertas: { clima: { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] } }, libros: { 1: [['why-we-sleep', 0]], 2: [['esencialismo', 0]], 3: [['el-alquimista', 0]] } };
+let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
   llamadas.push({ url, o });
   if (redCaida && o.method === 'HEAD') throw new Error('red');
-  if (url.endsWith('contenido_manual.json')) return json({ libros: catalogoA });
+  if (url.endsWith('contenido_manual.json')) return json({ libros: catalogoA.concat(catalogoPuertas) });
+  if (url === 'https://app.triggui.com/puertas.json') return puertasResp ? json(puertasResp) : new Response('', { status: 404 });
   if (url.endsWith('contenido_kids.json')) return json({ libros: [LIBRO_K] });
   if (o.method === 'HEAD') return new Response(null, { status: (hayPaginas && !faltan.has(url)) ? 200 : 404 });
   if (url.startsWith('https://graph.facebook.com/')) {
@@ -68,7 +72,7 @@ const botonesDe = (m) => m.interactive.action.buttons.map((b) => [b.reply.id, b.
 const alPuente = () => llamadas.filter((l) => l.url === ENV.WA_PUENTE_URL).map((l) => Object.fromEntries(new URLSearchParams(l.o.body.toString())));
 function limpiar() {
   llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
-  catalogoA = [LIBRO_A]; errores.length = 0; wa.limpiarCache(); wa.olvidarAtendidos();
+  catalogoA = [LIBRO_A]; errores.length = 0; wa.limpiarCache(); wa.olvidarAtendidos(); wa.olvidarPedidos(); puertasResp = PUERTAS; catalogoPuertas = [];
 }
 
 let pasadas = 0;
@@ -503,7 +507,7 @@ await prueba('C849, «Quiero mi libro»: la tarjeta del primer libro del correo 
   assert.strictEqual(sigue.interactive.body.text, '📚 El libro de esta semana: *La semana*, de Ana Autora.\n\n¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form');
   assert.deepStrictEqual(botonesDe(sigue).map((b) => b[0]), ['tg2|melodia|a|libro-de-la-semana|es|0|0|t|q', 'tg2|video|a|libro-de-la-semana|es|0|0|t|q', 'tg2|tarjeta|k|cuento-de-prueba|es|0|0||q']);
   assert.strictEqual(botonesDe(sigue)[2][1], '🧸 Uno para niños');
-  assert.strictEqual(alPuente().length, 0, 'sin puente: no toca la hoja');
+  assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '2' }], 'solo suma dos respuestas al mes, sin decir de quién');
   limpiar(); catalogoA = [LIBRO_S];
   await post(deChat('tg2|melodia|a|libro-de-la-semana|es|0|0|t|q'));
   assert.ok(aMeta()[0].interactive.action.parameters.url.endsWith('?w=s&utm_content=quiero'), 'se mide como «quiero»');
@@ -545,7 +549,7 @@ await prueba('«Queremos un cuento», de la página de Kids: la tarjeta del prim
   assert.ok(/^🧸 El cuento de esta semana: \*/.test(sigue.interactive.body.text) && /¿Quieren los que siguen\? 28 días gratis en tu correo: https:\/\/triggui\.com\/kids\/\?utm_source=whatsapp&utm_medium=quiero#form$/.test(sigue.interactive.body.text), sigue.interactive.body.text);
   const b = botonesDe(sigue); assert.ok(b.every(([, t]) => [...t].length <= 20), 'hasta 20 letras'); assert.ok(!b.some(([c]) => /\|video\|/.test(c)), 'Kids no manda video');
   assert.deepStrictEqual(b[b.length - 1], ['tg2|tarjeta|a|libro-de-la-semana|es|0|0||q', '📚 Uno para mí']);
-  assert.strictEqual(alPuente().length, 0, 'sin puente: no toca la hoja');
+  assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '2' }], 'solo suma dos respuestas al mes, sin decir de quién');
 });
 
 await prueba('C849, dice solo lo que el libro trae, y sin sus páginas usa las mismas salidas que los botones', async () => {
@@ -569,8 +573,80 @@ await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el
   assert.strictEqual(aMeta().length, 2, 'la tarjeta y el texto, una sola vez');
 });
 
+// ─────────────── las puertas del lunes (C1030) ───────────────
+const LIBRO_P = (slug, titulo) => ({ _slug: slug, titulo, autor: 'Autora', frases: ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'], _musica: LIBRO_A._musica, _video: LIBRO_A._video });
+const PUERTA = (animo, puerta, regalo, slug, cual = 1) => ['tp1', animo, puerta, regalo, slug, cual].join('|');
+const URL_LIBRO = (slug) => 'https://app.triggui.com/t/' + slug + '/?w=s&utm_content=puerta';
+
+await prueba('la puerta: un toque, un libro, un botón, y ahí termina; lo primero que dice contesta a cómo llegó', async () => {
+  catalogoPuertas = [LIBRO_P('why-we-sleep', 'Why We Sleep')]; puenteResp = { ok: true, vez: 1, primero: 'why-we-sleep' };
+  assert.strictEqual((await post(boton(PUERTA(1, 'clima', 'frase', 'why-we-sleep')))).status, 200);
+  const m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje');
+  assert.strictEqual(m[0].interactive.type, 'cta_url'); assert.strictEqual(m[0].interactive.header.image.link, 'https://app.triggui.com/t/why-we-sleep/og.jpg');
+  const n = PUERTAS.libros[1].find((x) => x[0] === 'why-we-sleep')[1], f = ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'][n];
+  assert.strictEqual(m[0].interactive.body.text, 'Con nubes se lee más rico.\n\n' + f + '\n\n*Why We Sleep*, de Autora');
+  assert.deepStrictEqual(m[0].interactive.action.parameters, { display_text: '📖 Quiero el libro', url: URL_LIBRO('why-we-sleep') });
+  const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].animo, p[0].puerta, p[0].slug, p[0].cual], ['puerta', '5215511111111', 'wamid.T1', '1', 'clima', 'why-we-sleep', '1']); assert.ok(/^wamid\.IN/.test(p[0].toque));
+});
+
+await prueba('la puerta: el regalo cambia de forma (melodía o reto de papel) y siempre acaba en un botón', async () => {
+  catalogoPuertas = [LIBRO_P('esencialismo', 'Esencialismo')]; puenteResp = { ok: true, vez: 1 };
+  await post(boton(PUERTA(2, 'clima', 'melodia', 'esencialismo'))); let m = aMeta()[0].interactive;
+  assert.strictEqual(m.header.image.link, 'https://app.triggui.com/t/esencialismo/pieza_og.jpg'); assert.strictEqual(m.action.parameters.url, 'https://app.triggui.com/t/esencialismo/pieza/?w=s&utm_content=puerta');
+  assert.ok(m.body.text.startsWith('Que el viento te pase la página.\n\nTu libro de hoy se oye primero.')); assert.ok(/🎧 \*C1\*\nA1\n\nAsí suena \*Esencialismo\*, de Autora\.$/.test(m.body.text));
+  limpiar(); catalogoPuertas = [LIBRO_P('esencialismo', 'Esencialismo')]; puenteResp = { ok: true, vez: 1 };
+  await post(boton(PUERTA(2, 'clima', 'reto', 'esencialismo'))); m = aMeta(); assert.strictEqual(m.length, 1);
+  assert.ok(/toma el libro que tengas más cerca, ábrelo donde caiga y lee una sola línea/.test(m[0].interactive.body.text)); assert.strictEqual(m[0].interactive.header, undefined); assert.strictEqual(m[0].interactive.action.parameters.url, URL_LIBRO('esencialismo'));
+  limpiar(); const mudo = LIBRO_P('esencialismo', 'Esencialismo'); mudo._musica = null; catalogoPuertas = [mudo]; puenteResp = { ok: true, vez: 1 };
+  await post(boton(PUERTA(2, 'clima', 'melodia', 'esencialismo'))); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/t/esencialismo/og.jpg', 'sin melodía, su frase');
+});
+
+await prueba('la puerta: todas caben en lo que pide Meta, con cualquier regalo', async () => {
+  for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) {
+    limpiar(); const libro = LIBRO_P('l', 'T'.repeat(120)); libro.frases = libro.frases.map(() => 'x'.repeat(400)); const [a, b] = await wa.armarPuerta({ animo, puerta: k, regalo, slug: 'l', cual: 1 }, libro, PUERTAS);
+    assert.ok(a.interactive.body.text.length <= 1024 && [...a.interactive.action.parameters.display_text].length <= 20); assert.ok(a.interactive.body.text.startsWith(PUERTAS.puertas[k].ecos[animo - 1])); assert.ok(b);
+  }
+});
+
+await prueba('la puerta: al segundo toque se le recuerda su libro; al tercero, nada; un aviso repetido no manda dos', async () => {
+  catalogoPuertas = [LIBRO_P('why-we-sleep', 'Why We Sleep'), LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 2, primero: 'why-we-sleep' };
+  await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.deepStrictEqual(aMeta().map((m) => m.text.body), ['Uno por lunes: hoy te encontró *Why We Sleep*, de Autora.\n\nEl próximo hay otra pregunta.']);
+  for (const r of [{ ok: true, vez: 3, primero: 'why-we-sleep' }, { ok: true, repetido: true, vez: 1 }, { ok: true, tope: true }]) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = r; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta().length, 0, JSON.stringify(r)); }
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; const c = boton(PUERTA(3, 'clima', 'frase', 'grit'), 'wamid.MISMO'); await post(c); await post(c); assert.strictEqual(aMeta().length, 1);
+});
+
+await prueba('la puerta: si la hoja tarda, si falta puertas.json, si el libro ya no está o si Meta no quiere la imagen, su libro sale igual', async () => {
+  catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteLento = true; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); assert.strictEqual(aMeta().length, 1, 'sin la hoja, su libro y ninguna Espiral a medias');
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puertasResp = null; puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta()[0].interactive.body.text, 'Frase cero.\n\n*Grit*, de Autora');
+  limpiar(); puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'ya-no-existe'))); assert.ok(/\*Libro de prueba\*, de Ana Autora/.test(aMeta()[0].interactive.body.text), 'el de la semana');
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; metaNo = (m) => m.type === 'interactive'; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); const t = aMeta().pop(); assert.strictEqual(t.type, 'text'); assert.ok(t.text.body.endsWith(URL_LIBRO('grit')));
+});
+
+await prueba('la Espiral: el cuarto lunes, su camino con sus libros; la invitación solo a quien no paga', async () => {
+  const camino = [{ a: '1', p: 'clima', s: 'why-we-sleep' }, { a: '2', p: 'clima', s: 'esencialismo' }, { a: '2', p: 'no-existe', s: 'ya-no-existe' }, { a: '3', p: 'clima', s: 'grit' }], libros = () => [LIBRO_P('why-we-sleep', 'Why We Sleep'), LIBRO_P('esencialismo', 'Esencialismo'), LIBRO_P('grit', 'Grit')];
+  catalogoPuertas = libros(); puenteResp = { ok: true, vez: 1, camino, miembro: false, nombre: 'Ana' }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); let m = aMeta(); assert.strictEqual(m.length, 3);
+  assert.strictEqual(m[1].image.link, 'https://app.triggui.com/lunes/espiral/1223.jpg');
+  assert.strictEqual(m[1].image.caption, '🌀 Ana, así llegaste estos cuatro lunes, y esto te encontró:\n\n1. Nublado: *Why We Sleep*\n2. Con mucho viento: *Esencialismo*\n3. un libro\n4. Soleado: *Grit*');
+  assert.ok(m[2].interactive.body.text.startsWith('¿Seguimos?')); assert.deepStrictEqual(m[2].interactive.action.parameters, { display_text: '🌀 Sí, sigamos', url: 'https://triggui.com/?utm_source=whatsapp&utm_medium=espiral#planes' });
+  limpiar(); catalogoPuertas = libros(); puenteResp = { ok: true, vez: 1, camino: camino.slice(2), miembro: true, nombre: '' }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); m = aMeta(); assert.strictEqual(m.length, 2, 'quien paga no recibe la invitación');
+  assert.strictEqual(m[1].image.link, 'https://app.triggui.com/lunes/espiral/23.jpg'); assert.ok(/^🌀 Así llegaste estos dos lunes/.test(m[1].image.caption) && /El próximo hay otra pregunta\.$/.test(m[1].image.caption));
+  for (const [r, cual] of [[{ ok: true, vez: 1, camino: camino.slice(3) }, 4], [{ ok: true, vez: 1, camino: [{ a: '9' }, { a: '1' }] }, 4], [{ ok: true, vez: 1, camino }, 3], [{ ok: true, vez: 1 }, 4]]) { limpiar(); catalogoPuertas = libros(); puenteResp = r; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', cual))); assert.strictEqual(aMeta().length, 1, JSON.stringify(r).slice(0, 80)); }
+});
+
+await prueba('las puertas: una carga que no es nuestra no hace nada', async () => {
+  for (const c of ['tp1|4|clima|frase|grit|1', 'tp1|1|../x|frase|grit|1', 'tp1|1|clima|otro|grit|1', 'tp1|1|clima|frase|Grit|1', 'tp1|1|clima|frase|grit|5', 'tp1|1|clima|frase|grit', 'tp2|1|clima|frase|grit|1']) { limpiar(); await post(boton(c)); assert.strictEqual(llamadas.length, 0, c); }
+});
+
+await prueba('el tope: «Quiero mi libro» se contesta tres veces al día por persona, y nada cuando el mes llegó a 900', async () => {
+  for (let i = 0; i < 5; i++) await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 6, 'tres respuestas de dos mensajes');
+  await post(texto('Quiero mi libro', undefined, '5215522222222')); assert.strictEqual(aMeta().length, 8, 'otra persona, sí');
+  limpiar(); puenteResp = { ok: true, tope: true }; await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 2); await post(texto('Quiero mi libro', undefined, '5215533333333')); assert.strictEqual(aMeta().length, 2, 'desde el tope, nada');
+  await post(texto('BAJA')); assert.strictEqual(aMeta().length, 3, 'la baja se atiende siempre');
+});
+
 const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app');   // las dos carpetas, una junto a la otra
 const AS = path.join(APP_DIR, 'apps-script', 'Triggui WhatsApp.js');
+const PU = path.join(APP_DIR, 'apps-script', 'Triggui Puertas.js');   // C1030
 if (fs.existsSync(AS)) {
   await prueba('mismo criterio que el Apps Script: melodías, videos, inglés y la carga de cada botón', async () => {
     const ctx = vm.createContext({});
@@ -621,11 +697,12 @@ if (fs.existsSync(AS)) {
     const enc = new Array(17).fill(''); enc[16] = 'WhatsApp';
     const persona = new Array(17).fill(''); persona[3] = '5215511111111'; persona[16] = 'sí';
     const hojas = { Principal: hoja([enc, persona]) };
-    const correos = [];
+    const correos = [], props = {};
     const cache = {};
     const ctx = vm.createContext({
-      SHEET_NAME: 'Principal',
-      PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k === 'WA_PUENTE_CLAVE' ? ENV.WA_PUENTE_CLAVE : null) }) },
+      SHEET_NAME: 'Principal', UNSUBSCRIBE_COL: 15, sanitizarNombre: (x) => x,
+      PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k === 'WA_PUENTE_CLAVE' ? ENV.WA_PUENTE_CLAVE : props[k] || null), setProperty: (k, v) => { props[k] = v; } }) },
+      LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
       SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: (n) => hojas[n] || null,
         insertSheet: (n) => (hojas[n] = hoja([])) }) },
       Utilities: { formatDate: (d) => d.toISOString().slice(0, 10) }, Session: { getScriptTimeZone: () => 'UTC' },
@@ -635,6 +712,7 @@ if (fs.existsSync(AS)) {
     vm.runInContext(BLOQUE_PERFIL, ctx);
     Object.assign(ctx, { UNSUBSCRIBE_COL: 15, isRowUnsubscribed: () => false, debeMarcarseExpired: () => false, leerIdiomaFila: () => 'es' });
     vm.runInContext(fs.readFileSync(AS, 'utf8'), ctx);
+    if (fs.existsSync(PU)) vm.runInContext(fs.readFileSync(PU, 'utf8'), ctx);
     const pasos = deBotones.map((p) => { const r = JSON.parse(JSON.stringify(ctx.waPuente_(p))); return [p.tipo, r.ok, r.estado || '', hojas.Principal.filas[1][16].split(' ')[0]]; });
     assert.deepStrictEqual(pasos, [['ajustes', true, 'lunes', 'sí'], ['pausa', true, 'pausa', 'pausa'], ['volver', true, 'lunes', 'sí'], ['baja', true, 'baja', 'baja'], ['volver', true, 'lunes', 'sí'], ['boton', true, '', 'sí']]);
     assert.strictEqual(hojas.Principal.filas[1][16], 'sí', 'después de la pausa, la baja y «fue sin querer», quedó como estaba');
@@ -648,6 +726,13 @@ if (fs.existsSync(AS)) {
       [['boton', 'tarjeta'], ['baja', 'BAJA'], ['estado', 'delivered'], ['preferencia', 'stop'], ['preferencia', 'resume'], ['plantilla', 'PAUSED']]);
     assert.strictEqual(correos.length, 1);
     assert.strictEqual(correos[0].asunto, 'Triggui WhatsApp: la plantilla triggui_lunes (es_MX), pausada por Meta');
+    if (!fs.existsSync(PU)) return;
+    // C1030: el toque de la puerta y la cuenta del mes, también tal cual los manda el robot.
+    limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 };
+    await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); await post(texto('Quiero mi libro')); const [toque, cuenta] = alPuente();
+    const r1 = JSON.parse(JSON.stringify(ctx.waPuente_(toque))); assert.deepStrictEqual(r1, { ok: true, vez: 1, primero: 'grit', camino: [{ a: '3', p: 'clima', s: 'grit' }], miembro: false, nombre: '' });
+    assert.strictEqual(ctx.waPuente_(toque).repetido, true); assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.waPuente_(cuenta))), { ok: true, tope: false });
+    assert.ok(/\|\d+$/.test(props.WA_CUENTA_DEL_MES)); assert.ok(!JSON.stringify(props).includes('5511111111'), 'la cuenta no dice de quién');
   });
   if (BLOQUE_PERFIL) {
     await prueba('C477, mismo contrato: el cambio de perfil que manda /api/wa lo acepta waPuente_, y lo que regresa arma la confirmación', async () => {
@@ -686,5 +771,17 @@ if (fs.existsSync(AS)) {
 } else {
   console.log('  · (sin la comparación con el Apps Script: no encontré ' + AS + ')');
 }
+
+if (fs.existsSync(PU) && fs.existsSync(AS)) {
+  await prueba('las puertas: el robot entiende cada carga que arma el Apps Script', async () => {
+    const ctx = vm.createContext({ Utilities: { formatDate: () => '9' }, Session: { getScriptTimeZone: () => 'UTC' }, sanitizarNombre: (x) => x });
+    vm.runInContext(fs.readFileSync(AS, 'utf8'), ctx); vm.runInContext(fs.readFileSync(PU, 'utf8'), ctx);
+    const cat = {}; for (const a of [1, 2, 3]) for (const [x] of PUERTAS.libros[a]) cat[x] = true;
+    for (const puerta of Object.keys(PUERTAS.puertas)) for (const regalo of PUERTAS.regalos) for (const cual of [1, 4]) {
+      const m = ctx.puMensaje_({ tel: '525511111111', clave: '525511111111', nombre: 'Ana' }, { puerta, regalo }, '2027-01-04', cual, PUERTAS, {}, cat, [], { idioma: { es: 'es_MX' } });
+      m.cuerpo.template.components.filter((c) => c.type === 'button').forEach((c, i) => { const p = wa.leerPuerta(c.parameters[0].payload); assert.deepStrictEqual([p.animo, p.puerta, p.regalo, p.cual], [i + 1, puerta, regalo, cual]); assert.ok(cat[p.slug]); });
+    }
+  });
+} else console.log('  · (sin la comparación de las puertas: no encontré ' + PU + ')');
 
 console.log((process.exitCode ? 'FALLÓ' : 'Todo en verde') + ': ' + pasadas + ' pruebas pasadas.');

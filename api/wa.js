@@ -28,6 +28,11 @@
 //      el mensaje ya escrito del botón de triggui.com. No toca la hoja ni anota a quien escribe:
 //      el permiso de WhatsApp se da en el formulario, como siempre. Si el catálogo no se lee, no
 //      contesta y le llega a Badir.
+//   9. Las puertas del lunes (C1030, 25 de diciembre de 2026): el toque de la pregunta de la semana. Un toque, un libro, y
+//      ahí termina: no es una plática y no la contesta ninguna inteligencia artificial. Al segundo toque se le recuerda cuál
+//      le tocó; al tercero, nada. En su cuarto lunes, además, su Espiral. Las palabras viven en app.triggui.com/puertas.json.
+//  10. El tope: «Quiero mi libro» se contesta hasta tres veces al día por persona, y el Apps Script cuenta las respuestas del
+//      mes (sin decir de quién): a las 900 el robot se calla hasta el día 1, para no pasar de las 1,000 que regala Meta.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -142,6 +147,8 @@ export async function atenderMensaje(m) {
   const carga = m.type === 'button' ? (m.button || {}).payload
     : (m.type === 'interactive' && (m.interactive || {}).type === 'button_reply') ? (m.interactive.button_reply || {}).id : '';
   if (carga) {
+    const u = leerPuerta(carga);
+    if (u) return contestarPuerta(tel, id, u, String((m.context || {}).id || ''));
     const p = leerCarga(carga);
     if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
     const a = leerAjuste(carga);
@@ -156,7 +163,7 @@ export async function atenderMensaje(m) {
     const perfil = palabraDePerfil(m.text.body);
     if (perfil) return cambiarPerfil(tel, id, perfil);
     const pide = pideSuLibro(m.text.body);
-    if (pide) return contestarSuLibro(tel, id, pide.lang, pide.kids);
+    if (pide && !pidioDeMas(tel)) return contestarSuLibro(tel, id, pide.lang, pide.kids);
   }
 }
 
@@ -242,6 +249,112 @@ async function contestarSuLibro(tel, id, lang, kids) {
   await espera(1200);
   if (await mandar(tel, invitacion(libro, otro, p)) ||
       await mandar(tel, conTexto(textoSuLibro(libro, en, await ligasDelLibro(libro, en, kids), kids), true))) marcarAtendido(id);
+  const cuenta = await puente({ tipo: 'cuenta', n: 2 });   // para el tope del mes: solo el número de respuestas, no de quién
+  if (cuenta.ok && cuenta.datos.tope) callado = Date.now() + CACHE_MS;
+}
+
+// Hasta tres veces al día por persona, y nada si el mes llegó a su tope. Se recuerda en la memoria de esta instancia y no se guarda en ningún lado.
+const VECES_AL_DIA = 3, UN_DIA = 24 * 60 * 60 * 1000;
+const pedidos = new Map();
+let callado = 0;
+export function olvidarPedidos() { pedidos.clear(); callado = 0; }
+function pidioDeMas(tel) {
+  const ahora = Date.now();
+  if (ahora < callado) return true;
+  for (const [k, v] of pedidos) if (!v.some((t) => ahora - t < UN_DIA)) pedidos.delete(k);
+  const hoy = (pedidos.get(tel) || []).filter((t) => ahora - t < UN_DIA);
+  if (hoy.length >= VECES_AL_DIA) return true;
+  pedidos.set(tel, hoy.concat(ahora));
+  return false;
+}
+
+// ─────────────── las puertas del lunes (C1030) ───────────────
+
+const MARCA_PUERTA = MARCA + 'puerta';
+const ESPIRAL = APP + 'lunes/espiral/';
+const CUANTOS = { 2: 'dos', 3: 'tres', 4: 'cuatro' };
+
+// «tp1|ánimo|puerta|regalo|slug|cuál de sus cuatro lunes»: la arma puMensaje_ del Apps Script. Ánimo: 1, con poca energía; 2, con la cabeza
+// revuelta; 3, con ganas.
+export function leerPuerta(texto) {
+  const m = /^tp1\|([123])\|([a-z0-9-]{2,30})\|(frase|melodia|reto)\|([a-z0-9-]{1,90})\|([1-4])$/.exec(String(texto || ''));
+  return m ? { animo: Number(m[1]), puerta: m[2], regalo: m[3], slug: m[4], cual: Number(m[5]) } : null;
+}
+
+// puertas.json, con la misma caché del catálogo. Si no se puede leer, {}: el libro sale igual, sin la frase que contesta a su ánimo.
+async function lasPuertas() {
+  const url = APP + 'puertas.json';
+  let c = cache.get(url);
+  if (!c || Date.now() - c.t > CACHE_MS) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(4000) });
+      const j = r.ok ? await r.json() : null;
+      if (j && j.puertas) { c = { t: Date.now(), j }; cache.set(url, c); }
+    } catch { /* se usa la de antes, si hay */ }
+  }
+  return (c && c.j) || {};
+}
+
+// Se anota primero, para saber si es su primer toque de este lunes. Si la hoja no contesta, su libro sale igual: son tres botones, no más.
+async function contestarPuerta(tel, id, p, contexto) {
+  const [nota, suyo, j] = await Promise.all([
+    puente({ tipo: 'puerta', tel, wamid: contexto, toque: id, animo: p.animo, puerta: p.puerta, slug: p.slug, cual: p.cual }),
+    libroPorSlug(p.slug, false), lasPuertas(), escribiendo(id)]);
+  const d = nota.ok ? nota.datos : {};
+  if (d.repetido) { marcarAtendido(id); return; }
+  if (d.tope || Number(d.vez) > 2) return;
+  if (Number(d.vez) === 2) {
+    const antes = await libroPorSlug(String(d.primero || ''), false);
+    if (await mandar(tel, conTexto(yaLeToco(antes)))) marcarAtendido(id);
+    return;
+  }
+  const libro = suyo || await libroDeLaSemana(false);
+  if (!libro) { console.error('wa: la puerta sin catálogo'); return; }
+  if (!await mandarUna(tel, await armarPuerta(p, libro, j))) return;
+  marcarAtendido(id);
+  const camino = p.cual === 4 && Array.isArray(d.camino) ? d.camino.slice(-4) : [];
+  if (camino.length < 2 || !camino.every((x) => /^[123]$/.test(String(x && x.a)))) return;
+  await espera(1800);
+  const [dibujo, invita] = await laEspiral(camino, d, j);
+  if (await mandar(tel, dibujo) && invita) { await espera(1200); await mandar(tel, invita); }
+}
+
+const deQuien = (libro) => '*' + sinNegritas(libro.titulo, 200) + '*' + (limpia(libro.autor, 80) ? ', de ' + limpia(libro.autor, 80) : '');
+export const yaLeToco = (libro) => 'Uno por lunes' + (libro ? ': hoy te encontró ' + deQuien(libro) + '.' : '.') + '\n\nEl próximo hay otra pregunta.';
+
+// Su libro, con lo primero que Triggui le contesta a cómo llegó. El regalo cambia de forma: una frase, su melodía o un reto de papel. Siempre termina en
+// un solo botón. Si Meta no acepta la imagen o el botón, el texto con su liga.
+export async function armarPuerta(p, libro, j) {
+  const puerta = ((j || {}).puertas || {})[p.puerta] || {}, eco = limpia((puerta.ecos || [])[p.animo - 1], 120), abre = eco ? eco + '\n\n' : '';
+  const suya = (((j || {}).libros || {})[p.animo] || []).find((x) => x[0] === libro._slug), frases = libro.frases || [];
+  const frase = limpia(frases[suya ? suya[1] : 0] || frases[0], 500), ruta = APP + 't/' + libro._slug + '/', url = ruta + MARCA_PUERTA, de = deQuien(libro);
+  const sencillo = [conLiga(ruta + 'og.jpg', abre + frase + '\n\n' + de, '📖 Quiero el libro', url), conTexto(abre + frase + '\n\n' + de + '\n' + url, true)];
+  const c = p.regalo === 'melodia' ? musica(libro)[0] : null;
+  if (c) {
+    const [hay, hayOg] = await Promise.all([existe(ruta + 'pieza/'), existe(ruta + 'pieza_og.jpg')]);
+    const suena = abre + 'Tu libro de hoy se oye primero.\n\n🎧 *' + sinNegritas(c.cancion, 160) + '*\n' + limpia(c.artista, 120) + '\n\nAsí suena ' + de + '.';
+    return [conLiga(hayOg ? ruta + 'pieza_og.jpg' : '', suena, '🎧 Oír mi libro', hay ? ruta + 'pieza/' + MARCA_PUERTA : url + '&p=1&m=0'), ...sencillo];
+  }
+  if (p.regalo === 'reto') {
+    return [conLiga('', abre + 'Hoy el reto es de papel: toma el libro que tengas más cerca, ábrelo donde caiga y lee una sola línea. Esa es la tuya.\n\nY si quieres uno nuevo: ' + de + '.\n' + frase,
+      '📖 Quiero el libro', url), ...sencillo];
+  }
+  return sencillo;
+}
+
+// Su cuarto lunes: el dibujo de su camino (uno por cada combinación de ánimos, ya hecho) con los libros que la encontraron. Si no paga, después, la
+// invitación. [dibujo, invitación o null]
+export async function laEspiral(camino, d, j) {
+  const libros = await Promise.all(camino.map((x) => libroPorSlug(String(x.s || ''), false)));
+  const lineas = camino.map((x, i) => {
+    const toque = limpia(((((j || {}).puertas || {})[x.p] || {}).toques || [])[Number(x.a) - 1], 40);
+    return (i + 1) + '. ' + (toque ? toque + ': ' : '') + (libros[i] ? '*' + sinNegritas(libros[i].titulo, 90) + '*' : 'un libro');
+  });
+  const nombre = limpia(d.nombre, 30), n = CUANTOS[camino.length];
+  const pie = '🌀 ' + (nombre ? nombre + ', a' : 'A') + 'sí llegaste estos ' + n + ' lunes, y esto te encontró:\n\n' + lineas.join('\n') + (d.miembro ? '\n\nEl próximo hay otra pregunta.' : '');
+  const plan = 'https://triggui.com/?utm_source=whatsapp&utm_medium=espiral#planes';
+  return [{ type: 'image', image: { link: ESPIRAL + camino.map((x) => x.a).join('') + '.jpg', caption: recorta(pie, 1024) } },
+    d.miembro ? null : conLiga('', '¿Seguimos?\n\nCada lunes, una pregunta distinta y un libro que le queda a cómo llegas.', '🌀 Sí, sigamos', plan)];
 }
 
 // «otro» es el de la otra lista: el de niños para quien pide su libro, y el de adultos para quien pide un cuento.
