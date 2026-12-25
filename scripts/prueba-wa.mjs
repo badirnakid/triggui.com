@@ -583,7 +583,7 @@ await prueba('la puerta: un toque, un libro, un botón, y ahí termina; lo prime
   assert.strictEqual((await post(boton(PUERTA(1, 'clima', 'frase', 'why-we-sleep')))).status, 200);
   const m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje');
   assert.strictEqual(m[0].interactive.type, 'cta_url'); assert.strictEqual(m[0].interactive.header.image.link, 'https://app.triggui.com/t/why-we-sleep/og.jpg');
-  const n = PUERTAS.libros[1].find((x) => x[0] === 'why-we-sleep')[1], f = ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'][n];
+  const n = [...PUERTAS.libros[1], ...PUERTAS.reserva[1]].find((x) => x[0] === 'why-we-sleep')[1], f = ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'][n];
   assert.strictEqual(m[0].interactive.body.text, 'Con nubes se lee más rico.\n\n' + f + '\n\n*Why We Sleep*, de Autora');
   assert.deepStrictEqual(m[0].interactive.action.parameters, { display_text: '📖 Quiero el libro', url: URL_LIBRO('why-we-sleep') });
   const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].animo, p[0].puerta, p[0].slug, p[0].cual], ['puerta', '5215511111111', 'wamid.T1', '1', 'clima', 'why-we-sleep', '1']); assert.ok(/^wamid\.IN/.test(p[0].toque));
@@ -776,7 +776,7 @@ if (fs.existsSync(PU) && fs.existsSync(AS)) {
   await prueba('las puertas: el robot entiende cada carga que arma el Apps Script', async () => {
     const ctx = vm.createContext({ Utilities: { formatDate: () => '9' }, Session: { getScriptTimeZone: () => 'UTC' }, sanitizarNombre: (x) => x });
     vm.runInContext(fs.readFileSync(AS, 'utf8'), ctx); vm.runInContext(fs.readFileSync(PU, 'utf8'), ctx);
-    const cat = {}; for (const a of [1, 2, 3]) for (const [x] of PUERTAS.libros[a]) cat[x] = true;
+    const cat = {}; for (const a of [1, 2, 3]) for (const [x] of [...PUERTAS.libros[a], ...PUERTAS.reserva[a]]) cat[x] = true;
     for (const puerta of Object.keys(PUERTAS.puertas)) for (const regalo of PUERTAS.regalos) for (const cual of [1, 4]) {
       const m = ctx.puMensaje_({ tel: '525511111111', clave: '525511111111', nombre: 'Ana' }, { puerta, regalo }, '2027-01-04', cual, PUERTAS, {}, cat, [], { idioma: { es: 'es_MX' } });
       m.cuerpo.template.components.filter((c) => c.type === 'button').forEach((c, i) => { const p = wa.leerPuerta(c.parameters[0].payload); assert.deepStrictEqual([p.animo, p.puerta, p.regalo, p.cual], [i + 1, puerta, regalo, cual]); assert.ok(cat[p.slug]); });

@@ -326,7 +326,7 @@ export const yaLeToco = (libro) => 'Uno por lunes' + (libro ? ': hoy te encontr�
 // un solo botón. Si Meta no acepta la imagen o el botón, el texto con su liga.
 export async function armarPuerta(p, libro, j) {
   const puerta = ((j || {}).puertas || {})[p.puerta] || {}, eco = limpia((puerta.ecos || [])[p.animo - 1], 120), abre = eco ? eco + '\n\n' : '';
-  const suya = (((j || {}).libros || {})[p.animo] || []).find((x) => x[0] === libro._slug), frases = libro.frases || [];
+  const suya = ['libros', 'reserva'].flatMap((k) => (((j || {})[k] || {})[p.animo]) || []).find((x) => x[0] === libro._slug), frases = libro.frases || [];
   const frase = limpia(frases[suya ? suya[1] : 0] || frases[0], 500), ruta = APP + 't/' + libro._slug + '/', url = ruta + MARCA_PUERTA, de = deQuien(libro);
   const sencillo = [conLiga(ruta + 'og.jpg', abre + frase + '\n\n' + de, '📖 Quiero el libro', url), conTexto(abre + frase + '\n\n' + de + '\n' + url, true)];
   const c = p.regalo === 'melodia' ? musica(libro)[0] : null;
