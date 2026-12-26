@@ -69,7 +69,7 @@ button,input,select{font:inherit;color:inherit}
 .heroe{padding:clamp(38px,6vw,84px) 0 clamp(48px,7vw,96px)}
 .heroe .ancho{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(36px,6vw,88px);align-items:center}
 h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
-.heroe .sub{max-width:29em;margin-top:clamp(20px,2.4vw,30px);color:var(--suave);font-size:clamp(18px,1.75vw,21.5px);line-height:1.52}
+.heroe .sub{max-width:29em;margin-top:clamp(20px,2.4vw,30px);color:var(--suave);font-size:clamp(18px,1.75vw,21.5px);line-height:1.52;text-wrap:balance}
 .heroe .hacer{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(26px,3vw,38px)}
 .bajo{margin-top:16px;color:var(--tenue);font-size:15px}
 @media(max-width:860px){.heroe .ancho{grid-template-columns:minmax(0,1fr)}.heroe .hacer .bt{flex:0 1 auto}}
@@ -86,8 +86,8 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .tel-barra small.vivo{color:#25D366}
 .tel-chat{flex:1;min-height:0;overflow-y:auto;padding:12px 10px 16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none;background-color:#0B141A;background-image:radial-gradient(rgba(255,255,255,.032) 1px,transparent 1.2px);background-size:19px 19px}
 .tel-chat::-webkit-scrollbar{display:none}
-.demo-ayuda a{color:var(--acento);font-weight:700;text-underline-offset:4px}
-.demo-ayuda{margin-top:18px;text-align:center;color:var(--suave);font-size:15.5px;line-height:1.45}
+.demo-ayuda a{color:var(--acento);font-weight:700;text-underline-offset:4px;white-space:nowrap}
+.demo-ayuda{margin-top:18px;text-align:center;color:var(--suave);font-size:15.5px;line-height:1.45;text-wrap:balance}
 @media(max-width:860px){.demo{max-width:440px}.tel{height:640px;padding:0;border-radius:30px;background:none;box-shadow:0 0 0 1px var(--linea),0 34px 80px rgba(0,0,0,.45),0 20px 90px color-mix(in srgb,var(--l2) 24%,transparent)}.tel-luz{border-radius:30px}}
 /* Los mensajes */
 .wm-grupo{display:flex;flex-direction:column;gap:4px;width:min(100%,318px);align-self:flex-start}
