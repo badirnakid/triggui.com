@@ -5,7 +5,7 @@ const correo = '<a href="mailto:info@trestme.com">info@trestme.com</a>', plan = 
 export const LEGAL = {
   es: {
     titulo: 'Aviso de privacidad y términos · Triggui', descripcion: 'Qué datos usa Triggui, para qué, con quién los procesa y cómo decides sobre ellos. Y los términos de la prueba y de los planes.',
-    h1: 'Privacidad y términos', entrada: 'En corto: usamos tu correo y, si nos lo das, tu WhatsApp, para mandarte tus libros. No vendemos tus datos. Te vas cuando quieras, con un toque.', fecha: 'Actualizado el 22 de diciembre de 2026.', indice: [['#privacidad', 'Aviso de privacidad'], ['#terminos', 'Términos']],
+    h1: 'Privacidad y términos', entrada: 'En corto: usamos tu correo y, si nos lo das, tu WhatsApp, para mandarte tus libros. No vendemos tus datos. Te vas cuando quieras, con un toque.', fecha: 'Actualizado el 26 de diciembre de 2026.', indice: [['#privacidad', 'Aviso de privacidad'], ['#terminos', 'Términos']],
     partes: [
       ['privacidad', 'Aviso de privacidad', [
         ['Quién responde por tus datos', '<p>Triggui es un servicio de Trestme Corp S.A. de C.V., con domicilio en Puebla, México. Es la responsable de tus datos personales. Para cualquier cosa sobre ellos: ' + correo + '.</p>'],
@@ -26,7 +26,7 @@ export const LEGAL = {
   },
   en: {
     titulo: 'Privacy notice and terms · Triggui', descripcion: 'What data Triggui uses, what for, who processes it and how you decide about it. And the terms of the trial and the plans.',
-    h1: 'Privacy and terms', entrada: 'In short: we use your email and, if you give it to us, your WhatsApp, to send you your books. We do not sell your data. You leave whenever you like, with one tap.', fecha: 'Updated on December 22, 2026.', indice: [['#privacidad', 'Privacy notice'], ['#terminos', 'Terms']],
+    h1: 'Privacy and terms', entrada: 'In short: we use your email and, if you give it to us, your WhatsApp, to send you your books. We do not sell your data. You leave whenever you like, with one tap.', fecha: 'Updated on December 26, 2026.', indice: [['#privacidad', 'Privacy notice'], ['#terminos', 'Terms']],
     partes: [
       ['privacidad', 'Privacy notice', [
         ['Who answers for your data', '<p>Triggui is a service by Trestme Corp S.A. de C.V., based in Puebla, Mexico, which is responsible for your personal data. For anything about it: ' + correo + '.</p>'],
