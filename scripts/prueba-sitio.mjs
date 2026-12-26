@@ -8,7 +8,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TEXTOS, PLANES, WHATSAPP, MI_PLAN } from '../fuente/textos.mjs';
 import { LEGAL } from '../fuente/legal.mjs';
-import { pideSuLibro, seguir, armarPieza } from '../api/wa.js';
+import { pideSuLibro, seguir, armarPieza, armarPuerta, yaLeToco } from '../api/wa.js';
+import vm from 'node:vm';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 let n = 0; const ok = (t) => { n++; console.log('✔ ' + t); };
 const PAG = { 'adultos es': 'index.html', 'adultos en': 'en/index.html', 'kids es': 'kids/index.html', 'kids en': 'en/kids/index.html' }, LEG = { es: 'privacy.html', en: 'en/privacy.html' };
@@ -70,6 +71,18 @@ for (const [cat, c] of [['adultos', 'a'], ['kids', 'k']]) for (const lang of ['e
   }
 }
 ok('el chat de la portada contesta, palabra por palabra y con los mismos botones, lo que contesta el de WhatsApp');
+
+// 🚪 La pregunta de la semana: la misma que manda el WhatsApp (la plantilla de Meta) y la misma respuesta del robot, en las doce y con los veinte libros.
+// Con triggui-app al lado (TRIGGUI_APP=<carpeta>), además: la copia de aquí es la que está allá y el mensaje es el de la plantilla.
+{ const S = JSON.parse(lee('preguntas.json')), D = TEXTOS.adultos.es.demo, plano = (h) => visible(h.replace(/<br>/g, ' ')).replace(/9:4[12]( ✓✓)?/g, '').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim(), llano = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim(), claves = Object.keys(S.puertas);
+  assert.ok(claves.length >= 12); const j = { puertas: Object.fromEntries(claves.map((k) => [k, { pregunta: S.puertas[k][0], toques: S.puertas[k][1], ecos: S.puertas[k][2] }])), libros: Object.fromEntries(Object.entries(S.libros).map(([a, l]) => [a, l.map((b) => [b[0], 0, ...(b[4].startsWith('lunes/') ? ['og0'] : [])])])) };
+  for (const k of claves) for (const a of [1, 2, 3]) for (const b of S.libros[a]) { const q = { k, q: S.puertas[k][0], t: S.puertas[k][1], e: S.puertas[k][2] }, [real] = await armarPuerta({ puerta: k, animo: a, regalo: 'frase', slug: b[0] }, { _slug: b[0], titulo: b[1], autor: b[2], frases: [b[3]] }, j), i = real.interactive, mio = P.suLibro(q, a, b);
+    assert.equal(plano(mio), llano(i.body.text) + ' ' + i.action.parameters.display_text, `${k} ${a} ${b[0]}: no es lo que contesta el robot`); assert.ok(mio.includes(`src="${i.header.image.link}"`), `${k} ${b[0]}: no es su imagen`); assert.equal(plano(P.unoPorLunes(b)), llano(yaLeToco({ titulo: b[1], autor: b[2] }))); }
+  const casa = JSON.parse(/id="tg-datos">([\s\S]*?)<\/script>/.exec(lee('index.html'))[1]); assert.equal(casa.pregunta.k, S.calendario[0].puerta); for (const f of ['en/index.html', 'kids/index.html', 'en/kids/index.html']) assert.ok(!/data-pregunta|"pregunta":\{/.test(lee(f)), f + ': todavía no lleva pregunta');
+  const APP = process.env.TRIGGUI_APP; if (APP) { assert.equal(lee('preguntas.json'), readFileSync(join(APP, 'public/puertas-sitio.json'), 'utf8'), 'la copia de las preguntas no es la de la app: node scripts/construye.mjs --preguntas <triggui-app>/public/puertas-sitio.json');
+    const x = vm.createContext({}); vm.runInContext(readFileSync(join(APP, 'apps-script/Triggui Puertas.js'), 'utf8') + ';this.def = puDefinicion_;', x); for (const k of claves) { const d = x.def(k, j.puertas[k]), mio = plano(P.pregunta({ k, q: S.puertas[k][0], t: S.puertas[k][1], e: S.puertas[k][2] }, D)); assert.equal(mio.replace(' ' + D.mas, ''), llano(d.cuerpo.replace('{{1}}', 'Hola')) + ' ' + d.pie + ' ' + d.toques.join(' '), k + ': no es la plantilla'); assert.ok(existsSync(join(APP, 'public/lunes', k + '.jpg'))); }
+    for (const l of Object.values(S.libros)) for (const b of l) assert.ok(existsSync(join(APP, 'public', b[4])) && existsSync(join(APP, 'public/t', b[0], 'index.html')), b[0] + ': sin imagen o sin página'); } }
+ok('la pregunta de la portada y su respuesta son, palabra por palabra, las de WhatsApp' + (process.env.TRIGGUI_APP ? '' : ' (sin TRIGGUI_APP no se comparó con la app)'));
 
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) { const T = TEXTOS[cat][lang], q = pideSuLibro(T.wa_texto); assert.deepEqual([q.lang, q.kids], [lang, cat === 'kids'], `«${T.wa_texto}» no se entiende en WhatsApp`); assert.ok(lee(PAG[cat + ' ' + lang]).includes(WHATSAPP.liga + '?text=' + encodeURIComponent(T.wa_texto))); }
 ok('«Quiero mi libro», «I want my book», «Queremos un cuento» y «We want a story» se contestan solos en WhatsApp');

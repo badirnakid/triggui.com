@@ -71,9 +71,9 @@ export function cabecera(cat, lang, T) {
 <div class="panel" id="panel">${T.nav.map(([u, t, s]) => `<a href="${u}">${esc(t)}<small>${esc(s)}</small></a>`).join('')}<a href="${APP.espiral}">${esc(T.pie.mi_espiral)}<small>${lang === 'en' ? 'With your member key' : 'Con tu clave de miembro'}</small></a><a class="bt bt-p" href="#form" data-e="menu_cta">${esc(T.cta)}</a></div>`;
 }
 
-function demo(lang, T, l, P) {
+function demo(lang, T, l, P, q) {
   const D = T.demo;
-  return `<div class="demo" id="preview"><div class="tel"><div class="tel-luz"><div class="tel-barra"><img src="/favicon-180.png" alt="" width="180" height="180"/><div><b>Triggui ${PALOMA}</b><small data-quieto="${esc(D.barra)}" data-escribe="${esc(D.escribe)}">${esc(D.barra)}</small></div></div><div class="tel-chat" id="chat" role="log" aria-live="polite" tabindex="0" aria-label="WhatsApp">${P.mensaje(l, lang, D)}</div></div><button class="tel-abajo" type="button" aria-label="${esc(D.abajo)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><b>1</b></button></div><p class="demo-ayuda" id="demo-ayuda" aria-live="polite">${esc(D.ayuda)}</p><template id="demo-fin">${esc(D.fin)} <a href="#form" data-e="demo_cta">${esc(D.fin_cta)}</a></template></div>`;
+  return `<div class="demo" id="preview"><div class="tel"><div class="tel-luz"><div class="tel-barra"><img src="/favicon-180.png" alt="" width="180" height="180"/><div><b>Triggui ${PALOMA}</b><small data-quieto="${esc(D.barra)}" data-escribe="${esc(D.escribe)}">${esc(D.barra)}</small></div></div><div class="tel-chat" id="chat" role="log" aria-live="polite" tabindex="0" aria-label="WhatsApp">${q ? P.pregunta(q, D) : P.mensaje(l, lang, D)}</div></div><button class="tel-abajo" type="button" aria-label="${esc(D.abajo)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><b>1</b></button></div><p class="demo-ayuda" id="demo-ayuda" aria-live="polite">${esc(D.ayuda)}</p><template id="demo-fin">${esc(D.fin)} <a href="#form" data-e="demo_cta">${esc(D.fin_cta)}</a></template></div>`;
 }
 
 function hazlo(cat, lang, T) { return `<div class="hacer"><a class="bt bt-p" href="#form" data-e="hero_cta">${esc(T.cta)}</a><a class="bt bt-s" href="${esc(wa(T.wa_texto))}" target="_blank" rel="noopener" data-e="hero_whatsapp">${WA}${esc(T.wa)}</a></div><p class="bajo">${esc(T.bajo_cta)}</p>`; }
@@ -110,14 +110,17 @@ export function pie(cat, lang) {
   return `<footer class="pie"><div class="ancho"><div class="pie-in"><div><a href="${R.adultos[lang]}" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="94" height="26" loading="lazy"/></a><p class="pie-lema">${esc(T.lema)}</p></div><div><h2>${p.triggui}</h2>${li([[casa + (cat === 'kids' ? '#cuentos' : '#libros'), p.libros], [casa + '#planes', p.planes], cat === 'kids' ? [R.adultos[lang], p.adultos] : [R.kids[lang], p.kids], [R.gift[lang], p.gift]])}</div><div><h2>${p.cuenta}</h2>${li([[APP.espiral, p.mi_espiral], [MI_PLAN, p.mi_plan], [cat === 'kids' ? APP.kids : APP.web, p.app]])}</div><div><h2>${p.contacto}</h2>${li([[WHATSAPP.liga, 'WhatsApp ' + WHATSAPP[lang]], ['https://www.instagram.com/triggui/', 'Instagram']])}</div></div><div class="pie-fin"><span>© 2026 Triggui · <a href="${legal}">${p.privacidad}</a> · <a href="${legal}#terminos">${p.terminos}</a></span><span>${p.casa} <a href="https://trestme.com" target="_blank" rel="noopener">Trestme</a></span></div></div></footer>`;
 }
 
-/** Una página entera. V: los libros de su lista (adultos o kids) de libros.json; TOQUES: los botones del chat de api/wa.js. */
-export function pagina(cat, lang, V, generado, P, TOQUES) {
+/** Una página entera. V: los libros de su lista (adultos o kids) de libros.json; TOQUES: los botones del chat de api/wa.js; S: las preguntas de los lunes
+ *  (preguntas.json), que hoy son para adultos en español: ahí el teléfono de la portada pregunta la de la semana y contesta como el robot. */
+export function pagina(cat, lang, V, generado, P, TOQUES, S) {
   const T = TEXTOS[cat][lang], l = V.libros[0], kids = cat === 'kids';
   const color = kids ? '' : ` style="--acento:${l.acento};${l.luces.map((c, i) => `--l${i + 1}:${c}`).join(';')}"`;
   const uno = (x) => { const { es, en, ...r } = x; return { ...r, [lang]: x[lang] }; };
   const datos = { cat, lang, generado, libro: uno(l), toques: TOQUES[kids ? 'k' : 'a'][lang], T: { demo: T.demo, abrir: T.abrir, oir: T.oir, parar: T.parar, portada: T.portada, edicion: T.edicion } };
+  const q = S && cat === 'adultos' && lang === 'es' ? P.deLaSemana(S, S.calendario[0].lunes + 'T12:00:00') : null;
+  if (q) datos.pregunta = { ...q, libros: Object.fromEntries(Object.entries(S.libros).map(([a, x]) => [a, x.slice(0, 2)])) };   // la primera, con dos libros por ánimo: lo que se ve si la app no contesta
   const cuerpo = [
-    `<section class="heroe"><div class="ancho"><div>${kids ? `<span class="chip">🧸 ${esc(T.chip)}</span>` : ''}<h1>${esc(T.h1)}</h1><p class="sub">${esc(T.sub)}</p>${hazlo(cat, lang, T)}</div>${demo(lang, T, l, P)}</div></section>`,
+    `<section class="heroe"><div class="ancho"><div>${kids ? `<span class="chip">🧸 ${esc(T.chip)}</span>` : ''}<h1>${esc(T.h1)}</h1><p class="sub">${esc(T.sub)}</p>${hazlo(cat, lang, T)}</div>${demo(lang, T, l, P, q)}</div></section>`,
     kids ? tres('como', T.como_h, T.como) : '', riel(cat, lang, T, V, P), kids ? tres('cuidado', T.cuidado_h, T.cuidado) : '', alta(cat, lang, T), espiral(cat, lang, T, V, P),
     kids ? '' : `<section class="mani" aria-label="Triggui"><div class="ancho">${T.manifiesto.map((x) => `<p>${esc(x)}</p>`).join('')}</div></section>`,
     planes(cat, lang, T), familia(T), dudas(T), fin(lang, T)

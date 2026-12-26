@@ -48,11 +48,11 @@ export const TEXTOS = {
     es: {
       ...comun.es, titulo: 'Triggui · Una señal para mejorar tu ánimo',
       descripcion: 'Cada lunes y cada jueves te encuentra un libro: su tarjeta, su melodía y su video. Treinta segundos que dan ganas de abrirlo. 28 días gratis.',
-      h1: 'Una señal para mejorar tu ánimo.', sub: 'Cada lunes y cada jueves te encuentra un libro: su tarjeta, su melodía y su video. Treinta segundos que dan ganas de abrirlo.',
+      h1: 'Una señal para mejorar tu ánimo.', sub: 'Cada lunes, una pregunta. Tocas un botón y te encuentra un libro. Treinta segundos que dan ganas de abrirlo.',
       cta: 'Quiero mi primer libro', cta_corto: 'Quiero mi libro', wa: 'Pedirlo por WhatsApp', wa_texto: 'Quiero mi libro', bajo_cta: '28 días gratis, sin datos de pago.',
       nav: [['#libros', 'Libros', 'Los que ya llegaron'], ['#espiral', 'Tu Espiral', 'Donde se quedan los que te gustaron'], ['#planes', 'Planes', 'Desde $129 al mes'], ['/kids/', 'Kids', 'Un cuento que abre un libro'], ['/trigguift/', 'Trigguift', 'Una pieza hecha a mano y un libro']],
       demo: { barra: 'Cuenta de empresa', semana: 'Tu libro de esta semana: ', abre: 'Ábrelo aquí: ', mas: 'Leer más', salida: '¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.', pie: 'Su tarjeta, su melodía o su video: toca y te llega',
-        ayuda: 'Es el de esta semana. Toca un botón: así te contesta.', fin: 'Así llega cada lunes.', fin_cta: 'Quiero el mío', abajo: 'Ir al último mensaje', escribe: 'escribiendo…', escucha: '🎧 Escucharla', pausa: '⏸ Pausa', ver: '🎬 Ver el video', consigue: '📖 Abrirlo', de: ', de ', min: ' min',
+        ayuda: 'Es la de esta semana. Toca un botón: así te contesta.', fin: 'Así llega cada lunes, con otra pregunta.', fin_cta: 'Quiero el mío', abajo: 'Ir al último mensaje', escribe: 'escribiendo…', escucha: '🎧 Escucharla', pausa: '⏸ Pausa', ver: '🎬 Ver el video', consigue: '📖 Abrirlo', de: ', de ', min: ' min',
         libro: 'Si ya lo tienes, ábrelo en cualquier página y lee un párrafo. Si todavía no, aquí lo consigues.',
         sigue: { tarjeta: '¿Te dieron ganas de abrirlo?', melodia: '¿Con qué sigues?', video: '¿Te quedaste con ganas de más?', libro: 'Mientras lo abres:' } },
       libros_h: 'Los que ya llegaron', libros_p: 'Lee uno. Son treinta segundos.', abrir: 'Abrir el libro', oir: 'Oír su melodía', parar: 'Pausar', portada: 'Portada de', edicion: 'Edición', antes: 'Anteriores', despues: 'Siguientes',
@@ -60,7 +60,7 @@ export const TEXTOS = {
       wa_nota: 'Si lo pones, Triggui te manda por ahí tu primer libro. Es uno solo.',
       espiral_h: 'Tu Espiral', espiral_p: 'Ahí se quedan los libros que mejoraron tu ánimo.', espiral_p2: 'Cuando uno te guste, toca 😍 y se guarda con su tarjeta, su melodía y su video. El día que lo necesites, ahí está.', espiral_a: 'Entrar a mi Espiral',
       manifiesto: ['Si el impulso nace de ti, el libro ya está ahí.', 'Si el impulso lo generamos nosotros, te damos la idea que te hace abrirlo.', 'Dos caminos. Un resultado: abres el libro.'],
-      incluye: { basico: ['Un libro cada lunes en tu correo', 'Su tarjeta, su melodía y su video', 'Tu Espiral 🌀'], completo: ['Dos libros a la semana en tu correo, lunes y jueves', '<b>El del lunes, también por WhatsApp</b>', 'Su tarjeta, su melodía y su video', 'Tu Espiral 🌀'], anual: ['Todo lo de Completo por un año', '<b>Dos meses gratis:</b> pagas 10 y recibes 12'] },
+      incluye: { basico: ['Un libro cada lunes en tu correo', 'Su tarjeta, su melodía y su video', 'Tu Espiral 🌀'], completo: ['Dos libros a la semana en tu correo, lunes y jueves', '<b>Cada lunes, por WhatsApp, un libro para cómo llegas</b>', 'Su tarjeta, su melodía y su video', 'Tu Espiral 🌀'], anual: ['Todo lo de Completo por un año', '<b>Dos meses gratis:</b> pagas 10 y recibes 12'] },
       otro: '¿Es para leer con tus niños? <a href="/kids/#planes">Ver los planes de Kids</a>.',
       familia_h: 'También en Triggui', familia: [
         { t: 'Triggui Kids', p: 'Un cuento que abre un libro. Para leer en voz alta con niños de 3 a 8 años.', ligas: [['/kids/', 'Conocer Kids', 'familia_kids']] },
@@ -68,7 +68,7 @@ export const TEXTOS = {
         { t: 'Trigguift', p: 'Una pieza hecha a mano y un libro, para regalar.', ligas: [['/trigguift/', 'Ver Trigguift', 'familia_gift']] }],
       preguntas: [
         ['¿Qué me llega?', 'Un libro cada lunes y otro cada jueves, en tu correo. Cada uno trae su tarjeta (una idea del libro, en la voz de su autor), treinta segundos de una melodía que lo acompaña y un video. Te toma un minuto, y el libro de papel hace el resto.'],
-        ['¿Y por WhatsApp?', 'Con Completo y con Anual, el libro del lunes también te llega ahí. En los 28 días gratis te mandamos el primero, si pones tu número.'],
+        ['¿Y por WhatsApp?', 'Con Completo y con Anual, cada lunes te preguntamos cómo llegas. Tocas un botón y te llega un libro para eso. En los 28 días gratis te mandamos el primero, si pones tu número.'],
         ['¿Qué pasa cuando terminan los 28 días?', 'El último día te avisamos por correo. Si eliges un plan, los libros siguen llegando. Si no, dejamos de escribirte. No te pedimos datos de pago para empezar, así que no hay nada que cancelar.'],
         ['¿Cómo lo dejo?', 'En un paso. Al final de cada correo está «Dejar de recibir estos correos», y en WhatsApp basta con escribir BAJA. Si ya pagas un plan, lo cancelas tú en <a href="' + MI_PLAN + '">Mi plan</a>.'],
         ['¿Triggui vende libros?', 'No. Triggui te da las ganas. Muchas veces el libro ya está en tu casa; si no, cada edición te dice dónde conseguirlo.']],
