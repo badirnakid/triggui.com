@@ -1,6 +1,7 @@
 /* 🧩 piezas.js · Lo que el sitio dibuja con los libros: la tarjeta, el riel, el mensaje de WhatsApp y la Espiral. Una sola copia para
    quien construye las páginas (scripts/construye.mjs) y para el teléfono de quien las abre (sitio.js): así, lo que se publica y lo que
-   se refresca cada lunes y cada jueves son lo mismo. Los datos son los de app.triggui.com/vitrina.json (triggui-app, scripts/vitrina.mjs). */
+   se refresca cada lunes y cada jueves son lo mismo. Los datos son los de app.triggui.com/vitrina.json (triggui-app, scripts/vitrina.mjs) y
+   los de la pregunta de la semana, app.triggui.com/puertas-sitio.json (triggui-app, scripts/puertas/arma.mjs). */
 (function (raiz, fabrica) { if (typeof module === 'object' && module.exports) module.exports = fabrica(); else raiz.TGPiezas = fabrica(); })(typeof self === 'undefined' ? this : self, function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -26,7 +27,7 @@
   function riel(libros, lang, T) { return libros.map(function (l) { return tarjeta(l, lang, T); }).join(''); }
 
   /* El mensaje de la semana, palabra por palabra el de WhatsApp (triggui-app, apps-script/Triggui WhatsApp.js: WA_PLANTILLAS). */
-  function hora() { return '<span class="wm-hora">9:41</span>'; }
+  function hora(contesta) { return '<span class="wm-hora">' + (contesta ? '9:42' : '9:41') + '</span>'; }   // lo que contesta va después de tu toque (9:42)
   function toques(lista) { return '<div class="wm-toques">' + lista.map(function (x) { return '<button type="button" data-accion="' + x[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 8V4l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/></svg>' + esc(x[1]) + '</button>'; }).join('') + '</div>'; }
   function mensaje(l, lang, D) {
     var v = voz(l, lang), orden = ['tarjeta', 'melodia', 'video'].filter(function (a) { return v.botones[a] && (a !== 'melodia' || v.melodia) && (a !== 'video' || v.video); });
@@ -35,16 +36,37 @@
       toques(orden.map(function (a) { return [a, v.botones[a]]; })) + '</div>';
   }
 
+  /* 🚪 La pregunta de la semana (C1036), palabra por palabra la de WhatsApp (triggui-app, apps-script/Triggui Puertas.js, puDefinicion_) y lo que contesta
+     api/wa.js (armarPuerta y yaLeToco). q: { k, q, t: [3], e: [3] }; el libro: [slug, título, autor, frase, imagen], como vienen en puertas-sitio.json. */
+  var APP = 'https://app.triggui.com/';
+  function pregunta(q, D) {
+    return '<div class="wm-grupo" data-pregunta="' + esc(q.k) + '"><div class="wm wm-el"><img src="' + APP + 'lunes/' + esc(q.k) + '.jpg" width="1200" height="628" alt="' + esc(q.t.join(', ')) + '" decoding="async"><p>¡Hola! ' + esc(q.q) + '</p><p>Toca uno y mira qué libro te encuentra.</p>' +
+      '<p class="wm-resto"><button type="button" class="wm-mas" aria-expanded="false">' + esc(D.mas) + '</button><span hidden>Cambios, una pausa o ya no recibirlos: escribe AJUSTES.</span></p><p class="wm-pie">Una señal para mejorar tu ánimo' + hora() + '</p></div>' +
+      toques(q.t.map(function (x, i) { return ['p' + (i + 1), x]; })) + '</div>';
+  }
+  function deQuien(b) { return '*' + b[1] + '*' + (b[2] ? ', de ' + b[2] : ''); }
+  function suLibro(q, n, b) {
+    return globo(APP + b[4], renglones((q.e[n - 1] ? q.e[n - 1] + '\n\n' : '') + b[3] + '\n\n' + deQuien(b)), liga('📖 Quiero el libro', APP + 't/' + b[0] + '/?utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta', ' data-e="demo_libro"'));
+  }
+  function unoPorLunes(b) { return globo('', renglones('Uno por lunes: hoy te encontró ' + deQuien(b) + '.\n\nEl próximo hay otra pregunta.')); }
+  /* La de esta semana: la del calendario y, cuando se acaba, la que sigue en la lista. Antes del primer lunes, la primera (es la que viene). */
+  function deLaSemana(S, hoy) {
+    var d = new Date(hoy); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    var l = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2), c = S.calendario, claves = Object.keys(S.puertas), k = c[0].puerta;
+    if (l > c[0].lunes) { var f = c.filter(function (x) { return x.lunes === l; })[0]; k = f ? f.puerta : claves[Math.round((Date.parse(l) - Date.parse(c[0].lunes)) / 6048e5) % claves.length]; }
+    return { k: k, q: S.puertas[k][0], t: S.puertas[k][1], e: S.puertas[k][2] };
+  }
+
   /* Lo que contesta el chat después de cada toque: lo mismo que manda api/wa.js (armarPieza y seguir), con sus mismos botones. */
   function semilla(t) { var h = 0; Array.from(String(t)).forEach(function (c) { h = ((h << 5) - h + c.codePointAt(0)) | 0; }); return Math.abs(h); }
   function mia(texto) { return '<div class="wm wm-yo"><p>' + esc(texto) + '<span class="wm-hora">9:42 <i>✓✓</i></span></p></div>'; }
   function globo(imagen, cuerpo, boton, ancho, alto) {
-    return '<div class="wm-grupo"><div class="wm wm-el">' + (imagen ? '<img src="' + esc(imagen) + '" width="' + (ancho || 1200) + '" height="' + (alto || 630) + '" alt="" decoding="async">' : '') + (cuerpo ? '<p>' + cuerpo + hora() + '</p>' : '') + '</div>' + (boton || '') + '</div>';
+    return '<div class="wm-grupo"><div class="wm wm-el">' + (imagen ? '<img src="' + esc(imagen) + '" width="' + (ancho || 1200) + '" height="' + (alto || 630) + '" alt="" decoding="async">' : '') + (cuerpo ? '<p>' + cuerpo + hora(true) + '</p>' : '') + '</div>' + (boton || '') + '</div>';
   }
   function liga(texto, url, extra) { return '<div class="wm-toques"><a href="' + esc(url) + '" target="_blank" rel="noopener"' + (extra || '') + '>' + esc(texto) + '</a></div>'; }
   function pieza(l, lang, accion, D, T) {
     var v = voz(l, lang), m = v.melodia, x = v.video;
-    if (accion === 'tarjeta') return '<div class="wm-grupo"><div class="wm wm-el wm-tj" style="--acento:' + l.acento + ';--resalte:' + l.resalte + ';--letra:' + l.tinta + '">' + hoja(l, lang, T) + '<p>' + esc(v.frases[1]) + hora() + '</p></div></div>';
+    if (accion === 'tarjeta') return '<div class="wm-grupo"><div class="wm wm-el wm-tj" style="--acento:' + l.acento + ';--resalte:' + l.resalte + ';--letra:' + l.tinta + '">' + hoja(l, lang, T) + '<p>' + esc(v.frases[1]) + hora(true) + '</p></div></div>';
     if (accion === 'melodia') return globo(m.imagen, renglones('🎧 *' + m.cancion + '*\n' + m.artista + (m.pie ? '\n\n' + m.pie : '')), '<div class="wm-toques"><button type="button" class="wm-oye" data-audio="' + esc(m.audio) + '" data-slug="' + esc(l.slug) + '" data-si="' + esc(D.pausa) + '" data-no="' + esc(D.escucha) + '">' + esc(D.escucha) + '</button></div>');
     if (accion === 'video') return globo(x.imagen, renglones('🎬 *' + x.titulo + '*\n' + [x.canal, x.minutos ? x.minutos + D.min : ''].filter(Boolean).join(', ') + (x.pie ? '\n\n' + x.pie : '')), liga(D.ver, x.url, ' data-e="demo_video"'));
     return globo('', renglones('📖 *' + v.titulo + '*' + (l.autor ? D.de + l.autor : '') + '.\n\n' + D.libro), liga(D.consigue, v.url, ' data-e="demo_libro"'));
@@ -54,7 +76,7 @@
     var faltan = ['tarjeta', 'melodia', 'video', 'libro'].filter(function (a) { return hay[a] && vistas.indexOf(a) < 0; });
     if (!faltan.length) return '';
     var frase = { tarjeta: v.frases[2], melodia: v.frases[3], video: v.mas.video, libro: v.mas.libro }[accion];
-    return '<div class="wm-grupo"><div class="wm wm-el"><p>' + (frase ? esc(frase) + '<br><br>' : '') + esc(D.sigue[accion]) + hora() + '</p></div>' +
+    return '<div class="wm-grupo"><div class="wm wm-el"><p>' + (frase ? esc(frase) + '<br><br>' : '') + esc(D.sigue[accion]) + hora(true) + '</p></div>' +
       toques(faltan.slice(0, 3).map(function (a) { return [a, lista[a][semilla(l.slug + a) % lista[a].length]]; })) + '</div>';
   }
 
@@ -70,5 +92,5 @@
       return '<a href="' + esc(b.u + (lang === 'en' ? 'en/' : '')) + '" target="_blank" rel="noopener" data-e="espiral_portada" title="' + esc(t) + '" style="left:' + q.x.toFixed(2) + '%;top:' + q.y.toFixed(2) + '%;width:' + (q.r * ESP.k).toFixed(2) + '%;--i:' + (n - i) + '"><img src="' + esc(b.s) + '" alt="' + esc(t) + '" width="640" height="960" loading="lazy" decoding="async"></a>';
     }).join('');
   }
-  return { esc: esc, tarjeta: tarjeta, riel: riel, mensaje: mensaje, mia: mia, pieza: pieza, sigue: sigue, espiral: espiral, semilla: semilla, renglones: renglones, resaltes: resaltes };
+  return { esc: esc, pregunta: pregunta, suLibro: suLibro, unoPorLunes: unoPorLunes, deLaSemana: deLaSemana, tarjeta: tarjeta, riel: riel, mensaje: mensaje, mia: mia, pieza: pieza, sigue: sigue, espiral: espiral, semilla: semilla, renglones: renglones, resaltes: resaltes };
 });

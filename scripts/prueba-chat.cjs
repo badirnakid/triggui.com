@@ -10,17 +10,20 @@ const srv = http.createServer(function (q, r) { let u = decodeURIComponent(q.url
 (async function () {
   await new Promise(function (ok) { srv.listen(0, "127.0.0.1", ok); }); const base = "http://127.0.0.1:" + srv.address().port, b = await pw[process.argv[2] || "chromium"].launch(); let bien = 0; const ok = function (t) { bien++; console.log("  ✔ " + t); };
   const LIBROS = JSON.parse(fs.readFileSync(path.join(RAIZ, "libros.json"), "utf8"));
-  async function abre(ruta, ancho, vitrina, mas) {
+  const PREG = JSON.parse(fs.readFileSync(path.join(RAIZ, "preguntas.json"), "utf8"));
+  async function abre(ruta, ancho, vitrina, mas, preguntas, fecha) {
     const c = await b.newContext(Object.assign({ viewport: { width: ancho, height: 844 }, locale: "es-MX" }, mas || {})), errores = [];
     await c.route("**/*", function (r) { const u = r.request().url(); if (u.startsWith(base)) return r.continue();
       if (/app\.triggui\.com\/vitrina\.json/.test(u)) return vitrina ? r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify(vitrina) }) : r.abort();
+      if (/app\.triggui\.com\/puertas-sitio\.json/.test(u)) return preguntas ? r.fulfill({ status: 200, headers: { "access-control-allow-origin": "*" }, contentType: "application/json", body: JSON.stringify(preguntas) }) : r.abort();
       if (r.request().resourceType() === "media") return r.fulfill({ status: 200, contentType: "audio/wav", body: SILENCIO });
       return r.request().resourceType() === "image" ? r.fulfill({ status: 200, contentType: "image/png", body: PIXEL }) : r.abort(); });
+    if (fecha) await c.addInitScript(function (f) { const R = Date, x = new R(f).getTime() - R.now(); class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + x); } static now() { return R.now() + x; } } window.Date = D; }, fecha);
     const p = await c.newPage(); p.on("pageerror", function (e) { errores.push(String(e)); }); await p.goto(base + ruta, { waitUntil: "load" }); return { c: c, p: p, errores: errores };
   }
   const listo = function (p) { return p.waitForSelector("#chat.listo", { timeout: 6000 }); };
 
-  for (const [ruta, pasos, cta] of [["/", 4, "Quiero el mío"], ["/en/", 4, "I want mine"], ["/kids/", 3, "Queremos el nuestro"], ["/en/kids/", 3, "We want ours"]]) {
+  for (const [ruta, pasos, cta] of [["/en/", 4, "I want mine"], ["/kids/", 3, "Queremos el nuestro"], ["/en/kids/", 3, "We want ours"]]) {
     const E = await abre(ruta, 390, null); await listo(E.p); let n = 0;
     for (; n < 6; n++) { const x = E.p.locator("#chat .wm-toques:not(.usado) button[data-accion]").first(); if (!await x.count()) break; const antes = await E.p.locator("#chat > *").count(), dice = (await x.textContent()).trim(); await x.click();
       await E.p.waitForFunction(function (k) { return document.querySelectorAll("#chat > *").length >= k; }, antes + 2, { timeout: 9000 }); assert.strictEqual((await E.p.locator("#chat .wm-yo").last().textContent()).replace(/9:42.*/, "").trim(), dice, ruta + ": lo que se toca queda escrito");
@@ -28,11 +31,22 @@ const srv = http.createServer(function (q, r) { let u = decodeURIComponent(q.url
     assert.strictEqual(n, pasos, ruta + ": toques hasta el final"); assert.ok((await E.p.textContent("#demo-ayuda")).includes(cta), ruta + ": al terminar, invita"); assert.deepStrictEqual(E.errores, [], ruta); await E.c.close(); ok(ruta + ": llega el mensaje y contesta los " + pasos + " toques, hasta la invitación");
   }
 
+  // 🚪 La pregunta de la semana, en la portada de adultos en español: tocas uno y te encuentra un libro; al segundo toque, «uno por lunes».
+  const dice = function (p) { return p.evaluate(function () { return document.getElementById("chat").innerText.replace(/\s+/g, " ").trim(); }); }, toca = async function (E, n, hijos) { await E.p.locator("#chat [data-pregunta] button[data-accion]").nth(n).click(); await E.p.waitForFunction(function (k) { return document.querySelectorAll("#chat > *").length === k && !document.querySelector(".wm-puntos"); }, hijos, { timeout: 9000 }); };
+  for (const [que, preguntas, fecha, k] of [["la que se publicó, si la app no contesta", null, "2027-02-24T10:00:00", "como-llegas"], ["la que viene, antes del 4 de enero", PREG, "2026-12-29T10:00:00", "como-llegas"], ["la del calendario", PREG, "2027-01-13T10:00:00", "clima"], ["la del domingo en la noche", PREG, "2027-02-28T23:59:00", "animal"], ["la del lunes que sigue", PREG, "2027-03-01T00:01:00", "mar"], ["la que sigue cuando se acaba el calendario", PREG, "2027-04-07T10:00:00", "clima"]]) {
+    const E = await abre("/", 390, null, null, preguntas, fecha), P = PREG.puertas[k]; await listo(E.p); let t = await dice(E.p); assert.ok(t.startsWith("¡Hola! " + P[0] + " Toca uno y mira qué libro te encuentra."), que + ": " + t.slice(0, 120)); assert.deepStrictEqual(await E.p.locator("#chat [data-pregunta] button[data-accion]").allTextContents(), P[1]);
+    assert.ok(/Es la de esta semana/.test(await E.p.textContent("#demo-ayuda"))); await E.p.evaluate(function () { window.__ev = []; window.gtag = function () { window.__ev.push(JSON.stringify([].slice.call(arguments))); }; });
+    await toca(E, 1, 3); t = await dice(E.p); const b = PREG.libros[2].find(function (x) { return t.includes(x[1] + ", de " + x[2]); }); assert.ok(b, que + ": un libro de su ánimo"); assert.ok(t.includes(P[2][1] + " " + b[3]), que + ": la respuesta y su frase"); assert.strictEqual(await E.p.locator('#chat a[data-e="demo_libro"]').getAttribute("href"), "https://app.triggui.com/t/" + b[0] + "/?utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta");
+    assert.ok((await E.p.textContent("#demo-ayuda")).includes("Quiero el mío")); await toca(E, 2, 5); t = await dice(E.p); assert.ok(t.includes("Uno por lunes: hoy te encontró " + b[1] + ", de " + b[2] + ". El próximo hay otra pregunta.")); assert.strictEqual(await E.p.locator("#chat button[data-accion]:not([disabled])").count(), 0, "después del segundo, ahí termina");
+    const ev = (await E.p.evaluate(function () { return window.__ev; })).filter(function (x) { return /demo_toque/.test(x); }); assert.strictEqual(ev.length, 1); assert.ok(ev[0].includes('"puerta":"' + k + '"') && !P[1].some(function (x) { return ev[0].includes(x); }), "se mide que tocó, nunca cuál"); assert.deepStrictEqual(E.errores, [], que); await E.c.close(); }
+  for (const mala of [{}, { calendario: [] }, { ...PREG, libros: {} }, { ...PREG, puertas: { x: ["", [], []] }, calendario: [{ lunes: "2027-01-04", puerta: "x" }] }, []]) { const E = await abre("/", 390, null, null, mala, "2027-02-24T10:00:00"); await listo(E.p); await E.p.waitForTimeout(300); assert.ok((await dice(E.p)).startsWith("¡Hola! " + PREG.puertas["como-llegas"][0])); assert.deepStrictEqual(E.errores, []); await E.c.close(); }
+  ok("la portada pregunta la de la semana, contesta con un libro de ese ánimo y al segundo toque termina; si la app falla, queda la publicada");
+
   { const V = JSON.parse(JSON.stringify(LIBROS)); V.generado = "2099-01-01"; for (const c of ["adultos", "kids"]) V[c].libros.shift();
-    for (const [ruta, cat] of [["/", "adultos"], ["/en/kids/", "kids"]]) { const E = await abre(ruta, 390, V); await listo(E.p); const lang = ruta.startsWith("/en/") ? "en" : "es", l = V[cat].libros[0];
+    for (const [ruta, cat] of [["/en/", "adultos"], ["/en/kids/", "kids"]]) { const E = await abre(ruta, 390, V); await listo(E.p); const lang = ruta.startsWith("/en/") ? "en" : "es", l = V[cat].libros[0];
       assert.ok((await E.p.textContent("#chat")).includes(l[lang].titulo), ruta + ": el mensaje es el del libro nuevo"); assert.strictEqual(await E.p.locator("#riel .tj").count(), V[cat].libros.length);
       if (cat === "adultos") assert.strictEqual((await E.p.evaluate(function () { return document.body.style.getPropertyValue("--acento"); })).trim(), l.acento, "el sitio se viste del libro nuevo"); assert.deepStrictEqual(E.errores, []); await E.c.close(); }
-    for (const mala of [null, {}, { generado: "2099-01-01", adultos: { libros: [] } }, { generado: "2001-01-01", adultos: V.adultos, kids: V.kids }]) { const E = await abre("/", 390, mala); await listo(E.p); assert.ok((await E.p.textContent("#chat")).includes(LIBROS.adultos.libros[0].es.titulo)); assert.strictEqual(await E.p.locator("#riel .tj").count(), LIBROS.adultos.libros.length); assert.deepStrictEqual(E.errores, []); await E.c.close(); }
+    for (const mala of [null, {}, { generado: "2099-01-01", adultos: { libros: [] } }, { generado: "2001-01-01", adultos: V.adultos, kids: V.kids }]) { const E = await abre("/en/", 390, mala); await listo(E.p); assert.ok((await E.p.textContent("#chat")).includes(LIBROS.adultos.libros[0].en.titulo)); assert.strictEqual(await E.p.locator("#riel .tj").count(), LIBROS.adultos.libros.length); assert.deepStrictEqual(E.errores, []); await E.c.close(); }
     ok("los libros de la semana entran solos; si no llegan, llegan vacíos o son más viejos, queda lo que se publicó"); }
 
   for (const ruta of ["/", "/en/", "/kids/", "/en/kids/", "/privacy.html", "/en/privacy.html"]) for (const w of [320, 360, 390, 430, 600, 768, 820, 1024, 1081, 1280, 1440, 1920, 2560]) {

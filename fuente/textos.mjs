@@ -48,11 +48,11 @@ export const TEXTOS = {
     es: {
       ...comun.es, titulo: 'Triggui · Una señal para mejorar tu ánimo',
       descripcion: 'Cada lunes y cada jueves te encuentra un libro: su tarjeta, su melodía y su video. Treinta segundos que dan ganas de abrirlo. 28 días gratis.',
-      h1: 'Una señal para mejorar tu ánimo.', sub: 'Cada lunes y cada jueves te encuentra un libro: su tarjeta, su melodía y su video. Treinta segundos que dan ganas de abrirlo.',
+      h1: 'Una señal para mejorar tu ánimo.', sub: 'Cada lunes, una pregunta. Tocas un botón y te encuentra un libro. Treinta segundos que dan ganas de abrirlo.',
       cta: 'Quiero mi primer libro', cta_corto: 'Quiero mi libro', wa: 'Pedirlo por WhatsApp', wa_texto: 'Quiero mi libro', bajo_cta: '28 días gratis, sin datos de pago.',
       nav: [['#libros', 'Libros', 'Los que ya llegaron'], ['#espiral', 'Tu Espiral', 'Donde se quedan los que te gustaron'], ['#planes', 'Planes', 'Desde $129 al mes'], ['/kids/', 'Kids', 'Un cuento que abre un libro'], ['/trigguift/', 'Trigguift', 'Una pieza hecha a mano y un libro']],
       demo: { barra: 'Cuenta de empresa', semana: 'Tu libro de esta semana: ', abre: 'Ábrelo aquí: ', mas: 'Leer más', salida: '¿Cambios o una pausa? Escribe AJUSTES. Para dejar estos mensajes, escribe BAJA.', pie: 'Su tarjeta, su melodía o su video: toca y te llega',
-        ayuda: 'Es el de esta semana. Toca un botón: así te contesta.', fin: 'Así llega cada lunes.', fin_cta: 'Quiero el mío', abajo: 'Ir al último mensaje', escribe: 'escribiendo…', escucha: '🎧 Escucharla', pausa: '⏸ Pausa', ver: '🎬 Ver el video', consigue: '📖 Abrirlo', de: ', de ', min: ' min',
+        ayuda: 'Es la de esta semana. Toca un botón: así te contesta.', fin: 'Así llega cada lunes, con otra pregunta.', fin_cta: 'Quiero el mío', abajo: 'Ir al último mensaje', escribe: 'escribiendo…', escucha: '🎧 Escucharla', pausa: '⏸ Pausa', ver: '🎬 Ver el video', consigue: '📖 Abrirlo', de: ', de ', min: ' min',
         libro: 'Si ya lo tienes, ábrelo en cualquier página y lee un párrafo. Si todavía no, aquí lo consigues.',
         sigue: { tarjeta: '¿Te dieron ganas de abrirlo?', melodia: '¿Con qué sigues?', video: '¿Te quedaste con ganas de más?', libro: 'Mientras lo abres:' } },
       libros_h: 'Los que ya llegaron', libros_p: 'Lee uno. Son treinta segundos.', abrir: 'Abrir el libro', oir: 'Oír su melodía', parar: 'Pausar', portada: 'Portada de', edicion: 'Edición', antes: 'Anteriores', despues: 'Siguientes',
