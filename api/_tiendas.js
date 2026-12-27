@@ -77,6 +77,16 @@ const DERIVADAS = new Set([
   'cajita', 'musical', 'sonido', 'sonidos', 'botones', 'magnetico', 'magneticos', 'paquete', 'toca', 'texturas', 'pop', 'pops', 'popu', 'popup', 'titere', 'titeres', 'veo',
 ]);
 
+/**
+ * Se llama igual que el libro y no es el libro: lo dice su ficha. «No te creas todo lo que piensas» se vende con dos ISBN, y uno es «un journal con ejercicios»: la liga
+ * llevaba a ese (27 de diciembre de 2026, al comparar portada por portada). Si el título de Triggui ya habla de eso («Diario emprendedor»), no se aplica.
+ */
+const ACOMPANANTE = /\b(?:es|este) (?:un |una )?(?:journal|planner|workbook|cuaderno (?:de )?(?:trabajo|ejercicios|actividades)|diario (?:guiado|interactivo|de ejercicios)|libro de (?:trabajo|ejercicios|actividades|colorear))\b/;
+export function esAcompanante(titulo, descripcion) {
+  const m = normalizar(String(descripcion ?? '').replace(/<[^>]+>/g, ' ')).slice(0, 600).match(ACOMPANANTE);
+  return !!m && !/\b(?:journal|planner|workbook|cuaderno|diario|ejercicios|actividades|colorear)\b/.test(normalizar(titulo));
+}
+
 // «Charlie y la fábrica de chocolate (Colección Alfaguara Clásicos)»: la colección de la editorial, entre paréntesis, no es un estuche. «(Colección completa)» y
 // «(Colección de 7 libros)» sí lo son, y se quedan (27 de diciembre de 2026).
 const sinColeccion = (s) => String(s ?? '').replace(/[([]\s*(?:colecci[oó]n|collection|col\.)\s+(?!complet|de\s+\d|\d)[^)\]]{1,80}[)\]]/gi, ' ');
@@ -461,7 +471,7 @@ export function elegirGandhi(libro, candidatos) {
  * de 2026 con «Principios» y «Buenas noches, luna»). Aquí se lee el inventario de la propia tienda: true si se vende; false si no hay piezas, si la página ya no existe
  * o si abre en otra presentación que no tiene (la tienda no deja escogerla desde la liga); null si no se pudo saber.
  */
-export async function confirmarGandhi(leer, c) {
+export async function confirmarGandhi(leer, c, titulo = '') {
   let r;
   try {
     r = await leer(c.url.replace(/^https:\/\/www\.gandhi\.com\.mx\//, 'https://www.gandhi.com.mx/api/catalog_system/pub/products/search/'), { json: true, encabezados: { Accept: 'application/json' } });
@@ -469,6 +479,7 @@ export async function confirmarGandhi(leer, c) {
   if (!r.ok || !Array.isArray(r.cuerpo)) return null;
   const presentaciones = r.cuerpo.flatMap((p) => (p && Array.isArray(p.items) ? p.items : []));
   if (!presentaciones.length) return false;
+  if (titulo && r.cuerpo.some((p) => p && esAcompanante(titulo, p.description))) return false;
   const hay = (it) => (Array.isArray(it.sellers) ? it.sellers : []).some((s) => Number(s?.commertialOffer?.AvailableQuantity) > 0);
   const suya = presentaciones.find((it) => c.isbn && String(it.ean) === c.isbn) || (presentaciones.length === 1 ? presentaciones[0] : null);
   if (!suya) return null;
@@ -476,9 +487,9 @@ export async function confirmarGandhi(leer, c) {
 }
 
 /** El primero que la tienda sí vende, del preferido en adelante. Lo que no se pudo saber se cree como lo dijo el buscador. */
-async function elPrimeroQueVende(leer, candidatos) {
+async function elPrimeroQueVende(leer, candidatos, titulo) {
   for (const c of candidatos.slice(0, 5)) {
-    if (await confirmarGandhi(leer, c) !== false) return c;
+    if (await confirmarGandhi(leer, c, titulo) !== false) return c;
     c.disponible = false;
   }
   return null;
@@ -497,7 +508,7 @@ async function leerFicha(leer, url, intento) {
   }
 }
 
-async function casaDelLibroPorIsbn(leer, isbn) {
+async function casaDelLibroPorIsbn(leer, isbn, titulo) {
   const r = await leer(TIENDAS.casadelibro.busqueda(isbn));
   if (!r.ok) return null;
   const intento = { leidas: 0, error: null };
@@ -505,6 +516,7 @@ async function casaDelLibroPorIsbn(leer, isbn) {
     const f = await leerFicha(leer, t.url, intento);
     if (!f || !f.ok) continue;
     const ficha = fichaCasaDelLibro(f.cuerpo);
+    if (esAcompanante(titulo, ficha.descripcion)) continue;
     if (ficha.sku.replace(/[^0-9]/g, '') === isbn) return { nombre: ficha.titulo || t.nombre || null, url: t.url, isbn, disponible: ficha.disponible };
   }
   if (!intento.leidas && intento.error) throw intento.error;
@@ -530,6 +542,7 @@ async function casaDelLibroPorTitulo(leer, libro, isbnsDescartados) {
     if (!coincideTitulo(libro.titulo, ficha.titulo || t.nombre)) continue;
     const isbn = esIsbn13(ficha.sku) ? ficha.sku.replace(/[^0-9]/g, '') : null;
     if (isbn && isbnsDescartados.has(isbn)) continue;
+    if (esAcompanante(libro.titulo, ficha.descripcion)) continue;
     // El autor: en la página (título o descripción), o, si la página no lo dice (muchas no lo traen), en Gandhi por
     // el ISBN de esa misma ficha: el mismo ISBN con el mismo autor es el mismo libro.
     let autorOk = libro.deSiempre ? tituloIgual(libro.titulo, ficha.titulo || t.nombre) : autorEnTexto(libro.autor, `${ficha.titulo} ${ficha.descripcion}`) === true;
@@ -622,7 +635,7 @@ async function revisarNombre(libro, leer, { hoy = new Date().toISOString().slice
   let cdl = null;
   for (const isbn of isbns.slice(0, 3)) {
     probados.add(isbn);
-    const r = await casaDelLibroPorIsbn(leer, isbn);
+    const r = await casaDelLibroPorIsbn(leer, isbn, libro.titulo);
     if (r && (r.disponible || !cdl)) cdl = r;
     if (cdl && cdl.disponible) break;
   }
@@ -636,8 +649,8 @@ async function revisarNombre(libro, leer, { hoy = new Date().toISOString().slice
   // se llama igual de principio a fin, ese es el libro (27 de diciembre de 2026: de los 257 del catálogo, cuatro).
   const venta = buenos.filter((c) => c.disponible);
   const variante = !!(cdl && cdl.disponible && !nombreCompleto(libro.titulo, cdl.nombre));
-  let deGandhi = variante ? await elPrimeroQueVende(leer, venta.filter((c) => c.isbn !== cdl.isbn && nombreCompleto(libro.titulo, c.nombre))) : null;
-  if (!deGandhi && !(cdl && cdl.disponible)) deGandhi = await elPrimeroQueVende(leer, venta);
+  let deGandhi = variante ? await elPrimeroQueVende(leer, venta.filter((c) => c.isbn !== cdl.isbn && nombreCompleto(libro.titulo, c.nombre)), libro.titulo) : null;
+  if (!deGandhi && !(cdl && cdl.disponible)) deGandhi = await elPrimeroQueVende(leer, venta, libro.titulo);
   anota(deGandhi || buenos.find((c) => c.disponible) || buenos[0]);
   if (deGandhi) {
     Object.assign(res, { tienda: 'gandhi', url: deGandhi.url, isbn: deGandhi.isbn, idioma: deGandhi.idioma || null });
