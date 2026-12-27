@@ -1,0 +1,8 @@
+{
+  "name": "triggui-com",
+  "private": true,
+  "description": "triggui.com: el sitio y sus funciones. La única biblioteca es la que dibuja las imágenes de «Abre tu libro» (api/_hoja.js).",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

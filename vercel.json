@@ -35,5 +35,45 @@
         }
       ]
     }
+  ],
+  "functions": {
+    "api/hoja.js": {
+      "includeFiles": "api/_letras/**",
+      "maxDuration": 20
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/l/:b/:p",
+      "destination": "/api/liga?b=:b&p=:p"
+    },
+    {
+      "source": "/en/l/:b/:p",
+      "destination": "/api/liga?b=:b&p=:p&i=en"
+    },
+    {
+      "source": "/kids/l/:b/:p",
+      "destination": "/api/liga?b=:b&p=:p&k=1"
+    },
+    {
+      "source": "/en/kids/l/:b/:p",
+      "destination": "/api/liga?b=:b&p=:p&i=en&k=1"
+    },
+    {
+      "source": "/l/:b",
+      "destination": "/api/liga?b=:b"
+    },
+    {
+      "source": "/en/l/:b",
+      "destination": "/api/liga?b=:b&i=en"
+    },
+    {
+      "source": "/kids/l/:b",
+      "destination": "/api/liga?b=:b&k=1"
+    },
+    {
+      "source": "/en/kids/l/:b",
+      "destination": "/api/liga?b=:b&i=en&k=1"
+    }
   ]
 }
