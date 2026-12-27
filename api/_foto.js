@@ -21,13 +21,14 @@ import { crearLector, revisarLibro, coincideTitulo, tituloIgual, coincideAutor, 
 
 const IA = 'https://api.anthropic.com/v1/messages';
 const GITHUB = 'https://api.github.com/repos/badirnakid/triggui-app/contents/';
-const COMPRAS = 'https://app.triggui.com/compras.json';
+const COMPRAS = 'https://app.triggui.com/compras.json', CATALOGOS = ['https://app.triggui.com/catalogo.json', 'https://app.triggui.com/catalogo-kids.json'];
 const LISTAS = { a: 'lista-adultos.txt', k: 'lista-kids.txt' };
 const HORA = { a: 17 * 60 + 17, k: 16 * 60 + 17 };   // domingos y miércoles, hora de México: los dos crones de triggui.yml
 const TOPE = 6;   // libros por foto
 const env = (k) => String(process.env[k] || '').trim();
 const limpio = (t, max = 160) => String(t == null ? '' : t).replace(/[|"`$\\\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();   // la misma limpieza de scripts/lista-semanal.py
 const negrita = (t) => '*' + String(t).replace(/[*_~`]/g, '') + '*';
+const junta = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
 const deQuien = (l) => negrita(l.titulo) + (l.autor ? ', de ' + l.autor : '');
 
 // ─────────────── 1 · qué libros se ven ───────────────
@@ -86,12 +87,20 @@ export function mismo(l, titulo, autor) {
   return a === false ? false : nombres(l).some((n) => (a ? coincideTitulo(n, titulo) || coincideTitulo(titulo, n) : tituloIgual(n, titulo)));
 }
 
-let compras = null, comprasDe = 0;
-/** ¿Ya está en Triggui? compras.json trae los libros de adultos y de Kids, con los nombres con que se venden. */
+let triggui = null, trigguiDe = 0;
+const lector = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(6000) }); if (!r.ok) throw new Error(u + ': HTTP ' + r.status); return r.json(); };
+/** Los libros que ya están en Triggui, de adultos y de Kids, con todos sus nombres: los de la tienda (compras.json) y, si se pueden leer, también los de inglés. */
+async function losDeTriggui() {
+  if (triggui && Date.now() - trigguiDe < 6e5) return triggui;
+  const [compras, ...catalogos] = await Promise.all([lector(COMPRAS), ...CATALOGOS.map((u) => lector(u).catch(() => null))]), en = {};
+  for (const c of catalogos) for (const b of (c && c.libros) || []) if (b && b._slug) en[b._slug] = [b.titulo_en, b.titulo_es].filter(Boolean);
+  triggui = Object.entries(compras).map(([slug, c]) => ({ slug, titulo: c[0], autor: c[1], nombres: [...new Set([c[0], ...(c[5] || []), ...(en[slug] || [])])] })); trigguiDe = Date.now(); return triggui;
+}
+export function olvidarTriggui() { triggui = null; }
+/** ¿Ya está en Triggui? Y si no, qué otros libros de ese autor sí: el mismo libro con otro nombre se reconoce por ahí. */
 async function enTriggui(l) {
-  if (!compras || Date.now() - comprasDe > 6e5) { const r = await fetch(COMPRAS, { signal: AbortSignal.timeout(5000) }); if (!r.ok) throw new Error('compras.json: HTTP ' + r.status); compras = await r.json(); comprasDe = Date.now(); }
-  for (const [slug, c] of Object.entries(compras)) if ([c[0], ...(c[5] || [])].some((t) => mismo(l, t, c[1]))) return { slug, titulo: c[0], autor: c[1] };
-  return null;
+  const todos = await losDeTriggui(), ya = todos.find((b) => b.nombres.some((t) => mismo(l, t, b.autor))) || null;
+  return { ya, suyos: ya || !l.autor ? [] : [...new Set(todos.filter((b) => coincideAutor(l.autor, [b.autor])).map((b) => b.titulo))].slice(0, 2) };
 }
 
 /** Su página en Triggui, si la tiene (no todos los libros de la app tienen la suya). */
@@ -111,11 +120,10 @@ export async function compruebaLibro(l, { verifica = verifyBookExternal, leer } 
     } catch { /* sin respuesta de los catálogos: no se dice nada */ }
   })();
   const tienda = (async () => {
-    // Primero su edición en español, que es la que se vende en México; si no, el título de la portada.
+    // Primero su edición en español, que es la que se vende en México; si no, el título de la portada. Un nombre en español que ninguna tienda conoce no se usa: Claude lo pudo suponer.
     for (const n of [...new Set([l.es, l.titulo].filter(Boolean))]) {
       try { const r = await revisarLibro({ titulo: n, autor: l.autor }, lector); if (r.motivo === 'autor_desconocido') return; queda.tienda = r.tienda; if (r.tienda !== 'ninguna') { queda.titulo = n; queda.existe = true; return; } } catch { return; }
     }
-    if (l.es) queda.titulo = l.es;
   })();
   await Promise.all([existe, tienda]);
   if (queda.titulo !== l.titulo && normalizar(queda.titulo) !== normalizar(l.titulo)) queda.visto = l.titulo;
@@ -189,12 +197,11 @@ const cat = (l) => (l.kids ? 'k' : 'a');
 const TIENDA = { casadelibro: 'Hoy lo tiene Casa del Libro.', gandhi: 'Hoy lo tiene Gandhi.', ninguna: 'Hoy no lo tiene ni Casa del Libro ni Gandhi: si lo pones, espera su turno hasta que se consiga.' };
 
 /** Un libro que todavía no está: qué es, dónde se consigue y sus tres botones. */
-export const mensajeUno = (l) => ({ texto: '📖 ' + deQuien(l) + (l.visto ? '\n(en la foto, «' + l.visto + '»)' : '') + '\n\n' + ['Todavía no está en Triggui.', TIENDA[l.tienda] || '', l.existe === false ? 'No lo encontré en los catálogos de libros: revisa que el título esté bien.' : '', l.kids ? 'Es para niños: iría a la lista de Kids.' : ''].filter(Boolean).join(' ') + '\n\n¿Cuándo sale?',
+export const mensajeUno = (l) => ({ texto: '📖 ' + deQuien(l) + (l.visto ? '\n(en la foto, «' + l.visto + '»)' : '') + '\n\n' + ['Todavía no está en Triggui.', TIENDA[l.tienda] || '', l.existe === false ? 'No lo encontré en los catálogos de libros: revisa que el título esté bien.' : '', (l.suyos || []).length ? 'De ' + l.autor + ' ya ' + (l.suyos.length > 1 ? 'están ' : 'está ') + junta(l.suyos.map((t) => '«' + t + '»')) + '.' : '', l.kids ? 'Es para niños: iría a la lista de Kids.' : ''].filter(Boolean).join(' ') + '\n\n¿Cuándo sale?',
   botones: [[carga('p', [l]), 'Que sea el próximo'], [carga('f', [l]), 'Al final de la lista'], [carga('n', [l]), 'No es ese libro']] });
 /** Uno que ya espera en la lista. */
 export const mensajeEnLista = (l, x, ahora) => ({ texto: '📖 ' + deQuien(x) + '\n\nYa está en la lista' + (l.kids ? ' de Kids' : '') + ', en el lugar ' + x.lugar + ': sale ' + cuandoSale(x.lugar, cat(l), ahora) + ', si nada cambia.',
   botones: [...(x.lugar > 1 ? [[carga('p', [{ ...x, kids: l.kids }]), 'Que sea el próximo']] : []), [carga('x', [{ ...x, kids: l.kids }]), 'Quitarlo']] });
-const junta = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1]);
 /** Varios en la misma foto. */
 export function mensajeVarios(nuevos, ya, esperan) {
   const cuantos = nuevos.length + ya.length + esperan.length, NUM = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
@@ -210,7 +217,7 @@ export async function contestaFoto(foto, nota, { ahora = new Date(), ...prueba }
   const vistos = await leerLibros(foto, nota); if (!vistos.length) return [{ texto: (foto ? 'No alcancé a leer ningún libro en esa foto. ' : 'No encontré ese libro. ') + OTRA, botones: [] }];
   const dice = /\b(kids|niñ[oa]s?)\b/i.test(nota || '') ? true : /\badultos?\b/i.test(nota || '') ? false : null; if (dice !== null) for (const l of vistos) l.kids = dice;   // si él lo dice, así es
   const [listaA, listaK, libros] = await Promise.all([leerLista('a'), leerLista('k'), Promise.all(vistos.map(async (l) => {
-    const ya = await enTriggui(l).catch(() => null); return ya ? { ...l, ya } : compruebaLibro(l, prueba); }))]);
+    const { ya, suyos } = await enTriggui(l).catch(() => ({ ya: null, suyos: [] })); return ya ? { ...l, ya } : { ...(await compruebaLibro(l, prueba)), suyos }; }))]);
   const nuevos = [], ya = [], esperan = [];
   for (const l of libros) { if (l.ya) { ya.push(l.ya); continue; } const a = buscaEnLista(listaA.texto, l), k = a ? null : buscaEnLista(listaK.texto, l), x = a || k; if (x) esperan.push({ l: { ...l, kids: !!k }, x }); else if (!nuevos.some((n) => mismo(n, l.titulo, l.autor))) nuevos.push(l); }
   if (libros.length === 1) {
