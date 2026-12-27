@@ -207,7 +207,7 @@ export function mensajeVarios(nuevos, ya, esperan) {
   const cuantos = nuevos.length + ya.length + esperan.length, NUM = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
   const dice = ['Vi ' + NUM[cuantos] + ' libros.', ya.length ? (ya.length > 1 ? 'Ya están en Triggui: ' : 'Ya está en Triggui: ') + junta(ya.map((x) => negrita(x.titulo))) + '.' : '', esperan.length ? (esperan.length > 1 ? 'Ya esperan en la lista: ' : 'Ya espera en la lista: ') + junta(esperan.map((x) => negrita(x.titulo))) + '.' : ''].filter(Boolean).join(' ');
   if (!nuevos.length) return { texto: dice, botones: [] };
-  return { texto: dice + '\n\n' + nuevos.map((l) => '📖 ' + deQuien(l) + (l.tienda === 'ninguna' ? ' (hoy no se consigue)' : '') + (l.kids ? ' (Kids)' : '')).join('\n') + '\n\n' + (nuevos.length > 1 ? '¿Los pongo al final de la lista?' : '¿Lo pongo al final de la lista?'),
+  return { texto: dice + '\n\n' + nuevos.map((l) => '📖 ' + deQuien(l) + (l.tienda === 'ninguna' ? ' (hoy no se consigue)' : '') + (l.kids ? ' (Kids)' : '')).join('\n') + '\n\n' + (nuevos.length > 1 ? '¿Los pongo al final de la lista?' : '¿Cuándo sale?'),
     botones: nuevos.length > 1 ? [[carga('t', nuevos), nuevos.length === 2 ? 'Sí, los dos' : 'Sí, todos'], [carga('u', nuevos), 'Uno por uno'], [carga('0', []), 'Ninguno']] : [[carga('p', nuevos), 'Que sea el próximo'], [carga('f', nuevos), 'Al final de la lista'], [carga('0', []), 'No, gracias']] };
 }
 const OTRA = 'Mándame otra foto más de cerca o escríbeme el libro así:\n\nlibro Momo, de Michael Ende';
