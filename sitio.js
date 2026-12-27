@@ -250,8 +250,8 @@
     } else { var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); } }
     hablando = false;
   }
-  /* 🚪 La pregunta de la semana (C1036), en la portada y en Kids, en español y en inglés: tocas uno y te encuentra un libro para cómo vienes. Como en WhatsApp, uno por
-     lunes: al segundo toque lo dice y ahí termina. Empieza con la que se publicó; la de esta semana llega de la app. Se mide que tocó, nunca cuál. */
+  /* 🚪 La pregunta de la semana (C1036), en la portada y en Kids, en español y en inglés: tocas uno y te encuentra un libro para cómo vienes. Como en WhatsApp, el libro llega
+     cerrado y pregunta dónde abrirlo (C1059); es uno por lunes: si tocas otro color, lo dice y ahí termina. Empieza con la que se publicó; la de esta semana llega de la app. Se mide que tocó, nunca cuál. */
   var laPregunta = datos && datos.pregunta, suyo = null;
   async function contestaPregunta(n, boton) {
     if (hablando || !laPregunta) return;
@@ -261,8 +261,16 @@
     else avisa('demo_toque', { event_category: 'interaction', event_label: 'pregunta', puerta: (datos.cat === 'kids' ? 'kids-' : '') + q.k });
     suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420); await escribe(900);
     if (!segundo) { var l = q.libros[n]; suyo = l[Math.floor(Math.random() * l.length)]; }
-    var pieza = suma(segundo ? P.unoPorLunes(suyo, T.demo) : P.suLibro(q, n, suyo, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
-    var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f && !segundo) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); }
+    var pieza = suma(segundo ? P.unoPorLunes(suyo, T.demo) : P.cerrado(q, n, suyo, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
+    if (!segundo && !calma) { var g = pieza.querySelector('.wm-toques'); if (g) g.classList.add('invita'); }
+    hablando = false;
+  }
+  async function abreAhi(h, boton) {
+    if (hablando || !suyo) return;
+    hablando = true; boton.closest('.wm-toques').classList.remove('invita'); boton.classList.add('elegido'); boton.disabled = true; avisa('demo_toque', { event_category: 'interaction', event_label: 'lugar' });
+    suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420); await escribe(900);
+    var pieza = suma(P.suHoja(suyo, h, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
+    var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); }
     hablando = false;
   }
   function ponPregunta(S) {
@@ -278,7 +286,7 @@
     if (flecha) { flecha.addEventListener('click', function () { baja(); }); chat.addEventListener('scroll', function () { if (flecha.classList.contains('sale')) hayAbajo(); }, { passive: true }); }
     chat.addEventListener('click', function (ev) {
       var mas = ev.target.closest('.wm-mas'); if (mas) { mas.hidden = true; mas.nextElementSibling.hidden = false; return; }
-      var b = ev.target.closest('button[data-accion]'); if (!b || b.disabled) return; var a = b.getAttribute('data-accion'); if (/^p[123]$/.test(a)) contestaPregunta(Number(a.charAt(1)), b); else contesta(a, b);
+      var b = ev.target.closest('button[data-accion]'); if (!b || b.disabled) return; var a = b.getAttribute('data-accion'); if (/^p[123]$/.test(a)) contestaPregunta(Number(a.charAt(1)), b); else if (/^h[1-4]$/.test(a)) abreAhi(Number(a.charAt(1)), b); else contesta(a, b);
     });
   }
   /* El mensaje llega: primero «escribiendo…», y luego el libro. Con los de esta semana si alcanzaron a llegar. */

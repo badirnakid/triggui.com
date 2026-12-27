@@ -38,7 +38,7 @@
   }
 
   /* 🚪 La pregunta de la semana (C1036), palabra por palabra la de WhatsApp (triggui-app, apps-script/Triggui Puertas.js, puDefinicion_) y lo que contesta
-     api/wa.js (armarPuerta y yaLeToco), para adultos y para Kids, en los dos idiomas: las palabras de cada uno están en fuente/textos.mjs (demo.pregunta). q: { k, q, t: [3], e: [3] }; el libro: [slug, título, autor, frase, imagen], como vienen en puertas-sitio.json. */
+     api/wa.js (armarCerrado, armarHoja y yaLeToco), para adultos y para Kids, en los dos idiomas: las palabras de cada uno están en fuente/textos.mjs (demo.pregunta). q: { k, q, t: [3], e: [3] }; el libro: [slug, título, autor, frase, imagen, páginas], como vienen en puertas-sitio.json. */
   var APP = 'https://app.triggui.com/';
   function pregunta(q, D) {
     return '<div class="wm-grupo" data-pregunta="' + esc(q.k) + '"><div class="wm wm-el"><img src="' + APP + 'lunes/' + D.pregunta.de + esc(q.k) + '.jpg" width="1200" height="628" alt="' + esc(q.t.join(', ')) + '" decoding="async">' + (D.pregunta.hola + q.q + '\n\n' + D.pregunta.toca).split('\n\n').map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
@@ -46,8 +46,15 @@
       toques(q.t.map(function (x, i) { return ['p' + (i + 1), x]; })) + '</div>';
   }
   function deQuien(b, D) { return '*' + b[1] + '*' + (b[2] ? D.de + b[2] : ''); }
-  function suLibro(q, n, b, D) {
-    return globo(APP + b[4], renglones((q.e[n - 1] ? q.e[n - 1] + '\n\n' : '') + b[3] + '\n\n' + deQuien(b, D)), liga(D.pregunta.quiero, APP + D.pregunta.de + 't/' + b[0] + '/' + D.pregunta.ruta + '?utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta', ' data-e="demo_libro"'));
+  /* Abre tu libro (C1059): su libro llega cerrado y pregunta dónde abrirlo (armarCerrado); el segundo toque trae esa página, con un botón que la abre en la app (armarHoja).
+     b[5], solo si no son la 1, la 2 y la 4: las páginas donde se puede abrir. En este chat son las 9:42, así que contesta lo de la mañana. */
+  function deHoja(b, h, D) { return 'https://triggui.com/api/hoja?b=' + b[0] + '&p=' + h + (D.pregunta.ruta ? '&i=en' : '') + (D.pregunta.de ? '&k=1' : '') + (h ? '' : '&c=1'); }
+  function cerrado(q, n, b, D) {
+    var h = b[5] || [1, 2, 4], l = D.pregunta.lugares, t = h.length > 2 ? l : [l[0], l[2]];
+    return globo(deHoja(b, 0, D), renglones((q.e[n - 1] ? q.e[n - 1] + ' ' : '') + D.pregunta.cerrado), toques(h.map(function (x, i) { return ['h' + x, t[i]]; })));
+  }
+  function suHoja(b, h, D) {
+    return globo(deHoja(b, h, D), renglones(D.pregunta.toco + deQuien(b, D) + '.\n\n' + D.pregunta.manda), liga(D.pregunta.abre, APP + D.pregunta.de + '?libro=' + b[0] + '&hoja=' + h + '&de=sitio&lang=' + (D.pregunta.ruta ? 'en' : 'es') + '&utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta', ' data-e="demo_libro"'));
   }
   function unoPorLunes(b, D) { return globo('', renglones(D.pregunta.uno[0] + deQuien(b, D) + D.pregunta.uno[1])); }
   /* La de esta semana: la del calendario y, cuando se acaba, la que sigue en la lista. Antes del primer lunes, la primera (es la que viene). */
@@ -93,5 +100,5 @@
       return '<a href="' + esc(b.u + (lang === 'en' ? 'en/' : '')) + '" target="_blank" rel="noopener" data-e="espiral_portada" title="' + esc(t) + '" style="left:' + q.x.toFixed(2) + '%;top:' + q.y.toFixed(2) + '%;width:' + (q.r * ESP.k).toFixed(2) + '%;--i:' + (n - i) + '"><img src="' + esc(b.s) + '" alt="' + esc(t) + '" width="640" height="960" loading="lazy" decoding="async"></a>';
     }).join('');
   }
-  return { esc: esc, pregunta: pregunta, suLibro: suLibro, unoPorLunes: unoPorLunes, deLaSemana: deLaSemana, tarjeta: tarjeta, riel: riel, mensaje: mensaje, mia: mia, pieza: pieza, sigue: sigue, espiral: espiral, semilla: semilla, renglones: renglones, resaltes: resaltes };
+  return { esc: esc, pregunta: pregunta, cerrado: cerrado, suHoja: suHoja, unoPorLunes: unoPorLunes, deLaSemana: deLaSemana, tarjeta: tarjeta, riel: riel, mensaje: mensaje, mia: mia, pieza: pieza, sigue: sigue, espiral: espiral, semilla: semilla, renglones: renglones, resaltes: resaltes };
 });
