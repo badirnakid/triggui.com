@@ -7,7 +7,8 @@
  *   fuente/gift.mjs       Trigguift: sus palabras y cómo se acomodan
  *   piezas.js             lo que se dibuja con cada libro (la usa también el teléfono de quien abre la página)
  *   libros.json           los libros con que se publicó: la copia de app.triggui.com/vitrina.json (--libros <archivo> la refresca)
- *   preguntas.json        las preguntas de los lunes: la copia de app.triggui.com/puertas-sitio.json (--preguntas <archivo> la refresca)
+ *   preguntas.json        las preguntas de los lunes: la copia de app.triggui.com/puertas-sitio.json (--preguntas <archivo> la refresca, y con ella la de inglés)
+ *   preguntas-en.json     las mismas en inglés: la copia de app.triggui.com/puertas-sitio-en.json
  *   api/wa.js             los botones del chat: los mismos que manda WhatsApp
  * Uso: node scripts/construye.mjs [--libros ../triggui-app/public/vitrina.json] [--preguntas ../triggui-app/public/puertas-sitio.json] [--revisa]
  *      --revisa no escribe: dice si lo publicado es lo que sale de la fuente (lo usa prueba-sitio.mjs). */
@@ -23,8 +24,8 @@ const R = join(dirname(fileURLToPath(import.meta.url)), '..'), P = createRequire
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
 
 if (arg('libros')) writeFileSync(join(R, 'libros.json'), readFileSync(arg('libros'), 'utf8'));
-if (arg('preguntas')) writeFileSync(join(R, 'preguntas.json'), readFileSync(arg('preguntas'), 'utf8'));
-const V = JSON.parse(readFileSync(join(R, 'libros.json'), 'utf8')), S = JSON.parse(readFileSync(join(R, 'preguntas.json'), 'utf8')), distintas = [];
+if (arg('preguntas')) for (const en of ['', '-en']) writeFileSync(join(R, 'preguntas' + en + '.json'), readFileSync(arg('preguntas').replace(/(\.json)$/, en + '$1'), 'utf8'));
+const V = JSON.parse(readFileSync(join(R, 'libros.json'), 'utf8')), S = { es: JSON.parse(readFileSync(join(R, 'preguntas.json'), 'utf8')), en: JSON.parse(readFileSync(join(R, 'preguntas-en.json'), 'utf8')) }, distintas = [];
 const PAGINAS = [['/privacy.html', () => legal('es')], ['/en/privacy.html', () => legal('en')], ['/404.html', () => perdida(V)], [RUTAS.gift.es + 'index.html', () => regalo('es')], [RUTAS.gift.en + 'index.html', () => regalo('en')]];
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) PAGINAS.push([RUTAS[cat][lang] + 'index.html', () => pagina(cat, lang, V[cat], V.generado, P, TOQUES, S)]);
 for (const [pag, hace] of PAGINAS) {

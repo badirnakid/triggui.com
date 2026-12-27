@@ -250,7 +250,7 @@
     } else { var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); } }
     hablando = false;
   }
-  /* 🚪 La pregunta de la semana (C1036), en la portada de adultos en español: tocas uno y te encuentra un libro para cómo vienes. Como en WhatsApp, uno por
+  /* 🚪 La pregunta de la semana (C1036), en la portada de adultos, en español y en inglés: tocas uno y te encuentra un libro para cómo vienes. Como en WhatsApp, uno por
      lunes: al segundo toque lo dice y ahí termina. Empieza con la que se publicó; la de esta semana llega de la app. Se mide que tocó, nunca cuál. */
   var laPregunta = datos && datos.pregunta, suyo = null;
   async function contestaPregunta(n, boton) {
@@ -261,7 +261,7 @@
     else avisa('demo_toque', { event_category: 'interaction', event_label: 'pregunta', puerta: q.k });
     suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420); await escribe(900);
     if (!segundo) { var l = q.libros[n]; suyo = l[Math.floor(Math.random() * l.length)]; }
-    var pieza = suma(segundo ? P.unoPorLunes(suyo) : P.suLibro(q, n, suyo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
+    var pieza = suma(segundo ? P.unoPorLunes(suyo, T.demo) : P.suLibro(q, n, suyo, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
     var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f && !segundo) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); }
     hablando = false;
   }
@@ -303,7 +303,7 @@
     if (riel) riel.innerHTML = P.riel(c.libros, lang, T);
     if (caracol) caracol.innerHTML = P.espiral(c.espiral, lang);
   }).catch(function () { /* la app no contestó: la página queda como se publicó */ }).then(function () { librosListos = true; });
-  var semana = !laPregunta || !chat ? Promise.resolve() : fetch('https://app.triggui.com/puertas-sitio.json', { signal: w.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(ponPregunta).catch(function () { /* queda la que se publicó */ });
+  var semana = !laPregunta || !chat ? Promise.resolve() : fetch('https://app.triggui.com/puertas-sitio' + (lang === 'en' ? '-en' : '') + '.json', { signal: w.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(ponPregunta).catch(function () { /* queda la que se publicó */ });
   abreChat();
 
   // Las flechas del riel (en la computadora)

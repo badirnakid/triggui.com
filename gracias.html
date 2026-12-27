@@ -117,7 +117,7 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
     wa: kids ? "The week's story also arrives there, on the phone number you gave when paying." : 'The book of the week also arrives there, on the phone number you gave when paying.',
     wa_n: "Save the number as “Triggui” and you'll know it's us.",
     ritmo_t: wa ? 'Every Monday and Thursday' : 'Every Monday',
-    ritmo: (kids ? 'A new story in your inbox.' : 'A new book in your inbox.') + (wa ? " Monday's also comes by WhatsApp." : ''),
+    ritmo: (kids ? 'A new story in your inbox.' : 'A new book in your inbox.') + (!wa ? '' : kids ? " Monday's also comes by WhatsApp." : ' And every Monday, on your WhatsApp, one for how you show up.'),
     cta: kids ? 'Open the Kids app' : 'Open the app', espiral: kids ? 'See our Spiral' : 'See my Spiral',
     plan: 'Your payment method, your receipts and how to cancel are in', mi_plan: 'My plan', ayuda: "Something didn't arrive?", ayuda_wa: 'Write to us on WhatsApp', hola: 'Hi, I just paid for Triggui and I need help'
   } : {

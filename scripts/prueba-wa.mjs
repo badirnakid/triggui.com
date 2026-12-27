@@ -638,8 +638,39 @@ await prueba('la Espiral: el cuarto lunes, su camino con sus libros; la invitaci
   for (const [r, cual] of [[{ ok: true, vez: 1, camino: camino.slice(3) }, 4], [{ ok: true, vez: 1, camino: [{ a: '9' }, { a: '1' }] }, 4], [{ ok: true, vez: 1, camino }, 3], [{ ok: true, vez: 1 }, 4]]) { limpiar(); catalogoPuertas = libros(); puenteResp = r; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', cual))); assert.strictEqual(aMeta().length, 1, JSON.stringify(r).slice(0, 80)); }
 });
 
+// ─────────────── las mismas puertas, en inglés (C1042) ───────────────
+const LIBRO_I = (slug, titulo, titulo_en) => ({ ...LIBRO_P(slug, titulo), titulo_en, frases_en: ['Line zero.', 'Line one.', 'Line two.', 'Line three.'], tarjeta_en: { titulo: 'x' } });
+const PUERTA_I = (...a) => PUERTA(...a) + '|en', ESP = /[¿¡áéíóúñ]|Tu libro|Hoy el reto|Quiero|Uno por|lunes, y/;
+
+if (PUERTAS.en) await prueba('la puerta en inglés: su libro, su frase, su imagen y su página en inglés; la melodía y el reto, también', async () => {
+  const I = PUERTAS.puertas.clima.en, de = (s) => [...PUERTAS.en.libros[2], ...PUERTAS.en.reserva[2]].find((x) => x[0] === s), L = ['Line zero.', 'Line one.', 'Line two.', 'Line three.'];
+  const pon = () => { limpiar(); catalogoPuertas = [LIBRO_I('esencialismo', 'Esencialismo', 'Essentialism'), LIBRO_I('conciencia', 'Conciencia', 'Awareness')]; puenteResp = { ok: true, vez: 1 }; };
+  pon(); await post(boton(PUERTA_I(2, 'clima', 'frase', 'esencialismo'))); let m = aMeta(); assert.strictEqual(m.length, 1); m = m[0].interactive; assert.ok(de('esencialismo')[2]);
+  assert.strictEqual(m.header.image.link, 'https://app.triggui.com/lunes/libros/en/esencialismo.jpg'); assert.strictEqual(m.body.text, I.ecos[1] + '\n\n' + L[de('esencialismo')[1]] + '\n\n*Essentialism*, by Autora'); assert.deepStrictEqual(m.action.parameters, { display_text: '📖 I want the book', url: 'https://app.triggui.com/t/esencialismo/en/?w=s&utm_content=puerta' });
+  assert.deepStrictEqual([alPuente()[0].puerta, alPuente()[0].slug, alPuente()[0].animo], ['clima', 'esencialismo', '2'], 'se anota igual');
+  pon(); await post(boton(PUERTA_I(2, 'clima', 'frase', 'conciencia'))); assert.ok(!de('conciencia')[2]); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/t/conciencia/og_en.jpg');
+  pon(); await post(boton(PUERTA_I(2, 'clima', 'melodia', 'conciencia'))); m = aMeta()[0].interactive; assert.strictEqual(m.body.text, I.ecos[1] + '\n\nToday you hear your book first.\n\n🎧 *C1*\nA1\n\nThis is how it sounds: *Awareness*, by Autora.'); assert.strictEqual(m.action.parameters.display_text, '🎧 Hear my book');
+  pon(); await post(boton(PUERTA_I(2, 'clima', 'reto', 'conciencia'))); m = aMeta()[0].interactive; assert.ok(/^.+\n\nToday the challenge is on paper: take the book closest to you/.test(m.body.text) && !ESP.test(m.body.text), m.body.text);
+  pon(); puenteResp = { ok: true, vez: 2, primero: 'conciencia' }; await post(boton(PUERTA_I(2, 'clima', 'frase', 'esencialismo'))); assert.deepStrictEqual(aMeta().map((x) => x.text.body), ["One per Monday: today's is *Awareness*, by Autora.\n\nNext Monday, another question."]);
+});
+
+if (PUERTAS.en) await prueba('la puerta en inglés: todas caben en lo que pide Meta, con cualquier regalo, y ninguna dice nada en español', async () => {
+  for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) {
+    limpiar(); const libro = LIBRO_I('l', 'Título', 'T'.repeat(120)); libro.frases_en = libro.frases_en.map(() => 'x'.repeat(400)); const formas = await wa.armarPuerta({ animo, puerta: k, regalo, slug: 'l', cual: 1, en: true }, libro, PUERTAS); assert.ok(formas.length >= 2);
+    for (const x of formas) { const t = x.text ? x.text.body : x.interactive.body.text, u = x.text ? '' : x.interactive.action.parameters.display_text; assert.ok(t.length <= (x.text ? 4096 : 1024) && [...u].length <= 20); assert.ok(t.startsWith(PUERTAS.puertas[k].en.ecos[animo - 1]) && !ESP.test(t + u), t + u); }
+  }
+});
+
+if (PUERTAS.en) await prueba('la Espiral en inglés: sus cuatro lunes, su dibujo y la invitación, a los planes en inglés', async () => {
+  const camino = [{ a: '1', p: 'clima', s: 'grit' }, { a: '2', p: 'clima', s: 'esencialismo' }, { a: '2', p: 'no-existe', s: 'ya-no-existe' }, { a: '3', p: 'clima', s: 'grit' }], libros = () => [LIBRO_I('esencialismo', 'Esencialismo', 'Essentialism'), LIBRO_I('grit', 'Grit', 'Grit')];
+  limpiar(); catalogoPuertas = libros(); puenteResp = { ok: true, vez: 1, camino, miembro: false, nombre: 'Bob' }; await post(boton(PUERTA_I(3, 'clima', 'frase', 'grit', 4))); let m = aMeta(); assert.strictEqual(m.length, 3);
+  assert.deepStrictEqual(m[1].image, { link: 'https://app.triggui.com/lunes/espiral/en/1223.jpg', caption: '🌀 Bob, this is how you showed up these four Mondays, and this is what found you:\n\n1. Cloudy: *Grit*\n2. Very windy: *Essentialism*\n3. a book\n4. Sunny: *Grit*' });
+  assert.ok(m[2].interactive.body.text.startsWith('Shall we keep going?')); assert.deepStrictEqual(m[2].interactive.action.parameters, { display_text: '🌀 Yes, keep going', url: 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=espiral#planes' });
+  limpiar(); catalogoPuertas = libros(); puenteResp = { ok: true, vez: 1, camino: camino.slice(2), miembro: true, nombre: '' }; await post(boton(PUERTA_I(3, 'clima', 'frase', 'grit', 4))); m = aMeta(); assert.strictEqual(m.length, 2); assert.ok(/^🌀 This is how you showed up these two Mondays/.test(m[1].image.caption) && /Next Monday, another question\.$/.test(m[1].image.caption));
+});
+
 await prueba('las puertas: una carga que no es nuestra no hace nada', async () => {
-  for (const c of ['tp1|4|clima|frase|grit|1', 'tp1|1|../x|frase|grit|1', 'tp1|1|clima|otro|grit|1', 'tp1|1|clima|frase|Grit|1', 'tp1|1|clima|frase|grit|5', 'tp1|1|clima|frase|grit', 'tp2|1|clima|frase|grit|1']) { limpiar(); await post(boton(c)); assert.strictEqual(llamadas.length, 0, c); }
+  for (const c of ['tp1|4|clima|frase|grit|1', 'tp1|1|../x|frase|grit|1', 'tp1|1|clima|otro|grit|1', 'tp1|1|clima|frase|Grit|1', 'tp1|1|clima|frase|grit|5', 'tp1|1|clima|frase|grit', 'tp2|1|clima|frase|grit|1', 'tp1|1|clima|frase|grit|1|fr', 'tp1|1|clima|frase|grit|1|en|1']) { limpiar(); await post(boton(c)); assert.strictEqual(llamadas.length, 0, c); }
 });
 
 await prueba('el tope: «Quiero mi libro» se contesta tres veces al día por persona, y nada cuando el mes llegó a 900', async () => {
@@ -784,7 +815,10 @@ if (fs.existsSync(PU) && fs.existsSync(AS)) {
     const cat = {}; for (const a of [1, 2, 3]) for (const [x] of [...PUERTAS.libros[a], ...PUERTAS.reserva[a]]) cat[x] = true;
     for (const puerta of Object.keys(PUERTAS.puertas)) for (const regalo of PUERTAS.regalos) for (const cual of [1, 4]) {
       const m = ctx.puMensaje_({ tel: '525511111111', clave: '525511111111', nombre: 'Ana' }, { puerta, regalo }, '2027-01-04', cual, PUERTAS, {}, cat, [], { idioma: { es: 'es_MX' } });
-      m.cuerpo.template.components.filter((c) => c.type === 'button').forEach((c, i) => { const p = wa.leerPuerta(c.parameters[0].payload); assert.deepStrictEqual([p.animo, p.puerta, p.regalo, p.cual], [i + 1, puerta, regalo, cual]); assert.ok(cat[p.slug]); });
+      m.cuerpo.template.components.filter((c) => c.type === 'button').forEach((c, i) => { const p = wa.leerPuerta(c.parameters[0].payload); assert.deepStrictEqual([p.animo, p.puerta, p.regalo, p.cual, p.en], [i + 1, puerta, regalo, cual, false]); assert.ok(cat[p.slug]); });
+      if (!PUERTAS.en) continue;   // y en inglés: su idioma, sus libros
+      const w = ctx.puMensaje_({ tel: '15125550101', clave: '15125550101', nombre: 'Bob', lang: 'en' }, { puerta, regalo }, '2027-01-04', cual, ctx.puVista_(PUERTAS, 'en'), {}, cat, [], { idioma: { es: 'es_MX', en: 'en_US' } }); assert.strictEqual(w.cuerpo.template.language.code, 'en_US');
+      w.cuerpo.template.components.filter((c) => c.type === 'button').forEach((c, i) => { const p = wa.leerPuerta(c.parameters[0].payload); assert.deepStrictEqual([p.animo, p.puerta, p.regalo, p.cual, p.en], [i + 1, puerta, regalo, cual, true]); assert.ok([...PUERTAS.en.libros[i + 1], ...PUERTAS.en.reserva[i + 1]].some((x) => x[0] === p.slug)); });
     }
   });
 } else console.log('  · (sin la comparación de las puertas: no encontré ' + PU + ')');

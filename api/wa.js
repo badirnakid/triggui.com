@@ -272,13 +272,13 @@ function pidioDeMas(tel) {
 
 const MARCA_PUERTA = MARCA + 'puerta';
 const ESPIRAL = APP + 'lunes/espiral/';
-const CUANTOS = { 2: 'dos', 3: 'tres', 4: 'cuatro' };
+const CUANTOS = { es: { 2: 'dos', 3: 'tres', 4: 'cuatro' }, en: { 2: 'two', 3: 'three', 4: 'four' } };
 
 // «tp1|ánimo|puerta|regalo|slug|cuál de sus cuatro lunes»: la arma puMensaje_ del Apps Script. Ánimo: 1, con poca energía; 2, con la cabeza
-// revuelta; 3, con ganas.
+// revuelta; 3, con ganas. En inglés trae «|en» al final, y se contesta en inglés: sus palabras, sus libros y sus frases están en puertas.json, en `en`.
 export function leerPuerta(texto) {
-  const m = /^tp1\|([123])\|([a-z0-9-]{2,30})\|(frase|melodia|reto)\|([a-z0-9-]{1,90})\|([1-4])$/.exec(String(texto || ''));
-  return m ? { animo: Number(m[1]), puerta: m[2], regalo: m[3], slug: m[4], cual: Number(m[5]) } : null;
+  const m = /^tp1\|([123])\|([a-z0-9-]{2,30})\|(frase|melodia|reto)\|([a-z0-9-]{1,90})\|([1-4])(\|en)?$/.exec(String(texto || ''));
+  return m ? { animo: Number(m[1]), puerta: m[2], regalo: m[3], slug: m[4], cual: Number(m[5]), en: !!m[6] } : null;
 }
 
 // puertas.json, con la misma caché del catálogo. Si no se puede leer, {}: el libro sale igual, sin la frase que contesta a su ánimo.
@@ -305,7 +305,7 @@ async function contestarPuerta(tel, id, p, contexto) {
   if (d.tope || Number(d.vez) > 2) return;
   if (Number(d.vez) === 2) {
     const antes = await libroPorSlug(String(d.primero || ''), false);
-    if (await mandar(tel, conTexto(yaLeToco(antes)))) marcarAtendido(id);
+    if (await mandar(tel, conTexto(yaLeToco(antes, p.en)))) marcarAtendido(id);
     return;
   }
   const libro = suyo || await libroDeLaSemana(false);
@@ -315,46 +315,51 @@ async function contestarPuerta(tel, id, p, contexto) {
   const camino = p.cual === 4 && Array.isArray(d.camino) ? d.camino.slice(-4) : [];
   if (camino.length < 2 || !camino.every((x) => /^[123]$/.test(String(x && x.a)))) return;
   await espera(1800);
-  const [dibujo, invita] = await laEspiral(camino, d, j);
+  const [dibujo, invita] = await laEspiral(camino, d, j, p.en);
   if (await mandar(tel, dibujo) && invita) { await espera(1200); await mandar(tel, invita); }
 }
 
-const deQuien = (libro) => '*' + sinNegritas(libro.titulo, 200) + '*' + (limpia(libro.autor, 80) ? ', de ' + limpia(libro.autor, 80) : '');
-export const yaLeToco = (libro) => 'Uno por lunes' + (libro ? ': hoy te encontró ' + deQuien(libro) + '.' : '.') + '\n\nEl próximo hay otra pregunta.';
+const deQuien = (libro, en) => '*' + sinNegritas((en && libro.titulo_en) || libro.titulo, 200) + '*' + (limpia(libro.autor, 80) ? (en ? ', by ' : ', de ') + limpia(libro.autor, 80) : '');
+export const yaLeToco = (libro, en) => en ? 'One per Monday' + (libro ? ': today\'s is ' + deQuien(libro, true) + '.' : '.') + '\n\nNext Monday, another question.'
+  : 'Uno por lunes' + (libro ? ': hoy te encontró ' + deQuien(libro) + '.' : '.') + '\n\nEl próximo hay otra pregunta.';
 
 // Su libro, con lo primero que Triggui le contesta a cómo llegó. El regalo cambia de forma: una frase, su melodía o un reto de papel. Siempre termina en
 // un solo botón. Si Meta no acepta la imagen o el botón, el texto con su liga.
 export async function armarPuerta(p, libro, j) {
-  const puerta = ((j || {}).puertas || {})[p.puerta] || {}, eco = limpia((puerta.ecos || [])[p.animo - 1], 120), abre = eco ? eco + '\n\n' : '';
-  const suya = ['libros', 'reserva'].flatMap((k) => (((j || {})[k] || {})[p.animo]) || []).find((x) => x[0] === libro._slug), frases = libro.frases || [];
-  const frase = limpia(frases[suya ? suya[1] : 0] || frases[0], 500), ruta = APP + 't/' + libro._slug + '/', url = ruta + MARCA_PUERTA, de = deQuien(libro);
-  const sencillo = [conLiga(suya && suya[2] ? APP + 'lunes/libros/' + libro._slug + '.jpg' : ruta + 'og.jpg', abre + frase + '\n\n' + de, '📖 Quiero el libro', url), conTexto(abre + frase + '\n\n' + de + '\n' + url, true)];
+  const en = !!p.en && tieneEn(libro), todo = ((j || {}).puertas || {})[p.puerta] || {}, puerta = p.en ? todo.en || {} : todo, listas = (en ? (j || {}).en : j) || {};
+  const eco = limpia((puerta.ecos || [])[p.animo - 1], 120), abre = eco ? eco + '\n\n' : '';
+  const suya = ['libros', 'reserva'].flatMap((k) => ((listas[k] || {})[p.animo]) || []).find((x) => x[0] === libro._slug), frases = (en ? libro.frases_en : libro.frases) || [];
+  const frase = limpia(frases[suya ? suya[1] : 0] || frases[0], 500), ruta = APP + 't/' + libro._slug + '/', url = ruta + (en ? 'en/' : '') + MARCA_PUERTA, de = deQuien(libro, en), quiero = p.en ? '📖 I want the book' : '📖 Quiero el libro';
+  const sencillo = [conLiga(suya && suya[2] ? APP + 'lunes/libros/' + (en ? 'en/' : '') + libro._slug + '.jpg' : ruta + (en ? 'og_en.jpg' : 'og.jpg'), abre + frase + '\n\n' + de, quiero, url), conTexto(abre + frase + '\n\n' + de + '\n' + url, true)];
   const c = p.regalo === 'melodia' ? musica(libro)[0] : null;
   if (c) {
     const [hay, hayOg] = await Promise.all([existe(ruta + 'pieza/'), existe(ruta + 'pieza_og.jpg')]);
-    const suena = abre + 'Tu libro de hoy se oye primero.\n\n🎧 *' + sinNegritas(c.cancion, 160) + '*\n' + limpia(c.artista, 120) + '\n\nAsí suena ' + de + '.';
-    return [conLiga(hayOg ? ruta + 'pieza_og.jpg' : '', suena, '🎧 Oír mi libro', hay ? ruta + 'pieza/' + MARCA_PUERTA : url + '&p=1&m=0'), ...sencillo];
+    const cancion = '🎧 *' + sinNegritas(c.cancion, 160) + '*\n' + limpia(c.artista, 120);
+    const suena = abre + (p.en ? 'Today you hear your book first.\n\n' + cancion + '\n\nThis is how it sounds: ' + de + '.' : 'Tu libro de hoy se oye primero.\n\n' + cancion + '\n\nAsí suena ' + de + '.');
+    return [conLiga(hayOg ? ruta + 'pieza_og.jpg' : '', suena, p.en ? '🎧 Hear my book' : '🎧 Oír mi libro', hay ? ruta + 'pieza/' + MARCA_PUERTA : url + '&p=1&m=0'), ...sencillo];
   }
   if (p.regalo === 'reto') {
-    return [conLiga('', abre + 'Hoy el reto es de papel: toma el libro que tengas más cerca, ábrelo donde caiga y lee una sola línea. Esa es la tuya.\n\nY si quieres uno nuevo: ' + de + '.\n' + frase,
-      '📖 Quiero el libro', url), ...sencillo];
+    return [conLiga('', abre + (p.en ? 'Today the challenge is on paper: take the book closest to you, open it anywhere and read a single line. That one is yours.\n\nAnd if you want a new one: '
+      : 'Hoy el reto es de papel: toma el libro que tengas más cerca, ábrelo donde caiga y lee una sola línea. Esa es la tuya.\n\nY si quieres uno nuevo: ') + de + '.\n' + frase, quiero, url), ...sencillo];
   }
   return sencillo;
 }
 
 // Su cuarto lunes: el dibujo de su camino (uno por cada combinación de ánimos, ya hecho) con los libros que la encontraron. Si no paga, después, la
 // invitación. [dibujo, invitación o null]
-export async function laEspiral(camino, d, j) {
+export async function laEspiral(camino, d, j, en) {
   const libros = await Promise.all(camino.map((x) => libroPorSlug(String(x.s || ''), false)));
   const lineas = camino.map((x, i) => {
-    const toque = limpia(((((j || {}).puertas || {})[x.p] || {}).toques || [])[Number(x.a) - 1], 40);
-    return (i + 1) + '. ' + (toque ? toque + ': ' : '') + (libros[i] ? '*' + sinNegritas(libros[i].titulo, 90) + '*' : 'un libro');
+    const suya = ((j || {}).puertas || {})[x.p] || {}, toque = limpia(((en ? suya.en || {} : suya).toques || [])[Number(x.a) - 1], 40);
+    return (i + 1) + '. ' + (toque ? toque + ': ' : '') + (libros[i] ? '*' + sinNegritas((en && libros[i].titulo_en) || libros[i].titulo, 90) + '*' : en ? 'a book' : 'un libro');
   });
-  const nombre = limpia(d.nombre, 30), n = CUANTOS[camino.length];
-  const pie = '🌀 ' + (nombre ? nombre + ', a' : 'A') + 'sí llegaste estos ' + n + ' lunes, y esto te encontró:\n\n' + lineas.join('\n') + (d.miembro ? '\n\nEl próximo hay otra pregunta.' : '');
-  const plan = 'https://triggui.com/?utm_source=whatsapp&utm_medium=espiral#planes';
-  return [{ type: 'image', image: { link: ESPIRAL + camino.map((x) => x.a).join('') + '.jpg', caption: recorta(pie, 1024) } },
-    d.miembro ? null : conLiga('', '¿Seguimos?\n\nCada lunes, una pregunta distinta y un libro que le queda a cómo llegas.', '🌀 Sí, sigamos', plan)];
+  const nombre = limpia(d.nombre, 30), n = CUANTOS[en ? 'en' : 'es'][camino.length];
+  const pie = '🌀 ' + (en ? (nombre ? nombre + ', t' : 'T') + 'his is how you showed up these ' + n + ' Mondays, and this is what found you:' : (nombre ? nombre + ', a' : 'A') + 'sí llegaste estos ' + n + ' lunes, y esto te encontró:') +
+    '\n\n' + lineas.join('\n') + (d.miembro ? (en ? '\n\nNext Monday, another question.' : '\n\nEl próximo hay otra pregunta.') : '');
+  const plan = 'https://triggui.com/' + (en ? 'en/' : '') + '?utm_source=whatsapp&utm_medium=espiral#planes';
+  return [{ type: 'image', image: { link: ESPIRAL + (en ? 'en/' : '') + camino.map((x) => x.a).join('') + '.jpg', caption: recorta(pie, 1024) } },
+    d.miembro ? null : en ? conLiga('', 'Shall we keep going?\n\nEvery Monday, a different question and a book for how you show up.', '🌀 Yes, keep going', plan)
+      : conLiga('', '¿Seguimos?\n\nCada lunes, una pregunta distinta y un libro que le queda a cómo llegas.', '🌀 Sí, sigamos', plan)];
 }
 
 // «otro» es el de la otra lista: el de niños para quien pide su libro, y el de adultos para quien pide un cuento.
