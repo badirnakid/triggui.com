@@ -628,9 +628,9 @@ async function revisarNombre(libro, leer, { hoy = new Date().toISOString().slice
   };
 
   // 2) Casa del Libro: por los ISBN que Gandhi confirmó (en orden de preferencia); si no, por título.
-  const isbns = [];
+  // Primero la edición que se ve en la app, que es la que dice el ISBN del catálogo: si se vende, es esa (27 de diciembre de 2026: «El cisne negro» enseñaba una portada y se vendía otra).
+  const suya = libro.isbn && esIsbn13(libro.isbn) ? String(libro.isbn).replace(/[^0-9]/g, '') : '', isbns = suya ? [suya] : [];
   for (const c of buenos) if (c.isbn && !isbns.includes(c.isbn)) isbns.push(c.isbn);
-  if (libro.isbn && esIsbn13(libro.isbn) && !isbns.includes(libro.isbn)) isbns.push(String(libro.isbn).replace(/[^0-9]/g, ''));
   const probados = new Set();
   let cdl = null;
   for (const isbn of isbns.slice(0, 3)) {
@@ -647,8 +647,8 @@ async function revisarNombre(libro, leer, { hoy = new Date().toISOString().slice
 
   // 3) La regla de Badir. Si lo de Casa del Libro es una variante (el libro títere de «La pequeña oruga glotona», la secuela de «El gato ensombrerado») y Gandhi vende el que
   // se llama igual de principio a fin, ese es el libro (27 de diciembre de 2026: de los 257 del catálogo, cuatro).
-  const venta = buenos.filter((c) => c.disponible);
-  const variante = !!(cdl && cdl.disponible && !nombreCompleto(libro.titulo, cdl.nombre));
+  const venta = buenos.filter((c) => c.disponible).sort((a, b) => (b.isbn === suya) - (a.isbn === suya));
+  const variante = !!(cdl && cdl.disponible && cdl.isbn !== suya && !nombreCompleto(libro.titulo, cdl.nombre));
   let deGandhi = variante ? await elPrimeroQueVende(leer, venta.filter((c) => c.isbn !== cdl.isbn && nombreCompleto(libro.titulo, c.nombre)), libro.titulo) : null;
   if (!deGandhi && !(cdl && cdl.disponible)) deGandhi = await elPrimeroQueVende(leer, venta, libro.titulo);
   anota(deGandhi || buenos.find((c) => c.disponible) || buenos[0]);
