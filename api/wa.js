@@ -32,6 +32,9 @@
 //      ahí termina: no es una plática y no la contesta ninguna inteligencia artificial. Al segundo toque se le recuerda cuál
 //      le tocó; al tercero, nada. En su cuarto lunes, además, su Espiral. Las palabras viven en app.triggui.com/puertas.json.
 //      Adultos y Kids, en español y en inglés: a la familia se le contesta con un cuento y se le habla de ustedes.
+//      Desde el 27 de diciembre de 2026 (C1059, go de Badir de las 14:18: «con la nueva dinámica»), ese libro llega cerrado, con el canto pintado, y
+//      pregunta dónde abrirlo: al principio, a la mitad o casi al final. El segundo toque lo abre ahí: su página, y un botón que la abre en la app, donde
+//      se manda, se consigue el libro o se abre en otra parte. En su cuarto lunes, el de la Espiral, contesta como antes: su libro y su camino.
 //  10. El tope: «Quiero mi libro» se contesta hasta tres veces al día por persona, y el Apps Script cuenta las respuestas del
 //      mes (sin decir de quién): a las 900 el robot se calla hasta el día 1, para no pasar de las 1,000 que regala Meta.
 //  11. La foto de un libro (C1060, go de Badir del 27 de diciembre de 2026, 14:18): Badir manda la foto o la captura de un libro que vio, y
@@ -157,6 +160,8 @@ export async function atenderMensaje(m) {
   if (carga) {
     const u = leerPuerta(carga);
     if (u) return contestarPuerta(tel, id, u, String((m.context || {}).id || ''));
+    const h = leerLugar(carga);
+    if (h) return abrirAhi(tel, id, h, String((m.context || {}).id || ''));
     const p = leerCarga(carga);
     if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
     const a = leerAjuste(carga);
@@ -361,13 +366,68 @@ async function contestarPuerta(tel, id, p, contexto) {
   }
   const libro = suyo || await libroDeLaSemana(p.kids);
   if (!libro) { console.error('wa: la puerta sin catálogo'); return; }
-  if (!await mandarUna(tel, await armarPuerta(p, libro, j))) return;
+  // El libro llega cerrado y pregunta dónde abrirlo. Si Meta no lo acepta, o en su cuarto lunes (el de la Espiral), su libro como siempre.
+  const cerrado = p.cual === 4 ? [] : armarCerrado(p, libro, j);
+  if (!(cerrado.length && await mandarUna(tel, cerrado)) && !await mandarUna(tel, await armarPuerta(p, libro, j))) return;
   marcarAtendido(id);
   const camino = p.cual === 4 && Array.isArray(d.camino) ? d.camino.slice(-4) : [];
   if (camino.length < 2 || !camino.every((x) => /^[123]$/.test(String(x && x.a)))) return;
   await espera(1800);
   const [dibujo, invita] = await laEspiral(camino, d, j, p.en, p.kids);
   if (await mandar(tel, dibujo) && invita) { await espera(1200); await mandar(tel, invita); }
+}
+
+// ─────────────── abre tu libro (C1059) ───────────────
+
+// Los tres lugares donde se puede abrir, con la página que toca en cada uno: la primera, la segunda y la última de las cuatro de su libro. En la app la palabra se ve antes de soltar; aquí
+// no: si una página trae una que pesa (cuatro libros de las listas traen alguna), ese lugar abre la de junto y, si no queda otra, ese botón no sale.
+const PESAN = /ansiedad|sufrimiento|culpa|soledad|depresi|muerte|miedo|triste|anxiety|suffering|guilt|lonel|depress|death|fear|sad/i;
+export function lugares(libro, en) {
+  const p = [1, 2, 3, 4].filter((k) => !PESAN.test(String((en ? libro.palabras_en : libro.palabras)[k - 1]))), medio = p.slice(1, -1)[0];
+  return [[p[0], 'Al principio', 'At the start'], [medio, 'A la mitad', 'In the middle'], [p.length > 1 ? p[p.length - 1] : 0, 'Casi al final', 'Near the end']].filter((x) => x[0]);
+}
+// «tp2|página|regalo|slug», con «|en» y «|k» como la del lunes. La arma armarCerrado.
+export function leerLugar(texto) {
+  const m = /^tp2\|([1-4])\|(frase|melodia|reto)\|([a-z0-9-]{1,90})(\|en)?(\|k)?$/.exec(String(texto || ''));
+  return m ? { hoja: Number(m[1]), regalo: m[2], slug: m[3], en: !!m[4], kids: !!m[5] } : null;
+}
+// Las dibuja api/hoja.js: 0, el libro cerrado; 1 a 4, esa página.
+const imagenDe = (p, hoja) => 'https://triggui.com/api/hoja?b=' + p.slug + '&p=' + hoja + (p.en ? '&i=en' : '') + (p.kids ? '&k=1' : '');
+const conImagen = (imagen, m) => ({ type: 'interactive', interactive: Object.assign({}, m.interactive, { header: { type: 'image', image: { link: imagen } } }) });
+// La hora de México: de 5 a 12, de 12 a 19 y la noche. Lo que Triggui contesta a cada ánimo cambia con ella, como en la app (`horas` en puertas.json).
+const franja = (cuando) => { const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hourCycle: 'h23' }).format(cuando)); return h >= 5 && h < 12 ? 'm' : h >= 12 && h < 19 ? 't' : 'n'; };
+export const ecoDe = (puerta, animo, cuando) => limpia((((puerta || {}).horas || {})[franja(cuando || new Date())] || [])[animo - 1] || ((puerta || {}).ecos || [])[animo - 1], 120);
+// Un libro se puede abrir así si trae sus cuatro palabras, sus cuatro líneas y sus cuatro colores.
+const seAbre = (b, en) => !!b && /^[a-z0-9-]{1,90}$/.test(String(b._slug || '')) && Array.isArray(b.colores) && b.colores.length === 4 && [en ? b.palabras_en : b.palabras, en ? b.frases_en : b.frases].every((l) => Array.isArray(l) && l.length === 4 && l.every((x) => String(x || '').trim()));
+
+// Su libro, cerrado: lo que Triggui le contesta a cómo llegó y la pregunta de dónde abrirlo. Sin la imagen, los mismos tres botones.
+export function armarCerrado(p, libro, j, cuando) {
+  if (!seAbre(libro, p.en) || lugares(libro, p.en).length < 2) return [];
+  const q = { slug: libro._slug, en: !!p.en, kids: !!p.kids }, eco = ecoDe(suPregunta(j, p.puerta, p.en, p.kids), p.animo, cuando);
+  const dice = p.kids ? (p.en ? 'Here\'s your story.\n\n*Where should we open it?*' : 'Aquí está su cuento.\n\n*¿Dónde lo abrimos?*') : (p.en ? 'Here\'s your book.\n\n*Where should I open it?*' : 'Aquí está tu libro.\n\n*¿Dónde lo abro?*');
+  const m = conBotones((eco ? eco + ' ' : '') + dice, lugares(libro, q.en).map(([h, es, en]) => ['tp2|' + h + '|' + (p.regalo || 'frase') + '|' + q.slug + (q.en ? '|en' : '') + (q.kids ? '|k' : ''), q.en ? en : es]));
+  return [conImagen(imagenDe(q, 0), m), m];
+}
+// Su página, con el regalo de la semana y un solo botón, que abre esa misma página en la app. Si Meta no acepta la imagen, la línea va escrita.
+export async function armarHoja(p, libro) {
+  const k = p.hoja - 1, en = p.en && tieneEn(libro), de = deQuien(libro, en), linea = limpia(((en ? libro.frases_en : libro.frases) || [])[k], 500), ruta = APP + (p.kids ? 'kids/t/' : 't/') + libro._slug + '/';
+  const toco = p.kids ? (p.en ? 'You got this page of ' : 'Les tocó esta página de ') : (p.en ? 'You got this page of ' : 'Te tocó esta página de ');
+  let regalo = p.kids ? (p.en ? 'If it made you think of someone, send it to them.' : 'Si se acordaron de alguien, mándensela.') : (p.en ? 'If it made you think of someone, send it to them.' : 'Si te acordaste de alguien, mándasela.');
+  let boton = p.kids ? (p.en ? '📖 Open it together' : '📖 Abrirlo juntos') : (p.en ? '📖 Open my book' : '📖 Abrir mi libro'), url = APP + (p.kids ? 'kids/' : '') + '?libro=' + libro._slug + '&hoja=' + p.hoja + '&de=whatsapp&lang=' + (p.en ? 'en' : 'es') + '&utm_source=whatsapp&utm_medium=sala&utm_content=hoja';
+  if (p.regalo === 'reto') regalo = p.kids ? (p.en ? 'Now do it with a paper one: grab the closest story, open it anywhere and read one line out loud.' : 'Ahora háganlo con uno de papel: tomen el cuento que tengan más cerca, ábranlo donde caiga y lean una línea en voz alta.') : (p.en ? 'Now do it with a paper one: grab the closest book, open it anywhere and read one line.' : 'Ahora hazlo con uno de papel: toma el que tengas más cerca, ábrelo donde caiga y lee una línea.');
+  const c = p.regalo === 'melodia' ? musica(libro)[0] : null;
+  if (c) { regalo = (p.en ? '🎧 And this is how it sounds: *' : '🎧 Y así suena: *') + sinNegritas(c.cancion, 160) + '*' + (limpia(c.artista, 120) ? (p.en ? ', by ' : ', de ') + limpia(c.artista, 120) : '') + '.'; boton = p.kids ? (p.en ? '🎧 Hear it together' : '🎧 Oírlo juntos') : (p.en ? '🎧 Hear my book' : '🎧 Oír mi libro'); if (await existe(ruta + 'pieza/')) url = ruta + 'pieza/' + MARCA_PUERTA; }
+  const cuerpo = toco + de + '.\n\n' + regalo;
+  return [conLiga(imagenDe({ slug: libro._slug, en, kids: p.kids }, p.hoja), cuerpo, boton, url), conLiga('', linea + '\n\n' + cuerpo, boton, url), conTexto(linea + '\n\n' + cuerpo + '\n' + url, true)];
+}
+// Escogió dónde. Cada lugar se contesta una vez: lo recuerda la hoja, que también lleva la cuenta del mes. Si la hoja no contesta, su página sale igual.
+async function abrirAhi(tel, id, p, contexto) {
+  const [nota, libro] = await Promise.all([puente({ tipo: 'hoja', tel, wamid: contexto, toque: id, hoja: p.hoja, slug: p.slug }), libroPorSlug(p.slug, p.kids), escribiendo(id)]);
+  const d = nota.ok ? nota.datos : {};
+  if (d.repetido) { marcarAtendido(id); return; }
+  if (d.tope || yaAtendido(id)) return;
+  if (!libro) { console.error('wa: la página sin catálogo'); return; }
+  if (await mandarUna(tel, await armarHoja(p, libro))) marcarAtendido(id);
 }
 
 const deQuien = (libro, en) => '*' + sinNegritas((en && libro.titulo_en) || libro.titulo, 200) + '*' + (limpia(libro.autor, 80) ? (en ? ', by ' : ', de ') + limpia(libro.autor, 80) : '');

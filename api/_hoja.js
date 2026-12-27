@@ -72,18 +72,19 @@ function abierto(g, W, H, b, k, en, kids, logo) {
   escribe(g, p, x, H * .1, ancho, H - H * .1 - pie - H * .05, t, Math.round(H * .118), Math.round(H * .062));
   const y1 = H - H * .118; g.fillStyle = L.css(t.tinta); g.fillText(cabe(g, titulo.split(/:\s/)[0], ancho, Math.round(H * .054), 'LineaB', 24), x, y1); g.fillStyle = L.css(t.suave); g.fillText(cabe(g, (en ? 'by ' : 'de ') + b.autor, ancho, Math.round(H * .042), 'Texto', 20), x, y1 + H * .058);
 }
-/** El libro cerrado, con el canto pintado, en su cuarto. */
-function cerrado(g, W, H, b, kids) {
+/** El libro cerrado, con el canto pintado, en su cuarto. En el correo va dentro de un recuadro negro (marco): la luz se apaga antes de la orilla y no se ve dónde acaba la imagen. */
+function cerrado(g, W, H, b, kids, marco) {
   const c = b.colores.map(L.rgb), h = H * .77, m = { W, cx: W / 2, y0: H * .09, h, w0: h / F, w1: h * .98, chispa: H * .07 };
   if (kids) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); } else {
     g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H); for (const [x, y, r, i, a] of [[.08, 0, .62, 0, .34], [1.02, .34, .6, 1, .26], [.3, 1.06, .7, 2, .3]]) { const q = g.createRadialGradient(W * x, H * y, 0, W * x, H * y, W * r); q.addColorStop(0, L.css(c[i], a)); q.addColorStop(1, L.css(c[i], 0)); g.fillStyle = q; g.fillRect(0, 0, W, H); }
     const q = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, W * .42); q.addColorStop(0, L.css(L.mez(c[2], BLANCO, .2), .42)); q.addColorStop(1, L.css(c[2], 0)); g.fillStyle = q; g.fillRect(0, 0, W, H);
+    if (marco) { g.save(); g.translate(W / 2, H / 2); g.scale(W / 2, H / 2); const o = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (const [p, a] of [[0, 0], [.42, 0], [.56, .1], [.7, .34], [.82, .66], [.91, .89], [.97, .985], [1, 1]]) o.addColorStop(p, `rgba(8,8,12,${a})`); g.fillStyle = o; g.fillRect(-1, -1, 2, 2); g.restore(); }
   }
   L.pinta(g, { c: b.colores, kids }, m, { o: 0, u: .5, v: .5 });
 }
 /** Contesta la imagen en JPEG. k: 0, el libro cerrado (4 a 3, para el chat y el correo); 1 a 4, esa página (1.9 a 1, la medida de las ligas). */
-export async function imagen(b, { k = 0, en = false, kids = false, W = 1200, H = k ? 630 : 900 } = {}) {
+export async function imagen(b, { k = 0, en = false, kids = false, marco = false, W = 1200, H = k ? 630 : 900 } = {}) {
   const { logo } = await letras(); b = deIdioma(b, en); if (!sirve(b)) throw new Error('A este libro le falta algo'); const c = createCanvas(W, H), g = c.getContext('2d');
-  if (k) abierto(g, W, H, b, k - 1, en, kids, logo); else cerrado(g, W, H, b, kids);
+  if (k) abierto(g, W, H, b, k - 1, en, kids, logo); else cerrado(g, W, H, b, kids, marco);
   return c.encode('jpeg', 90);
 }

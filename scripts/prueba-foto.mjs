@@ -2,6 +2,7 @@
 // Pruebas de la foto de un libro (api/_foto.js y su puerta en api/wa.js), sin red: Meta, Claude, GitHub, las librerías y el Apps Script son dobles.
 // Correr: node scripts/prueba-foto.mjs
 import assert from 'node:assert/strict'; import { createHmac } from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+process.removeAllListeners('warning'); process.on('warning', () => {});   // desde que hay package.json, Node avisa que el tipo de módulo no está escrito: no es de la prueba
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), ENV = { WA_VERIFY_TOKEN: 'v'.repeat(40), WA_APP_SECRET: 's'.repeat(32), WA_TOKEN: 'TOKEN-META', WA_NUMERO_ID: '123', WA_PUENTE_URL: 'https://script.google.com/macros/s/ABC_def-1/exec', WA_PUENTE_CLAVE: 'p'.repeat(40), WA_ESPERA_MS: '1', ANTHROPIC_API_KEY: 'LLAVE-IA', GITHUB_TOKEN: 'LLAVE-GIT' };
 Object.assign(process.env, ENV); const F = await import(path.join(AQUI, '..', 'api', '_foto.js')), wa = await import(path.join(AQUI, '..', 'api', 'wa.js')); const errores = []; console.error = (x) => errores.push(String(x));
 const BADIR = '5210000000001', OTRA = '5210000000002';
