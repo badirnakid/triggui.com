@@ -46,7 +46,7 @@ export const REGALO = {
     familia_h: 'También en Triggui', familia: [
       { t: 'Triggui, para ti', p: 'Una señal para mejorar tu ánimo. Un libro cada lunes y otro cada jueves.', ligas: [['/', 'Conocer Triggui', 'familia_adultos']] },
       { t: 'Triggui Kids', p: 'Un cuento que abre un libro. Para leer en voz alta con niños de 3 a 8 años.', ligas: [['/kids/', 'Conocer Kids', 'familia_kids']] },
-      { t: 'La app', p: 'Es gratis. Dile cómo te sientes y te da un libro.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'En el navegador', 'app_web']] }],
+      { t: 'La app', p: 'Es gratis. Ahí te espera la pregunta de la semana: un toque y te encuentra un libro.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'En el navegador', 'app_web']] }],
     final_h: ['Hoy, un regalo.', 'Mañana, un libro abierto.'], final_wa: 'O escribe «Quiero hacer un regalo» a nuestro WhatsApp:'
   },
   en: {
@@ -78,7 +78,7 @@ export const REGALO = {
     familia_h: 'Also in Triggui', familia: [
       { t: 'Triggui, for you', p: 'A signal to lift your mood. One book every Monday and another every Thursday.', ligas: [['/en/', 'Meet Triggui', 'familia_adultos']] },
       { t: 'Triggui Kids', p: 'A story that opens a book. To read out loud with kids from 3 to 8.', ligas: [['/en/kids/', 'Meet Kids', 'familia_kids']] },
-      { t: 'The app', p: 'It is free. Tell it how you feel and it gives you a book.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'In your browser', 'app_web']] }],
+      { t: 'The app', p: 'It is free. The question of the week waits for you there: one tap and a book finds you.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'In your browser', 'app_web']] }],
     final_h: ['Today, a gift.', 'Tomorrow, an open book.'], final_wa: 'Or write “I want to give a gift” to our WhatsApp:'
   }
 };

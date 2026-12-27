@@ -47,7 +47,7 @@ export const TEXTOS = {
   adultos: {
     es: {
       ...comun.es, titulo: 'Triggui · Una señal para mejorar tu ánimo',
-      descripcion: 'Cada lunes y cada jueves te encuentra un libro: su tarjeta, su melodía y su video. Treinta segundos que dan ganas de abrirlo. 28 días gratis.',
+      descripcion: 'Cada lunes, una pregunta. Tocas un botón y te encuentra un libro. Treinta segundos que dan ganas de abrirlo. 28 días gratis.',
       h1: 'Una señal para mejorar tu ánimo.', sub: 'Cada lunes, una pregunta. Tocas un botón y te encuentra un libro. Treinta segundos que dan ganas de abrirlo.',
       cta: 'Quiero mi primer libro', cta_corto: 'Quiero mi libro', wa: 'Pedirlo por WhatsApp', wa_texto: 'Quiero mi libro', bajo_cta: '28 días gratis, sin datos de pago.',
       nav: [['#libros', 'Libros', 'Los que ya llegaron'], ['#espiral', 'Tu Espiral', 'Donde se quedan los que te gustaron'], ['#planes', 'Planes', 'Desde $129 al mes'], ['/kids/', 'Kids', 'Un cuento que abre un libro'], ['/trigguift/', 'Trigguift', 'Una pieza hecha a mano y un libro']],
@@ -57,7 +57,7 @@ export const TEXTOS = {
         libro: 'Si ya lo tienes, ábrelo en cualquier página y lee un párrafo. Si todavía no, aquí lo consigues.',
         sigue: { tarjeta: '¿Te dieron ganas de abrirlo?', melodia: '¿Con qué sigues?', video: '¿Te quedaste con ganas de más?', libro: 'Mientras lo abres:' } },
       libros_h: 'Los que ya llegaron', libros_p: 'Lee uno. Son treinta segundos.', abrir: 'Abrir el libro', oir: 'Oír su melodía', parar: 'Pausar', portada: 'Portada de', edicion: 'Edición', antes: 'Anteriores', despues: 'Siguientes',
-      alta_h: 'Tu primer libro llega hoy', pasos: [['Hoy', 'Tu primer libro, en tu correo. Si pones tu WhatsApp, también te llega ahí.'], ['Cada lunes y cada jueves', 'Un libro nuevo, con su tarjeta, su melodía y su video.'], ['El último día', 'Te avisamos. Si eliges un plan, siguen llegando. Si no, dejamos de escribirte y no se te cobra nada.']],
+      alta_h: 'Tu primer libro llega hoy', pasos: [['Hoy', 'Tu primer libro, en tu correo. Si pones tu WhatsApp, también te llega ahí.'], ['Cada lunes y cada jueves', 'Un libro nuevo, con su tarjeta, su melodía y su video. El lunes, además, la pregunta de la semana.'], ['El último día', 'Te avisamos. Si eliges un plan, siguen llegando. Si no, dejamos de escribirte y no se te cobra nada.']],
       wa_nota: 'Si lo pones, Triggui te manda por ahí tu primer libro. Es uno solo.',
       espiral_h: 'Tu Espiral', espiral_p: 'Ahí se quedan los libros que mejoraron tu ánimo.', espiral_p2: 'Cuando uno te guste, toca 😍 y se guarda con su tarjeta, su melodía y su video. El día que lo necesites, ahí está.', espiral_a: 'Entrar a mi Espiral',
       manifiesto: ['Si el impulso nace de ti, el libro ya está ahí.', 'Si el impulso lo generamos nosotros, te damos la idea que te hace abrirlo.', 'Dos caminos. Un resultado: abres el libro.'],
@@ -65,7 +65,7 @@ export const TEXTOS = {
       otro: '¿Es para leer con tus niños? <a href="/kids/#planes">Ver los planes de Kids</a>.',
       familia_h: 'También en Triggui', familia: [
         { t: 'Triggui Kids', p: 'Un cuento que abre un libro. Para leer en voz alta con niños de 3 a 8 años.', ligas: [['/kids/', 'Conocer Kids', 'familia_kids']] },
-        { t: 'La app', p: 'Es gratis. Dile cómo te sientes y te da un libro.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'En el navegador', 'app_web']] },
+        { t: 'La app', p: 'Es gratis. Ahí te espera la pregunta de la semana: un toque y te encuentra un libro.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'En el navegador', 'app_web']] },
         { t: 'Trigguift', p: 'Una pieza hecha a mano y un libro, para regalar.', ligas: [['/trigguift/', 'Ver Trigguift', 'familia_gift']] }],
       preguntas: [
         ['¿Qué me llega?', 'Un libro cada lunes y otro cada jueves, en tu correo. Cada uno trae su tarjeta (una idea del libro, en la voz de su autor), treinta segundos de una melodía que lo acompaña y un video. El lunes llega también la pregunta de la semana: tocas un color y te encuentra otro libro. Te toma un minuto, y el libro de papel hace el resto.'],
@@ -78,7 +78,7 @@ export const TEXTOS = {
     },
     en: {
       ...comun.en, titulo: 'Triggui · A signal to lift your mood',
-      descripcion: 'Every Monday and every Thursday a book finds you: its card, its melody and its video. Thirty seconds that make you want to open it. Free for 28 days.',
+      descripcion: 'Every Monday, a question. You tap a button and a book finds you. Thirty seconds that make you want to open it. Free for 28 days.',
       h1: 'A signal to lift your mood.', sub: 'Every Monday, a question. You tap a button and a book finds you. Thirty seconds that make you want to open it.',
       cta: 'I want my first book', cta_corto: 'I want my book', wa: 'Ask for it on WhatsApp', wa_texto: 'I want my book', bajo_cta: 'Free for 28 days, no payment details.',
       nav: [['#libros', 'Books', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you liked stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/kids/', 'Kids', 'A story that opens a book'], ['/en/trigguift/', 'Trigguift', 'A handmade piece and a book']],
@@ -88,7 +88,7 @@ export const TEXTOS = {
         libro: 'If you already have it, open it on any page and read one paragraph. If not, here it is.',
         sigue: { tarjeta: 'Do you feel like opening it?', melodia: 'What comes next?', video: 'Want some more?', libro: 'While you open it:' } },
       libros_h: 'The ones that already arrived', libros_p: 'Read one. It takes thirty seconds.', abrir: 'Open the book', oir: 'Play its melody', parar: 'Pause', portada: 'Cover of', edicion: 'Edition', antes: 'Previous', despues: 'Next',
-      alta_h: 'Your first book arrives today', pasos: [['Today', 'Your first book, in your email. If you add your WhatsApp, it arrives there too.'], ['Every Monday and every Thursday', 'A new book, with its card, its melody and its video.'], ['On the last day', 'We let you know. If you choose a plan, they keep coming. If not, we stop writing to you and nothing is charged.']],
+      alta_h: 'Your first book arrives today', pasos: [['Today', 'Your first book, in your email. If you add your WhatsApp, it arrives there too.'], ['Every Monday and every Thursday', 'A new book, with its card, its melody and its video. On Monday, also the question of the week.'], ['On the last day', 'We let you know. If you choose a plan, they keep coming. If not, we stop writing to you and nothing is charged.']],
       wa_nota: 'If you add it, Triggui sends your first book there. Just that one.',
       espiral_h: 'Your Spiral', espiral_p: 'The books that lifted your mood stay there.', espiral_p2: 'When you like one, tap 😍 and it is saved with its card, its melody and its video. The day you need it, there it is.', espiral_a: 'Enter my Spiral',
       manifiesto: ['If the impulse comes from you, the book is already there.', 'If we spark the impulse, we give you the idea that makes you open it.', 'Two paths. One result: you open the book.'],
@@ -96,7 +96,7 @@ export const TEXTOS = {
       otro: 'Is it to read with your kids? <a href="/en/kids/#planes">See the Kids plans</a>.',
       familia_h: 'Also in Triggui', familia: [
         { t: 'Triggui Kids', p: 'A story that opens a book. To read out loud with kids from 3 to 8.', ligas: [['/en/kids/', 'Meet Kids', 'familia_kids']] },
-        { t: 'The app', p: 'It is free. Tell it how you feel and it gives you a book.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web + '?lang=en', 'In your browser', 'app_web']] },
+        { t: 'The app', p: 'It is free. The question of the week waits for you there: one tap and a book finds you.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web + '?lang=en', 'In your browser', 'app_web']] },
         { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/en/trigguift/', 'See Trigguift', 'familia_gift']] }],
       preguntas: [
         ['What do I get?', 'One book every Monday and another every Thursday, in your email. Each one brings its card (an idea from the book, in its author\'s voice), thirty seconds of a melody that goes with it and a video. Monday also brings the question of the week: tap a color and another book finds you. It takes a minute, and the paper book does the rest.'],
@@ -111,7 +111,7 @@ export const TEXTOS = {
   kids: {
     es: {
       ...comun.es, titulo: 'Triggui Kids · Un cuento que abre un libro',
-      descripcion: 'Cada lunes y cada jueves, un gran libro infantil para leer en voz alta con tus niños de 3 a 8 años: su tarjeta y su melodía. Treinta segundos que dan ganas de abrirlo. 28 días gratis.',
+      descripcion: 'Cada lunes, una pregunta para hacerla en voz alta. Tocan un dibujo y los encuentra un cuento. Para leer con niños de 3 a 8 años. 28 días gratis.',
       h1: 'Un cuento que abre un libro.', sub: 'Cada lunes, una pregunta para hacerla en voz alta. Tocan un dibujo y los encuentra un cuento. Treinta segundos que dan ganas de abrir el libro de papel.',
       cta: 'Queremos el primer cuento', cta_corto: 'Queremos un cuento', wa: 'Pedirlo por WhatsApp', wa_texto: 'Queremos un cuento', bajo_cta: '28 días gratis, sin datos de pago.', chip: 'Para leer con niños de 3 a 8 años',
       nav: [['#cuentos', 'Cuentos', 'Los que ya llegaron'], ['#espiral', 'Su Espiral', 'Donde se quedan los que más les gustan'], ['#planes', 'Planes', 'Desde $129 al mes'], ['/', 'Para ti', 'Triggui para adultos'], ['/trigguift/', 'Trigguift', 'Una pieza hecha a mano y un libro']],
@@ -123,13 +123,13 @@ export const TEXTOS = {
       libros_h: 'Los que ya llegaron', libros_p: 'Lean uno en voz alta. Son treinta segundos.', abrir: 'Abrirlo juntos', oir: 'Oír su melodía', parar: 'Pausar', portada: 'Portada de', edicion: 'Edición', antes: 'Anteriores', despues: 'Siguientes',
       como_h: 'Así funciona', como: [['🗣️', 'Una pregunta, en voz alta', 'Cada lunes, con tres dibujos. No hace falta saber leer.'], ['👆', 'Tocan uno', 'Y los encuentra un cuento para leer juntos, en treinta segundos.'], ['📖', 'Les dan ganas de abrirlo', 'El de papel, el de verdad.']],
       cuidado_h: 'Cada libro, elegido con cuidado', cuidado: [['🎈', 'Para su edad', 'Libros para niñas y niños de 3 a 8 años.'], ['🔍', 'Revisados dos veces', 'Dos revisiones independientes, una solo para cuidar los temas delicados, y una aprobación final antes de salir.'], ['🛒', 'Que sí se consiguen', 'Solo libros que se venden en México.']],
-      alta_h: 'Su primer cuento llega hoy', pasos: [['Hoy', 'Su primer cuento, en tu correo. Si pones tu WhatsApp, también les llega ahí.'], ['Cada lunes y cada jueves', 'Un libro nuevo, con su tarjeta y su melodía.'], ['El último día', 'Te avisamos. Si eliges un plan, siguen llegando. Si no, dejamos de escribirte y no se te cobra nada.']],
+      alta_h: 'Su primer cuento llega hoy', pasos: [['Hoy', 'Su primer cuento, en tu correo. Si pones tu WhatsApp, también les llega ahí.'], ['Cada lunes y cada jueves', 'Un libro nuevo, con su tarjeta y su melodía. El lunes, además, una pregunta para hacerla en voz alta.'], ['El último día', 'Te avisamos. Si eliges un plan, siguen llegando. Si no, dejamos de escribirte y no se te cobra nada.']],
       wa_nota: 'Si lo pones, Triggui te manda por ahí su primer cuento. Es uno solo.',
       espiral_h: 'La Espiral de tu familia', espiral_p: 'Ahí se quedan los cuentos que más les gustaron.', espiral_p2: 'Cuando uno les guste, toquen 😍 y se guarda con su tarjeta y su melodía, para volver a leerlo otra noche.', espiral_a: 'Entrar a nuestra Espiral',
       incluye: { basico: ['Un libro cada lunes en tu correo', 'Su tarjeta para leer en voz alta y su melodía', 'La Espiral de tu familia 🌀'], completo: ['Dos libros a la semana en tu correo, lunes y jueves', '<b>Cada lunes, por WhatsApp, un cuento para cómo llegan</b>', 'Su tarjeta para leer en voz alta y su melodía', 'La Espiral de tu familia 🌀'], anual: ['Todo lo de Completo por un año', '<b>Dos meses gratis:</b> pagas 10 y recibes 12'] },
       otro: 'Todo te llega de Kids. ¿Es para ti? <a href="/#planes">Ver los planes de Triggui</a>.',
       familia_h: 'También en Triggui', familia: [
-        { t: 'La app de Kids', p: 'Es gratis y sin anuncios. Díganle cómo se sienten y les da un libro.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.kids, 'En el navegador', 'app_web']] },
+        { t: 'La app de Kids', p: 'Es gratis y sin anuncios. Ahí los espera la pregunta de la semana: un toque y los encuentra un cuento.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.kids, 'En el navegador', 'app_web']] },
         { t: 'Triggui, para ti', p: 'Una señal para mejorar tu ánimo. Un libro cada lunes y otro cada jueves.', ligas: [['/', 'Conocer Triggui', 'familia_adultos']] },
         { t: 'Trigguift', p: 'Una pieza hecha a mano y un libro, para regalar.', ligas: [['/trigguift/', 'Ver Trigguift', 'familia_gift']] }],
       preguntas: [
@@ -143,7 +143,7 @@ export const TEXTOS = {
     },
     en: {
       ...comun.en, titulo: 'Triggui Kids · A story that opens a book',
-      descripcion: 'Every Monday and every Thursday, a great children\'s book to read out loud with your kids from 3 to 8: its card and its melody. Thirty seconds that make them want to open it. Free for 28 days.',
+      descripcion: 'Every Monday, a question to ask out loud. They tap a drawing and a story finds you. To read with kids from 3 to 8. Free for 28 days.',
       h1: 'A story that opens a book.', sub: 'Every Monday, a question to ask out loud. They tap a drawing and a story finds you. Thirty seconds that make them want to open the paper book.',
       cta: 'We want our first story', cta_corto: 'We want a story', wa: 'Ask for it on WhatsApp', wa_texto: 'We want a story', bajo_cta: 'Free for 28 days, no payment details.', chip: 'To read with kids from 3 to 8',
       nav: [['#cuentos', 'Stories', 'The ones that already arrived'], ['#espiral', 'Your Spiral', 'Where the ones you like most stay'], ['#planes', 'Plans', 'From $129 MXN a month'], ['/en/', 'For you', 'Triggui for adults'], ['/en/trigguift/', 'Trigguift', 'A handmade piece and a book']],
@@ -155,13 +155,13 @@ export const TEXTOS = {
       libros_h: 'The ones that already arrived', libros_p: 'Read one out loud. It takes thirty seconds.', abrir: 'Open it together', oir: 'Play its melody', parar: 'Pause', portada: 'Cover of', edicion: 'Edition', antes: 'Previous', despues: 'Next',
       como_h: 'How it works', como: [['🗣️', 'A question, out loud', 'Every Monday, with three drawings. No reading needed.'], ['👆', 'They tap one', 'And a story finds you, to read together in thirty seconds.'], ['📖', 'They want to open it', 'The paper one, the real one.']],
       cuidado_h: 'Every book, chosen with care', cuidado: [['🎈', 'Right for their age', 'Books for girls and boys from 3 to 8.'], ['🔍', 'Reviewed twice', 'Two independent reviews, one of them only for delicate topics, and a final approval before it goes out.'], ['🛒', 'You can actually get them', 'Only books on sale in Mexico.']],
-      alta_h: 'Their first story arrives today', pasos: [['Today', 'Their first story, in your email. If you add your WhatsApp, it arrives there too.'], ['Every Monday and every Thursday', 'A new book, with its card and its melody.'], ['On the last day', 'We let you know. If you choose a plan, they keep coming. If not, we stop writing to you and nothing is charged.']],
+      alta_h: 'Their first story arrives today', pasos: [['Today', 'Their first story, in your email. If you add your WhatsApp, it arrives there too.'], ['Every Monday and every Thursday', 'A new book, with its card and its melody. On Monday, also a question to ask out loud.'], ['On the last day', 'We let you know. If you choose a plan, they keep coming. If not, we stop writing to you and nothing is charged.']],
       wa_nota: 'If you add it, Triggui sends their first story there. Just that one.',
       espiral_h: 'Your family\'s Spiral', espiral_p: 'The stories you liked most stay there.', espiral_p2: 'When you like one, tap 😍 and it is saved with its card and its melody, to read it again another night.', espiral_a: 'Enter our Spiral',
       incluye: { basico: ['One book every Monday in your email', 'Its card to read out loud and its melody', 'Your family\'s Spiral 🌀'], completo: ['Two books a week in your email, Monday and Thursday', '<b>Every Monday, on WhatsApp, a story for how you show up</b>', 'Its card to read out loud and its melody', 'Your family\'s Spiral 🌀'], anual: ['Everything in Complete for a year', '<b>Two months free:</b> pay for 10, get 12'] },
       otro: 'Everything you get is from Kids. Is it for you? <a href="/en/#planes">See the Triggui plans</a>.',
       familia_h: 'Also in Triggui', familia: [
-        { t: 'The Kids app', p: 'It is free, with no ads. Tell it how you feel and it gives you a book.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.kids + '?lang=en', 'In your browser', 'app_web']] },
+        { t: 'The Kids app', p: 'It is free, with no ads. The question of the week waits for you there: one tap and a story finds you.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.kids + '?lang=en', 'In your browser', 'app_web']] },
         { t: 'Triggui, for you', p: 'A signal to lift your mood. One book every Monday and another every Thursday.', ligas: [['/en/', 'Meet Triggui', 'familia_adultos']] },
         { t: 'Trigguift', p: 'A handmade piece and a book, to give as a present.', ligas: [['/en/trigguift/', 'See Trigguift', 'familia_gift']] }],
       preguntas: [
