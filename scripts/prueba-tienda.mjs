@@ -1,0 +1,24 @@
+#!/usr/bin/env node
+// 🧪 /api/tienda sin red: dónde hay el libro ahorita. node scripts/prueba-tienda.mjs [--viva <libro>]   (--viva pregunta de verdad a las tiendas por ese libro, con la lista publicada)
+// La copia de la regla se compara con la del horno si triggui-app está al lado, o con HORNO=<carpeta de triggui-app>.
+import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const R = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), { default: tienda } = await import('../api/tienda.js'); let n = 0; const ok = (x, m) => { assert.ok(x, m); n++; };
+const original = [process.env.HORNO, path.join(R, '../triggui-app')].filter(Boolean).map((d) => path.join(d, 'experiments/nucleus/tiendas.mjs')).find((f) => fs.existsSync(f));
+if (original) ok(fs.readFileSync(path.join(R, 'api/_tiendas.js'), 'utf8').endsWith(fs.readFileSync(original, 'utf8')), 'api/_tiendas.js ya no es la copia de experiments/nucleus/tiendas.mjs'); else console.log('⚠️ sin triggui-app al lado: no se comparó la copia de la regla');
+const pide = async (b, method = 'GET') => { const r = { h: {}, setHeader(k, v) { this.h[k] = v; }, status(s) { this.s = s; return this; }, json(j) { this.j = j; return this; } }; await tienda({ method, query: { b } }, r); return r; };
+if (process.argv.includes('--viva')) { const t = Date.now(), r = await pide(process.argv[process.argv.indexOf('--viva') + 1]); console.log(r.s, JSON.stringify(r.j), r.h['Cache-Control'], Date.now() - t + ' ms'); process.exit(0); }
+const ficha = (o) => `<meta property="og:title" content="${o.t}"><script>LS.variants = [${JSON.stringify({ sku: o.isbn, available: o.hay, stock: o.hay ? 3 : 0 })}];</script><div class="product-tabs__panel">${o.a}</div>`;
+const LISTA = { 'libro-uno': ['Libro uno', 'Ana Autora', '9786070000001', 'casadelibro', 'https://casadelibro.com.mx/productos/libro-uno/'], 'libro-dos': ['Libro dos', 'Ana Autora', '9786070000002', 'gandhi', 'https://www.gandhi.com.mx/libro-dos/p'], 'libro-tres': ['The Third Book', 'Ana Autora', '', 'ninguna', '', ['El tercer libro', 'The Third Book']] };
+const gandhi = (l) => ({ catalog: { content: l } }); let pedidas = [], responde = () => null;
+const real = globalThis.fetch; globalThis.fetch = async (u) => { u = String(u); if (u === 'https://app.triggui.com/compras.json') return new Response(JSON.stringify(LISTA)); pedidas.push(u); const r = responde(u); if (r instanceof Error) throw r; return r ? new Response(typeof r === 'string' ? r : JSON.stringify(r)) : new Response('', { status: 404 }); };
+const caso = async (b, f) => { pedidas = []; responde = f; return pide(b); };
+{ const r = await caso('libro-uno', (u) => (u.endsWith('/libro-uno/') ? ficha({ t: 'Libro uno', a: 'Ana Autora', isbn: '9786070000001', hay: true }) : null)); assert.deepEqual([r.s, r.j, pedidas.length], [200, { ok: true, tienda: 'casadelibro', url: 'https://casadelibro.com.mx/productos/libro-uno/' }, 1]); ok(/s-maxage=21600/.test(r.h['Cache-Control']) && r.h['Access-Control-Allow-Origin'] === 'https://app.triggui.com', 'se guarda seis horas y la app lo puede leer'); }
+const deGandhi = { __name: 'Libro uno', name: 'Libro uno' };
+{ const r = await caso('libro-uno', () => null); assert.deepEqual([r.s, r.j], [200, { ok: true, tienda: 'ninguna', url: '' }], 'la página se quitó y Gandhi no lo tiene'); n++; }
+{ const r = await caso('libro-uno', (u) => (u.includes('/productos/') ? ficha({ t: 'Libro uno', a: 'Ana Autora', isbn: '9786070000001', hay: false }) : null)); ok(r.j.ok && r.j.tienda === 'ninguna', 'agotado no se manda'); }
+{ const r = await caso('libro-uno', () => new Error('sin red')); assert.deepEqual([r.s, r.j], [200, { ok: false }]); ok(/s-maxage=300\b/.test(r.h['Cache-Control']), 'una falla de red se vuelve a intentar pronto'); }
+{ const r = await caso('libro-tres', (u) => (/empathy/.test(u) && /tercer/i.test(decodeURIComponent(u)) ? gandhi([{ name: 'El tercer libro', facet_Autor: ['Ana Autora'], skuEan: '9786070000038', __url: '/el-tercer-libro/p', facet_Tipo: ['Tapa blanda'], offers: [{ OffersPerSalesChannel: [{ IsAvailable: true, AvailableQuantity: 2 }] }] }]) : null)); assert.deepEqual(r.j, { ok: true, tienda: 'gandhi', url: 'https://www.gandhi.com.mx/el-tercer-libro/p' }, 'se busca con el nombre con que se vende en español'); n++; }
+{ const r = await caso('no-existe', () => null); assert.deepEqual([r.s, r.j, pedidas.length], [404, { ok: false }, 0], 'solo libros de Triggui'); n++; }
+for (const b of ['', '../x', 'https://otra.com', 'A B', '__proto__', 'constructor']) { const r = await caso(b, () => null); ok([400, 404].includes(r.s) && !pedidas.length, 'nada raro sale a la red: ' + b); }
+{ const r = await pide('libro-uno', 'POST'); ok(r.s === 405, 'solo lectura'); }
+globalThis.fetch = real; console.log(`✔ /api/tienda: ${n} comprobaciones`);

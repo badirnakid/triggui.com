@@ -6,7 +6,8 @@
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   /* [[resaltado]] del libro y *negritas* de WhatsApp, ya escapado lo demás */
-  function resaltes(t) { return esc(t).replace(/\[\[(.*?)\]\]/g, '<mark>$1</mark>'); }
+  /* Un resalte no deja una palabrita sola en su renglón: la primera, si es corta, va con la que sigue, y la última, con la de antes. Igual que en la app. */
+  function resaltes(t) { return esc(t).replace(/\[\[(.*?)\]\]/g, function (_, s) { return '<mark>' + s.replace(/^(\S{1,3}) /, '$1\u00a0').replace(/ (\S{1,8})$/, '\u00a0$1') + '</mark>'; }); }
   function renglones(t) { return esc(t).replace(/\*([^*]+)\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>'); }
   function voz(l, lang) { return l[lang] || l.es; }
 

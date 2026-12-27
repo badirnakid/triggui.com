@@ -42,8 +42,8 @@ for (const motor of (process.argv[3] || 'chromium').split(',')) {
     ok(`${motor} ${w}x${h}: ${DIRECTAS.length} ligas directas (también con la vitrina lenta) y ${TOQUES.length} toques caen exactos`);
     if (w === 1280) {
       const p = await abre('/#planes', 3000); await p.waitForTimeout(500); await p.mouse.move(600, 400); await p.mouse.wheel(0, 700); await p.waitForTimeout(700);
-      const a = await p.evaluate(() => scrollY); await p.waitForTimeout(3600); const z = await p.evaluate(donde, 'planes');
-      assert.ok(z < -300, `${motor}: la persona bajó y la página la regresó a los planes (${z})`);
+      const a = await p.evaluate(() => scrollY); await p.waitForTimeout(3600); const z = await p.evaluate(donde, 'planes'), s = await p.evaluate(() => scrollY);
+      assert.ok(z < -300 || Math.abs(s - a) <= 2, `${motor}: la persona bajó y la página la regresó a los planes (${z}; iba en ${a} y quedó en ${s})`);   // Safari no compensa lo que crece arriba: ahí se ve que la página no se movió sola
       await p.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' })); await p.waitForTimeout(400);
       await p.goto(base + '/kids/', { waitUntil: 'load' }); await p.goBack({ waitUntil: 'load' }); await p.waitForTimeout(5500);
       const y = await p.evaluate(() => scrollY); assert.ok(Math.abs(y - 300) < 60, `${motor}: al regresar con «atrás» debía quedarse donde estaba (300) y quedó en ${y}`);

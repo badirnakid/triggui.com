@@ -36,6 +36,7 @@ const propias = [...new Set([...ligas.keys()].filter(u => new URL(u).hostname.en
 const fuera = [...ligas.keys()].filter(u => DE_FUERA.test(u));
 for (const u of propias.concat(fuera)) {
   const c = codigo(u);
+  if (c === '429' && /^https:\/\/www\.instagram\.com\//.test(u)) { console.log('  · ' + u + ': Instagram no deja revisar a cada rato (429); se abre a mano'); continue; }   // «demasiadas consultas» no es una liga rota
   if (c !== '200' && u !== PERDIDA) mal(`${corta(u)} contesta ${c} (está en ${ligas.get(u) || ligas.get(u + '#')})`);
 }
 let anclas = 0;
