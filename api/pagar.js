@@ -36,8 +36,10 @@ const MARCA = {   // la noche del sitio, y en Kids la suya; la letra es la más 
 const NOTA = {
   es: { todos: 'El cobro sale a nombre de Trestme, la empresa de Triggui. Lo cancelas cuando quieras en «Mi plan».' },
   en: { basico: 'A book every Monday in your inbox, with its card, its melody and its video, and Your Spiral, where the ones you like stay. ',
-    completo: 'Two books a week in your inbox, Monday and Thursday. Monday\'s also reaches you on WhatsApp, at the phone you enter here (to stop, text STOP). ',
-    anual: 'Everything in Complete for a year, with two months free. Monday\'s book also reaches you on WhatsApp, at the phone you enter here (to stop, text STOP). ',
+    completo: 'Two books a week in your inbox, Monday and Thursday. And every Monday, on WhatsApp, a question and a book for how you show up, at the phone you enter here (to stop, text STOP). ',
+    anual: 'Everything in Complete for a year, with two months free. WhatsApp goes to the phone you enter here (to stop, text STOP). ',
+    kids: { basico: 'A story every Monday in your inbox, with its card to read out loud and its melody, and your family\'s Spiral, where the ones you like most stay. ',
+      completo: 'Two stories a week in your inbox, Monday and Thursday. And every Monday, on WhatsApp, a question to ask out loud and a story for how you show up, at the phone you enter here (to stop, text STOP). ' },
     todos: 'The charge appears as Trestme, the company behind Triggui. Cancel whenever you like in My plan.' }
 };
 
@@ -71,7 +73,7 @@ export function sesion({ plan, de, color } = {}) {
     'branding_settings[icon][type]': 'url', 'branding_settings[icon][url]': `${SITIO}/og/pago-icono.png`,
     'branding_settings[background_color]': m.fondo, 'branding_settings[button_color]': boton,
     'branding_settings[border_style]': 'pill', 'branding_settings[font_family]': m.letra,
-    'custom_text[submit][message]': (NOTA[idioma][plan] || '') + NOTA[idioma].todos,
+    'custom_text[submit][message]': (((perfil === 'kids' && NOTA[idioma].kids) || {})[plan] || NOTA[idioma][plan] || '') + NOTA[idioma].todos,
     'subscription_data[metadata][perfil]': perfil, 'subscription_data[metadata][idioma]': idioma, 'subscription_data[metadata][origen]': 'triggui.com'
   });
   if (p.telefono) b.set('phone_number_collection[enabled]', 'true');

@@ -1,7 +1,7 @@
 /* 🧩 piezas.js · Lo que el sitio dibuja con los libros: la tarjeta, el riel, el mensaje de WhatsApp y la Espiral. Una sola copia para
    quien construye las páginas (scripts/construye.mjs) y para el teléfono de quien las abre (sitio.js): así, lo que se publica y lo que
    se refresca cada lunes y cada jueves son lo mismo. Los datos son los de app.triggui.com/vitrina.json (triggui-app, scripts/vitrina.mjs) y
-   los de la pregunta de la semana, app.triggui.com/puertas-sitio.json y puertas-sitio-en.json (triggui-app, scripts/puertas/arma.mjs). */
+   los de la pregunta de la semana, app.triggui.com/puertas-sitio.json, -en, -kids y -kids-en (triggui-app, scripts/puertas/arma.mjs). */
 (function (raiz, fabrica) { if (typeof module === 'object' && module.exports) module.exports = fabrica(); else raiz.TGPiezas = fabrica(); })(typeof self === 'undefined' ? this : self, function () {
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -37,16 +37,16 @@
   }
 
   /* 🚪 La pregunta de la semana (C1036), palabra por palabra la de WhatsApp (triggui-app, apps-script/Triggui Puertas.js, puDefinicion_) y lo que contesta
-     api/wa.js (armarPuerta y yaLeToco), en los dos idiomas: las palabras de cada uno están en fuente/textos.mjs (demo.pregunta). q: { k, q, t: [3], e: [3] }; el libro: [slug, título, autor, frase, imagen], como vienen en puertas-sitio.json. */
+     api/wa.js (armarPuerta y yaLeToco), para adultos y para Kids, en los dos idiomas: las palabras de cada uno están en fuente/textos.mjs (demo.pregunta). q: { k, q, t: [3], e: [3] }; el libro: [slug, título, autor, frase, imagen], como vienen en puertas-sitio.json. */
   var APP = 'https://app.triggui.com/';
   function pregunta(q, D) {
-    return '<div class="wm-grupo" data-pregunta="' + esc(q.k) + '"><div class="wm wm-el"><img src="' + APP + 'lunes/' + esc(q.k) + '.jpg" width="1200" height="628" alt="' + esc(q.t.join(', ')) + '" decoding="async"><p>' + esc(D.pregunta.hola + q.q) + '</p><p>' + esc(D.pregunta.toca) + '</p>' +
+    return '<div class="wm-grupo" data-pregunta="' + esc(q.k) + '"><div class="wm wm-el"><img src="' + APP + 'lunes/' + D.pregunta.de + esc(q.k) + '.jpg" width="1200" height="628" alt="' + esc(q.t.join(', ')) + '" decoding="async">' + (D.pregunta.hola + q.q + '\n\n' + D.pregunta.toca).split('\n\n').map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') +
       '<p class="wm-resto"><button type="button" class="wm-mas" aria-expanded="false">' + esc(D.mas) + '</button><span hidden>' + esc(D.pregunta.salida) + '</span></p><p class="wm-pie">' + esc(D.pregunta.pie) + hora() + '</p></div>' +
       toques(q.t.map(function (x, i) { return ['p' + (i + 1), x]; })) + '</div>';
   }
   function deQuien(b, D) { return '*' + b[1] + '*' + (b[2] ? D.de + b[2] : ''); }
   function suLibro(q, n, b, D) {
-    return globo(APP + b[4], renglones((q.e[n - 1] ? q.e[n - 1] + '\n\n' : '') + b[3] + '\n\n' + deQuien(b, D)), liga(D.pregunta.quiero, APP + 't/' + b[0] + '/' + D.pregunta.ruta + '?utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta', ' data-e="demo_libro"'));
+    return globo(APP + b[4], renglones((q.e[n - 1] ? q.e[n - 1] + '\n\n' : '') + b[3] + '\n\n' + deQuien(b, D)), liga(D.pregunta.quiero, APP + D.pregunta.de + 't/' + b[0] + '/' + D.pregunta.ruta + '?utm_source=triggui&utm_medium=sitio&utm_campaign=pregunta', ' data-e="demo_libro"'));
   }
   function unoPorLunes(b, D) { return globo('', renglones(D.pregunta.uno[0] + deQuien(b, D) + D.pregunta.uno[1])); }
   /* La de esta semana: la del calendario y, cuando se acaba, la que sigue en la lista. Antes del primer lunes, la primera (es la que viene). */

@@ -110,14 +110,14 @@ export function pie(cat, lang, abre = '') {   // abre: la portada en inglés abr
   return `<footer class="pie"><div class="ancho"><div class="pie-in"><div><a href="${R.adultos[lang]}" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="94" height="26" loading="lazy"/></a><p class="pie-lema">${esc(T.lema)}</p></div><div><h2>${p.triggui}</h2>${li([[casa + (cat === 'kids' ? '#cuentos' : '#libros'), p.libros], [casa + '#planes', p.planes], cat === 'kids' ? [R.adultos[lang], p.adultos] : [R.kids[lang], p.kids], [R.gift[lang], p.gift]])}</div><div><h2>${p.cuenta}</h2>${li([[APP.espiral, p.mi_espiral], [MI_PLAN, p.mi_plan], [(cat === 'kids' ? APP.kids : APP.web) + abre, p.app]])}</div><div><h2>${p.contacto}</h2>${li([[WHATSAPP.liga, 'WhatsApp ' + WHATSAPP[lang]], ['https://www.instagram.com/triggui/', 'Instagram']])}</div></div><div class="pie-fin"><span>© 2026 Triggui · <a href="${legal}">${p.privacidad}</a> · <a href="${legal}#terminos">${p.terminos}</a></span><span>${p.casa} <a href="https://trestme.com" target="_blank" rel="noopener">Trestme</a></span></div></div></footer>`;
 }
 
-/** Una página entera. V: los libros de su lista (adultos o kids) de libros.json; TOQUES: los botones del chat de api/wa.js; S: las preguntas de los lunes en
- *  cada idioma (preguntas.json y preguntas-en.json), que son para adultos: ahí el teléfono de la portada pregunta la de la semana y contesta como el robot. */
+/** Una página entera. V: los libros de su lista (adultos o kids) de libros.json; TOQUES: los botones del chat de api/wa.js; S: las preguntas de los lunes de adultos
+ *  y de Kids en cada idioma (preguntas.json, preguntas-en.json, preguntas-kids.json y preguntas-kids-en.json): el teléfono pregunta la de la semana y contesta como el robot. */
 export function pagina(cat, lang, V, generado, P, TOQUES, S) {
   const T = TEXTOS[cat][lang], l = V.libros[0], kids = cat === 'kids';
   const color = kids ? '' : ` style="--acento:${l.acento};${l.luces.map((c, i) => `--l${i + 1}:${c}`).join(';')}"`;
   const uno = (x) => { const { es, en, ...r } = x; return { ...r, [lang]: x[lang] }; };
   const datos = { cat, lang, generado, libro: uno(l), toques: TOQUES[kids ? 'k' : 'a'][lang], T: { demo: T.demo, abrir: T.abrir, oir: T.oir, parar: T.parar, portada: T.portada, edicion: T.edicion } };
-  const suyas = S && cat === 'adultos' ? S[lang] : null, q = suyas ? P.deLaSemana(suyas, suyas.calendario[0].lunes + 'T12:00:00') : null;
+  const suyas = S ? S[cat][lang] : null, q = suyas ? P.deLaSemana(suyas, suyas.calendario[0].lunes + 'T12:00:00') : null;
   if (q) datos.pregunta = { ...q, libros: Object.fromEntries(Object.entries(suyas.libros).map(([a, x]) => [a, x.slice(0, 2)])) };   // la primera, con dos libros por ánimo: lo que se ve si la app no contesta
   const cuerpo = [
     `<section class="heroe"><div class="ancho"><div>${kids ? `<span class="chip">🧸 ${esc(T.chip)}</span>` : ''}<h1>${esc(T.h1)}</h1><p class="sub">${esc(T.sub)}</p>${hazlo(cat, lang, T)}</div>${demo(lang, T, l, P, q)}</div></section>`,
