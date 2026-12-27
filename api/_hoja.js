@@ -82,8 +82,9 @@ function cerrado(g, W, H, b, kids, marco) {
   }
   L.pinta(g, { c: b.colores, kids }, m, { o: 0, u: .5, v: .5 });
 }
-/** Contesta la imagen en JPEG. k: 0, el libro cerrado (4 a 3, para el chat y el correo); 1 a 4, esa página (1.9 a 1, la medida de las ligas). */
-export async function imagen(b, { k = 0, en = false, kids = false, marco = false, W = 1200, H = k ? 630 : 900 } = {}) {
+/** Contesta la imagen en JPEG. k: 0, el libro cerrado (4 a 3, para el correo); 1 a 4, esa página (1.9 a 1, la medida de las ligas). chat: el cerrado también a 1.9 a 1, porque WhatsApp puede
+ *  recortar a esa medida la imagen de un mensaje con botones: así el libro sale completo en cualquier teléfono. */
+export async function imagen(b, { k = 0, en = false, kids = false, marco = false, chat = false, W = 1200, H = k || chat ? 630 : 900 } = {}) {
   const { logo } = await letras(); b = deIdioma(b, en); if (!sirve(b)) throw new Error('A este libro le falta algo'); const c = createCanvas(W, H), g = c.getContext('2d');
   if (k) abierto(g, W, H, b, k - 1, en, kids, logo); else cerrado(g, W, H, b, kids, marco);
   return c.encode('jpeg', 90);

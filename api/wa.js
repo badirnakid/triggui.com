@@ -391,8 +391,8 @@ export function leerLugar(texto) {
   const m = /^tp2\|([1-4])\|(frase|melodia|reto)\|([a-z0-9-]{1,90})(\|en)?(\|k)?$/.exec(String(texto || ''));
   return m ? { hoja: Number(m[1]), regalo: m[2], slug: m[3], en: !!m[4], kids: !!m[5] } : null;
 }
-// Las dibuja api/hoja.js: 0, el libro cerrado; 1 a 4, esa página.
-const imagenDe = (p, hoja) => 'https://triggui.com/api/hoja?b=' + p.slug + '&p=' + hoja + (p.en ? '&i=en' : '') + (p.kids ? '&k=1' : '');
+// Las dibuja api/hoja.js: 0, el libro cerrado, a lo ancho (c=1); 1 a 4, esa página.
+const imagenDe = (p, hoja) => 'https://triggui.com/api/hoja?b=' + p.slug + '&p=' + hoja + (p.en ? '&i=en' : '') + (p.kids ? '&k=1' : '') + (hoja ? '' : '&c=1');
 const conImagen = (imagen, m) => ({ type: 'interactive', interactive: Object.assign({}, m.interactive, { header: { type: 'image', image: { link: imagen } } }) });
 // La hora de México: de 5 a 12, de 12 a 19 y la noche. Lo que Triggui contesta a cada ánimo cambia con ella, como en la app (`horas` en puertas.json).
 const franja = (cuando) => { const h = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mexico_City', hour: 'numeric', hourCycle: 'h23' }).format(cuando)); return h >= 5 && h < 12 ? 'm' : h >= 12 && h < 19 ? 't' : 'n'; };
