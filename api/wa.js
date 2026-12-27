@@ -34,6 +34,8 @@
 //      Adultos y Kids, en español y en inglés: a la familia se le contesta con un cuento y se le habla de ustedes.
 //  10. El tope: «Quiero mi libro» se contesta hasta tres veces al día por persona, y el Apps Script cuenta las respuestas del
 //      mes (sin decir de quién): a las 900 el robot se calla hasta el día 1, para no pasar de las 1,000 que regala Meta.
+//  11. La foto de un libro (C1060, go de Badir del 27 de diciembre de 2026, 14:18): Badir manda la foto o la captura de un libro que vio, y
+//      desde aquí entra a la lista de los que van a salir (api/_foto.js). Solo él: de cualquier otra persona, la foto le llega a su app.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -53,6 +55,9 @@
 // ═══════════════════════════════════════════════════════════
 
 import { createHmac, timingSafeEqual } from 'crypto';
+import { traeLibro, bajaFoto, contestaFoto, leerCargaDeFoto, contestaToque } from './_foto.js';
+
+export const config = { maxDuration: 60 };   // leer una foto y preguntar en las tiendas toma de 5 a 15 segundos
 
 const LARGO_MINIMO = 32;
 const APP = 'https://app.triggui.com/';
@@ -147,6 +152,8 @@ export async function atenderMensaje(m) {
   if (yaAtendido(id)) return;
   const carga = m.type === 'button' ? (m.button || {}).payload
     : (m.type === 'interactive' && (m.interactive || {}).type === 'button_reply') ? (m.interactive.button_reply || {}).id : '';
+  const visto = carga ? leerCargaDeFoto(carga) : traeLibro(m);
+  if (visto) return deFondo(() => atenderLibro(tel, id, visto, !!carga));
   if (carga) {
     const u = leerPuerta(carga);
     if (u) return contestarPuerta(tel, id, u, String((m.context || {}).id || ''));
@@ -166,6 +173,45 @@ export async function atenderMensaje(m) {
     const pide = pideSuLibro(m.text.body);
     if (pide && !pidioDeMas(tel)) return contestarSuLibro(tel, id, pide.lang, pide.kids);
   }
+}
+
+// ─────────────── la foto de un libro ───────────────
+
+// A Meta se le contesta en ese momento y el trabajo sigue: si tarda, Meta repite el aviso. Es lo que hace waitUntil de @vercel/functions; donde no exista, se espera.
+function deFondo(hacer) {
+  const tarea = hacer().catch((e) => { console.error('wa: ' + String((e && e.message) || e).slice(0, 200)); });
+  let de = null;
+  try { const c = globalThis[Symbol.for('@vercel/request-context')]; de = c && c.get && c.get(); } catch { de = null; }
+  if (de && typeof de.waitUntil === 'function') { de.waitUntil(tarea); return undefined; }
+  return tarea;
+}
+
+// Quién dirige Triggui lo sabe el Apps Script (WA_PRUEBA_TEL). La respuesta se recuerda seis horas en esta instancia.
+const directores = new Map();
+export function olvidarDirectores() { directores.clear(); }
+async function esDirector(tel) {
+  const c = directores.get(tel);
+  if (c && Date.now() - c.t < 216e5) return c.es;
+  let r = await puente({ tipo: 'director', tel });
+  if (!r.ok && !r.definitivo) r = await puente({ tipo: 'director', tel });
+  if (!r.ok) return false;
+  directores.set(tel, { t: Date.now(), es: (r.datos || {}).es === true });
+  return directores.get(tel).es;
+}
+
+async function atenderLibro(tel, id, visto, toco) {
+  if (!(await esDirector(tel))) return;   // de cualquier otra persona, la foto le llega a Badir en su app, como siempre
+  if (yaAtendido(id)) return;
+  marcarAtendido(id);
+  const [mensajes] = await Promise.all([(async () => {
+    try { return toco ? await contestaToque(visto) : await contestaFoto(visto.media ? await bajaFoto(visto.media, visto.mime, version()) : null, visto.nota); }
+    catch (e) {
+      console.error('wa: la foto de un libro: ' + String((e && e.message) || e).slice(0, 200));
+      return [{ texto: toco ? 'No pude guardar la lista. Toca el botón otra vez en un momento.' : 'No pude leerla esta vez. Mándamela de nuevo en un momento.', botones: [] }];
+    }
+  })(), escribiendo(id)]);
+  for (const x of mensajes) await mandar(tel, x.botones.length ? conBotones(x.texto, x.botones) : conTexto(x.texto, /https:/.test(x.texto)));
+  await puente({ tipo: 'cuenta', n: mensajes.length });   // cuentan para las 1,000 respuestas del mes
 }
 
 // ─────────────── las piezas del libro ───────────────
