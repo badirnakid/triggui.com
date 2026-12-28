@@ -327,6 +327,17 @@ await prueba('la pausa de un mes y «fue sin querer»: se aplican al momento y s
   assert.strictEqual(aMeta().length, 0, 'nunca se confirma sin anotar');
 });
 
+// 28 de diciembre de 2026, dos decisiones de Badir: ni duda ni exageración (12:30), y ninguna condición, reclamo o prisa, que pican el orgullo (12:49); solo lo que es, con un toque de optimismo sano. La misma regla vive en triggui-app (scripts/test-voz.mjs) y en scripts/prueba-sitio.mjs.
+await prueba('la voz del robot: ofrece y suelta; sin dudar de sí mismo, sin exagerar, sin condiciones y sin prisa', async () => {
+  const NO = /\bno s[eé] si (te|les|lo|la|esto|est[aá]s)\b|\bno (quiero|queremos|quisiera) (ser|molestar|abrumar|insistir|quitarte)\b|\bperd[oó]n(a|ar|en)? (por|que|la)\b|\bdisculpa|\blamentamos\b|\blo sentimos\b|\bojal[aá] (te|les)\b|\besper(o|amos) que (te|les) (guste|sirva)|\b(te|los) extra[ñn]a(mos|ba)|\bsigues ah[ií]\b|\bno te vayas\b|\bqu[eé] (pena|l[aá]stima)\b|\bdejo de escribirte\b|\bno te molesto\b|\bcan't tell if\b|\bnot sure if\b|\bdon't want to (be|bother)\b|\bsorry\b|\bapologi[sz]e|\bhope you (like|enjoy)\b|\bmiss you\b|\bsad to see you\b|\bincre[ií]bles?\b|\bespectacular|\brevolucionari[oa]|\bcambiar[aá] tu vida|\bte va a cambiar la vida|\bgarantizad[oa]|\bamazing\b|\bincredible\b|\blife-changing\b|\bchange your life\b/i,
+    PRESION = /\bsi no (me |nos |lo |la )?(contest|respond|toc[ao]|elig|abre|abren|dices|dicen)|\bno (me |nos |lo |la )?(has|han) (contestado|abierto|tocado|le[ií]do|respondido)|\bllevas (\S+ ){0,3}sin\b|\bhace (\S+ ){0,3}que no\b|(?<![\wáéíóúñ])[uú]ltim[ao] (oportunidad|aviso|llamada)|\bno te (lo |la |los |las )?(vayas a )?(pierdas|perder)\b|\bvas a perder\b|\bdate prisa\b|\bap[uú]rate\b|\bs[oó]lo por hoy\b|\bantes de que (se acabe|sea tarde)|\bde lo contrario\b|\btienes que (contestar|responder|elegir|decidir)|\bif you don'?t (answer|reply|respond|tap|choose)|\byou haven'?t (answered|opened|replied|read|tapped)|\blast (chance|call)\b|\bfinal notice\b|\bdon'?t miss\b|\bhurry up\b|\bonly today\b|\bbefore it'?s too late|\bor else\b/i, dir = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'api'); let vistos = 0;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const s = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"'`\\])\/\/[^\n]*/g, '$1 ').replace(/console\.\w+\([^\n]*/g, ' ');
+    for (const m of s.matchAll(/'((?:[^'\\\n]|\\.){4,900})'|"((?:[^"\\\n]|\\.){4,900})"|`((?:[^`\\]|\\.){4,2500})`/g)) { const x = m[1] || m[2] || m[3]; vistos++; const d = NO.exec(x) || PRESION.exec(x); assert.ok(!d, f + ': «' + (d && x.slice(Math.max(0, d.index - 40), d.index + 60)) + '»'); }
+  }
+  assert.ok(vistos > 800, 'textos vistos: ' + vistos); assert.ok(NO.test('Te escribo cada lunes y no sé si te gusta') && NO.test('No quiero ser ruido') && PRESION.test('Si no contestas, hacemos una pausa') && PRESION.test('Última oportunidad') && !NO.test('Cada lunes, un libro para ti') && !PRESION.test('Si no puedes leerlo ahora, ahí se queda esperando.'));
+});
+
 await prueba('los estados: entregado, leído y fallido al puente; «enviado» no', async () => {
   await post(aviso({ statuses: [
     { id: 'wamid.T1', status: 'sent', recipient_id: '5215511111111' },
