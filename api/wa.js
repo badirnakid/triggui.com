@@ -23,7 +23,8 @@
 //      puente (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con su libro de
 //      esta semana.
 //   8. «Quiero mi libro» (C849, opción A, go de Badir del 13 de diciembre de 2026): le manda al
-//      instante la tarjeta del libro de esta semana y botones para seguir, uno de ellos con el
+//      instante el libro de esta semana, cerrado, y le pregunta dónde abrirlo, como los lunes (C1068,
+//      27 de diciembre de 2026); al tocar, su página y botones para seguir, uno de ellos con el
 //      de niños, y la liga de probar gratis. También «¡Hola! Quiero que el libro me encuentre»,
 //      el mensaje ya escrito del botón de triggui.com. No toca la hoja ni anota a quien escribe:
 //      el permiso de WhatsApp se da en el formulario, como siempre. Si el catálogo no se lee, no
@@ -163,6 +164,7 @@ export async function atenderMensaje(m) {
     const h = leerLugar(carga);
     if (h) return abrirAhi(tel, id, h, String((m.context || {}).id || ''));
     const p = leerCarga(carga);
+    if (p && p.de === 'q' && p.accion === 'tarjeta' && !p.vistas) return contestarElOtro(tel, id, p, String((m.context || {}).id || ''));
     if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
     const a = leerAjuste(carga);
     if (a) return ajustar(tel, id, a);
@@ -287,21 +289,41 @@ const conTexto = (body, preview) => ({ type: 'text', text: { preview_url: !!prev
 
 // ─────────────── «Quiero mi libro» (C849) y «Queremos un cuento» ───────────────
 
-// La tarjeta del libro de esta semana (el mismo del correo: el primero de la vista del correo) y, después, cómo seguir: su
-// melodía, su video, el de niños y la liga de probar gratis. Primero la imagen y luego los botones, para que lleguen en orden.
-// Si los botones no salen, sale el texto con sus ligas. Meta puede repetir el aviso: se contesta una vez.
+// El libro de esta semana (el mismo del correo: el primero de la vista del correo), cerrado, y la pregunta de dónde abrirlo. Escogió dónde: su página y, después, cómo seguir:
+// su melodía, su video, el de niños y la liga de probar gratis. Si ese libro no se puede abrir así o Meta no lo acepta, su tarjeta y lo mismo, como antes; si los
+// botones no salen, el texto con sus ligas. Meta puede repetir el aviso: se contesta una vez.
 // Son las palabras de los botones de triggui.com y de triggui.com/kids (fuente/textos.mjs): quien las toca allá, aquí las recibe.
 async function contestarSuLibro(tel, id, lang, kids) {
-  const libro = await libroDeLaSemana(kids);
+  const [libro] = await Promise.all([libroDeLaSemana(kids), escribiendo(id)]);
   if (!libro) { console.error('wa: «Quiero mi libro» sin catálogo; le llega a Badir en su app'); return; }
-  const en = lang === 'en' && tieneEn(libro);
+  const en = lang === 'en' && tieneEn(libro), cerrado = armarCerrado({ regalo: 'quiero', en, kids }, libro);
+  if (cerrado.length && await mandarUna(tel, cerrado)) { marcarAtendido(id); return cuentaDelMes(1); }
   const p = { accion: 'tarjeta', cat: kids ? 'k' : 'a', slug: libro._slug, lang: en ? 'en' : 'es', m: 0, v: 0, vistas: '', de: 'q' };
-  const [tarjeta, otro] = await Promise.all([armarPieza(p, libro), libroDeLaSemana(!kids), escribiendo(id)]);
+  const [tarjeta, otro] = await Promise.all([armarPieza(p, libro), libroDeLaSemana(!kids)]);
   await mandarUna(tel, tarjeta);
   await espera(1200);
   if (await mandar(tel, invitacion(libro, otro, p)) ||
       await mandar(tel, conTexto(textoSuLibro(libro, en, await ligasDelLibro(libro, en, kids), kids), true))) marcarAtendido(id);
-  const cuenta = await puente({ tipo: 'cuenta', n: 2 });   // para el tope del mes: solo el número de respuestas, no de quién
+  await cuentaDelMes(2);
+}
+// Escogió dónde abrirlo. De quien lo pide no se anota nada: solo cuántas respuestas van en el mes.
+async function abrirElDeLaSemana(tel, id, p) {
+  const [libro, otro] = await Promise.all([libroPorSlug(p.slug, p.kids), libroDeLaSemana(!p.kids), escribiendo(id)]);
+  if (!libro || yaAtendido(id)) return;
+  marcarAtendido(id);   // si Meta repite el aviso mientras esto sale, no le llega dos veces
+  if (!await mandarUna(tel, await armarHoja(p, libro))) { atendidos.delete(id); return; }
+  await espera(1800);
+  const en = p.en && tieneEn(libro), sigue = await mandar(tel, invitacion(libro, otro, { accion: 'tarjeta', cat: p.kids ? 'k' : 'a', slug: libro._slug, lang: en ? 'en' : 'es', m: 0, v: 0, vistas: '', de: 'q' }, true));
+  await cuentaDelMes(sigue ? 2 : 1);
+}
+// «🧸 Uno para niños» y «📚 Uno para mí»: el de la otra lista, cerrado también. Si no se puede, su tarjeta.
+async function contestarElOtro(tel, id, p, contexto) {
+  const [libro] = await Promise.all([libroPorSlug(p.slug, p.cat === 'k'), escribiendo(id)]), cerrado = libro ? armarCerrado({ regalo: 'quiero', en: p.lang === 'en' && tieneEn(libro), kids: p.cat === 'k' }, libro) : [];
+  if (cerrado.length && await mandarUna(tel, cerrado)) { marcarAtendido(id); return cuentaDelMes(1); }
+  return contestarPieza(tel, id, p, contexto);
+}
+async function cuentaDelMes(n) {
+  const cuenta = await puente({ tipo: 'cuenta', n });   // para el tope del mes: solo el número de respuestas, no de quién
   if (cuenta.ok && cuenta.datos.tope) callado = Date.now() + CACHE_MS;
 }
 
@@ -386,9 +408,9 @@ export function lugares(libro, en) {
   const p = [1, 2, 3, 4].filter((k) => !PESAN.test(String((en ? libro.palabras_en : libro.palabras)[k - 1]))), medio = p.slice(1, -1)[0];
   return [[p[0], 'Al principio', 'At the start'], [medio, 'A la mitad', 'In the middle'], [p.length > 1 ? p[p.length - 1] : 0, 'Casi al final', 'Near the end']].filter((x) => x[0]);
 }
-// «tp2|página|regalo|slug», con «|en» y «|k» como la del lunes. La arma armarCerrado.
+// «tp2|página|regalo|slug», con «|en» y «|k» como la del lunes. La arma armarCerrado. «quiero», en el lugar del regalo: lo pidió él, no es el del lunes.
 export function leerLugar(texto) {
-  const m = /^tp2\|([1-4])\|(frase|melodia|reto)\|([a-z0-9-]{1,90})(\|en)?(\|k)?$/.exec(String(texto || ''));
+  const m = /^tp2\|([1-4])\|(frase|melodia|reto|quiero)\|([a-z0-9-]{1,90})(\|en)?(\|k)?$/.exec(String(texto || ''));
   return m ? { hoja: Number(m[1]), regalo: m[2], slug: m[3], en: !!m[4], kids: !!m[5] } : null;
 }
 // Las dibuja api/hoja.js: 0, el libro cerrado, a lo ancho (c=1); 1 a 4, esa página.
@@ -404,8 +426,12 @@ const seAbre = (b, en) => !!b && /^[a-z0-9-]{1,90}$/.test(String(b._slug || ''))
 export function armarCerrado(p, libro, j, cuando) {
   if (!seAbre(libro, p.en) || lugares(libro, p.en).length < 2) return [];
   const q = { slug: libro._slug, en: !!p.en, kids: !!p.kids }, eco = ecoDe(suPregunta(j, p.puerta, p.en, p.kids), p.animo, cuando);
-  const dice = p.kids ? (p.en ? 'Here\'s your story.\n\n*Where should we open it?*' : 'Aquí está su cuento.\n\n*¿Dónde lo abrimos?*') : (p.en ? 'Here\'s your book.\n\n*Where should I open it?*' : 'Aquí está tu libro.\n\n*¿Dónde lo abro?*');
+  const pide = p.regalo === 'quiero', donde = p.kids ? (p.en ? '\n\n*Where should we open it?*' : '\n\n*¿Dónde lo abrimos?*') : (p.en ? '\n\n*Where should I open it?*' : '\n\n*¿Dónde lo abro?*');
+  const dice = (pide ? (p.kids ? (p.en ? '🧸 This week\'s story is here, still closed.' : '🧸 Aquí está el cuento de esta semana, todavía cerrado.') : (p.en ? '📚 This week\'s book is here, still closed.' : '📚 Aquí está el libro de esta semana, todavía cerrado.'))
+    : p.kids ? (p.en ? 'Here\'s your story.' : 'Aquí está su cuento.') : (p.en ? 'Here\'s your book.' : 'Aquí está tu libro.')) + donde;
   const m = conBotones((eco ? eco + ' ' : '') + dice, lugares(libro, q.en).map(([h, es, en]) => ['tp2|' + h + '|' + (p.regalo || 'frase') + '|' + q.slug + (q.en ? '|en' : '') + (q.kids ? '|k' : ''), q.en ? en : es]));
+  // A quien lo pide se le dice, chiquito y abajo, cómo le llegan los que siguen (hasta 60 letras, regla de Meta). Si solo ve esto, ya lo sabe.
+  if (pide) m.interactive.footer = { text: (q.en ? 'Free for 28 days in your email: triggui.com/en' : '28 días gratis en tu correo: triggui.com') + (q.kids ? '/kids' : '') };
   return [conImagen(imagenDe(q, 0), m), m];
 }
 // Su página, con el regalo de la semana y un solo botón, que abre esa misma página en la app. Si Meta no acepta la imagen, la línea va escrita.
@@ -422,6 +448,7 @@ export async function armarHoja(p, libro) {
 }
 // Escogió dónde. Cada lugar se contesta una vez: lo recuerda la hoja, que también lleva la cuenta del mes. Si la hoja no contesta, su página sale igual.
 async function abrirAhi(tel, id, p, contexto) {
+  if (p.regalo === 'quiero') return abrirElDeLaSemana(tel, id, p);
   const [nota, libro] = await Promise.all([puente({ tipo: 'hoja', tel, wamid: contexto, toque: id, hoja: p.hoja, slug: p.slug }), libroPorSlug(p.slug, p.kids), escribiendo(id)]);
   const d = nota.ok ? nota.datos : {};
   if (d.repetido) { marcarAtendido(id); return; }
@@ -481,8 +508,8 @@ export async function laEspiral(camino, d, j, en, kids) {
     d.miembro ? null : conLiga('', sigue, en ? '🌀 Yes, keep going' : '🌀 Sí, sigamos', plan)];
 }
 
-// «otro» es el de la otra lista: el de niños para quien pide su libro, y el de adultos para quien pide un cuento.
-export function invitacion(libro, otro, p) {
+// «otro» es el de la otra lista: el de niños para quien pide su libro, y el de adultos para quien pide un cuento. «ya»: le acaba de tocar una página, así que no se le repite cuál es.
+export function invitacion(libro, otro, p, ya) {
   const en = p.lang === 'en', kids = p.cat === 'k', alta = 'https://triggui.com/' + (en ? 'en/' : '') + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=quiero#form';
   const titulo = sinNegritas((en && libro.titulo_en) || libro.titulo, 120), autor = limpia(libro.autor, 80);
   const botones = [];
@@ -493,8 +520,8 @@ export function invitacion(libro, otro, p) {
     kids ? (en ? '📚 One for me' : '📚 Uno para mí') : (en ? '🧸 One for kids' : '🧸 Uno para niños')]);
   if (!kids && botones.length < 3) botones.push(toque('libro', p, 't'));
   const este = kids ? (en ? "🧸 This week's story: *" : '🧸 El cuento de esta semana: *') : (en ? "📚 This week's book: *" : '📚 El libro de esta semana: *');
-  return conBotones(este + titulo + '*' + (autor ? (en ? ', by ' : ', de ') + autor : '') + '.\n\n' +
-    (en ? 'Want the next ones? Free for 28 days in your email: ' : (kids ? '¿Quieren los que siguen? 28 días gratis en tu correo: ' : '¿Quieres los que siguen? 28 días gratis en tu correo: ')) + alta,
+  const siguen = (en ? 'Want the next ones? Free for 28 days in your email: ' : (kids ? '¿Quieren los que siguen? 28 días gratis en tu correo: ' : '¿Quieres los que siguen? 28 días gratis en tu correo: ')) + alta;
+  return conBotones(ya ? siguen + '\n\n' + (en ? 'And today, what comes next?' : kids ? 'Y hoy, ¿con qué siguen?' : 'Y hoy, ¿con qué sigues?') : este + titulo + '*' + (autor ? (en ? ', by ' : ', de ') + autor : '') + '.\n\n' + siguen,
   botones.slice(0, 3));
 }
 

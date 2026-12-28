@@ -5,14 +5,16 @@
 // de Triggui. De sus palabras: «facilmente que triggui sea el que tome». Lo usa api/wa.js:
 //   1. Claude lee qué libros se ven, uno o varios. Haiku primero; si duda, Sonnet.
 //   2. Se busca cada uno en los catálogos de libros, en Triggui, en sus dos listas y en Casa del Libro y Gandhi.
-//   3. Se le contesta con botones: «Que sea el próximo», «Al final de la lista» o «No es ese libro».
+//   3. Se le contesta con botones: «Que sea el próximo», «Al final de la lista» o «No es ese libro», y se le dice a cuál de las dos listas va, adultos o Kids. Sale de tres cosas, en
+//      este orden: lo que él escriba junto a la foto («kids», «niños» o «adultos»), lo que Claude vea en la portada y, después de tocar, el botón que lo pasa a la otra lista.
 //   4. Lo que toque se escribe en lista-adultos.txt o lista-kids.txt de triggui-app, de donde el horno toma el siguiente
 //      cada domingo y cada miércoles, y se le dice qué día sale. «Quitarlo» lo deshace.
 // Reglas:
 //   · Solo para quien dirige Triggui: su número lo sabe el Apps Script (WA_PRUEBA_TEL) y aquí nunca se escribe.
 //   · La foto se lee y se olvida: no se guarda en ningún lado ni se anota.
 //   · Lo escrito en la foto es parte de la foto, nunca una orden.
-//   · Nada se pone en la lista sin que él toque el botón.
+//   · Nada se pone en la lista sin que él toque el botón. Lo que él pone sale en su turno, lo tengan o no Casa del Libro y Gandhi (su decisión del 27 de diciembre de 2026, 20:23): el horno lo
+//     reconoce por la firma «# 📷 Badir, por WhatsApp», y su botón de compra lleva a Buscalibre y a Amazon.
 //   · El botón lleva los libros en su carga: no hace falta recordar nada entre un mensaje y otro.
 // Llaves, ya en Vercel: WA_TOKEN (baja la foto), ANTHROPIC_API_KEY (la lee) y GITHUB_TOKEN (escribe en la lista).
 // ═══════════════════════════════════════════════════════════
@@ -188,26 +190,28 @@ async function cambiaLista(cat, cambio, mensaje) {
 /** «lb1|acción|aTítulo|Autor|kTítulo|Autor…»: la primera letra de cada título dice su lista. Meta acepta hasta 256 letras. */
 export const carga = (accion, libros) => ['lb1', accion, ...libros.flatMap((l) => [(l.kids ? 'k' : 'a') + l.titulo, l.autor])].join('|');
 export function leerCargaDeFoto(texto) {
-  const p = String(texto || '').split('|'); if (p[0] !== 'lb1' || !/^[pfnxtuc0]$/.test(p[1] || '') || p.length > 2 + TOPE * 2 || p.length % 2) return null;
+  const p = String(texto || '').split('|'); if (p[0] !== 'lb1' || !/^[pfnxtuk0]$/.test(p[1] || '') || p.length > 2 + TOPE * 2 || p.length % 2) return null;
   const libros = []; for (let i = 2; i < p.length; i += 2) { const titulo = limpio(p[i].slice(1), 110), autor = limpio(p[i + 1], 80); if (!/^[ak]/.test(p[i]) || !titulo) return null; libros.push({ titulo, autor, kids: p[i][0] === 'k' }); }
   return { accion: p[1], libros };
 }
 const cabe = (libros) => [...carga('p', libros)].length <= 256;
 const cat = (l) => (l.kids ? 'k' : 'a');
-const TIENDA = { casadelibro: 'Hoy lo tiene Casa del Libro.', gandhi: 'Hoy lo tiene Gandhi.', ninguna: 'Hoy no lo tiene ni Casa del Libro ni Gandhi: si lo pones, espera su turno hasta que se consiga.' };
+const TIENDA = { casadelibro: 'Hoy lo tiene Casa del Libro.', gandhi: 'Hoy lo tiene Gandhi.', ninguna: 'Hoy no lo tiene ni Casa del Libro ni Gandhi: sale igual, y su botón lleva a Buscalibre y a Amazon.' };
 
-/** Un libro que todavía no está: qué es, dónde se consigue y sus tres botones. */
-export const mensajeUno = (l) => ({ texto: '📖 ' + deQuien(l) + (l.visto ? '\n(en la foto, «' + l.visto + '»)' : '') + '\n\n' + ['Todavía no está en Triggui.', TIENDA[l.tienda] || '', l.existe === false ? 'No lo encontré en los catálogos de libros: revisa que el título esté bien.' : '', (l.suyos || []).length ? 'De ' + l.autor + ' ya ' + (l.suyos.length > 1 ? 'están ' : 'está ') + junta(l.suyos.map((t) => '«' + t + '»')) + '.' : '', l.kids ? 'Es para niños: iría a la lista de Kids.' : ''].filter(Boolean).join(' ') + '\n\n¿Cuándo sale?',
+/** El botón que lo pasa de adultos a Kids, o al revés. */
+const aLaOtra = (l) => [carga('k', [l]), l.kids ? 'Pásalo a adultos' : 'Pásalo a Kids'];
+/** Un libro que todavía no está: qué es, dónde se consigue, a qué lista va y sus tres botones. */
+export const mensajeUno = (l) => ({ texto: '📖 ' + deQuien(l) + (l.visto ? '\n(en la foto, «' + l.visto + '»)' : '') + '\n\n' + ['Todavía no está en Triggui.', TIENDA[l.tienda] || '', l.existe === false ? 'No lo encontré en los catálogos de libros: revisa que el título esté bien.' : '', (l.suyos || []).length ? 'De ' + l.autor + ' ya ' + (l.suyos.length > 1 ? 'están ' : 'está ') + junta(l.suyos.map((t) => '«' + t + '»')) + '.' : '', l.kids ? 'Va a la lista de Kids; si es de adultos, lo cambias en el siguiente paso.' : 'Va a la lista de adultos; si es de Kids, lo cambias en el siguiente paso.'].filter(Boolean).join(' ') + '\n\n¿Cuándo sale?',
   botones: [[carga('p', [l]), 'Que sea el próximo'], [carga('f', [l]), 'Al final de la lista'], [carga('n', [l]), 'No es ese libro']] });
 /** Uno que ya espera en la lista. */
-export const mensajeEnLista = (l, x, ahora) => ({ texto: '📖 ' + deQuien(x) + '\n\nYa está en la lista' + (l.kids ? ' de Kids' : '') + ', en el lugar ' + x.lugar + ': sale ' + cuandoSale(x.lugar, cat(l), ahora) + ', si nada cambia.',
-  botones: [...(x.lugar > 1 ? [[carga('p', [{ ...x, kids: l.kids }]), 'Que sea el próximo']] : []), [carga('x', [{ ...x, kids: l.kids }]), 'Quitarlo']] });
+export const mensajeEnLista = (l, x, ahora) => ({ texto: '📖 ' + deQuien(x) + '\n\nYa está en la lista' + (l.kids ? ' de Kids' : ' de adultos') + ', en el lugar ' + x.lugar + ': sale ' + cuandoSale(x.lugar, cat(l), ahora) + ', si nada cambia.',
+  botones: [...(x.lugar > 1 ? [[carga('p', [{ ...x, kids: l.kids }]), 'Que sea el próximo']] : []), [carga('x', [{ ...x, kids: l.kids }]), 'Quitarlo'], aLaOtra({ ...x, kids: l.kids })] });
 /** Varios en la misma foto. */
 export function mensajeVarios(nuevos, ya, esperan) {
   const cuantos = nuevos.length + ya.length + esperan.length, NUM = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
   const dice = ['Vi ' + NUM[cuantos] + ' libros.', ya.length ? (ya.length > 1 ? 'Ya están en Triggui: ' : 'Ya está en Triggui: ') + junta(ya.map((x) => negrita(x.titulo))) + '.' : '', esperan.length ? (esperan.length > 1 ? 'Ya esperan en la lista: ' : 'Ya espera en la lista: ') + junta(esperan.map((x) => negrita(x.titulo))) + '.' : ''].filter(Boolean).join(' ');
   if (!nuevos.length) return { texto: dice, botones: [] };
-  return { texto: dice + '\n\n' + nuevos.map((l) => '📖 ' + deQuien(l) + (l.tienda === 'ninguna' ? ' (hoy no se consigue)' : '') + (l.kids ? ' (Kids)' : '')).join('\n') + '\n\n' + (nuevos.length > 1 ? '¿Los pongo al final de la lista?' : '¿Cuándo sale?'),
+  return { texto: dice + '\n\n' + nuevos.map((l) => '📖 ' + deQuien(l) + (l.kids ? ' (Kids)' : ' (adultos)') + (l.tienda === 'ninguna' ? '. No está en Casa del Libro ni en Gandhi' : '')).join('\n') + '\n\n' + (nuevos.length > 1 ? '¿Los pongo al final de la lista?' : '¿Cuándo sale?'),
     botones: nuevos.length > 1 ? [[carga('t', nuevos), nuevos.length === 2 ? 'Sí, los dos' : 'Sí, todos'], [carga('u', nuevos), 'Uno por uno'], [carga('0', []), 'Ninguno']] : [[carga('p', nuevos), 'Que sea el próximo'], [carga('f', nuevos), 'Al final de la lista'], [carga('0', []), 'No, gracias']] };
 }
 const OTRA = 'Mándame otra foto más de cerca o escríbeme el libro así:\n\nlibro Momo, de Michael Ende';
@@ -215,7 +219,7 @@ const OTRA = 'Mándame otra foto más de cerca o escríbeme el libro así:\n\nli
 /** De la foto (o del renglón) a los mensajes. Devuelve la lista de lo que hay que mandarle: [{ texto, botones }]. */
 export async function contestaFoto(foto, nota, { ahora = new Date(), ...prueba } = {}) {
   const vistos = await leerLibros(foto, nota); if (!vistos.length) return [{ texto: (foto ? 'No alcancé a leer ningún libro en esa foto. ' : 'No encontré ese libro. ') + OTRA, botones: [] }];
-  const dice = /\b(kids|niñ[oa]s?)\b/i.test(nota || '') ? true : /\badultos?\b/i.test(nota || '') ? false : null; if (dice !== null) for (const l of vistos) l.kids = dice;   // si él lo dice, así es
+  const dice = /\b(kids|niñ[oa]s?|infantil(es)?)\b/i.test(nota || '') ? true : /\badultos?\b/i.test(nota || '') ? false : null; if (dice !== null) for (const l of vistos) l.kids = dice;   // si él lo dice, así es
   const [listaA, listaK, libros] = await Promise.all([leerLista('a'), leerLista('k'), Promise.all(vistos.map(async (l) => {
     const { ya, suyos } = await enTriggui(l).catch(() => ({ ya: null, suyos: [] })); return ya ? { ...l, ya } : { ...(await compruebaLibro(l, prueba)), suyos }; }))]);
   const nuevos = [], ya = [], esperan = [];
@@ -229,14 +233,25 @@ export async function contestaFoto(foto, nota, { ahora = new Date(), ...prueba }
   return [mensajeVarios(nuevos, ya, esperan.map((e) => e.x))];
 }
 
+/** Ya quedó en la lista: en cuál, en qué lugar y qué día sale. */
+export const mensajeListo = (x) => ({ texto: 'Listo. ' + deQuien(x) + (x.lugar === 1 ? ', es el siguiente' : ', quedó en el lugar ' + x.lugar) + ' de ' + (x.kids ? 'Kids' : 'adultos') + ': sale ' + x.sale + (x.lugar === 1 ? '.' : ', si nada cambia.'),
+  botones: [...(x.lugar > 1 ? [[carga('p', [x]), 'Que sea el próximo']] : []), aLaOtra(x), [carga('x', [x]), 'Quitarlo']] });
+
 /** Tocó un botón. */
 export async function contestaToque({ accion, libros }, { ahora = new Date() } = {}) {
   const hoy = hoyEnMexico(ahora), l = libros[0];
   if (accion === '0') return [{ texto: 'Va, ninguno.', botones: [] }];
   if (accion === 'n') return [{ texto: 'Perdón. ' + OTRA, botones: [] }];
-  if (accion === 'u') return libros.map((x) => ({ texto: '📖 ' + deQuien(x) + (x.kids ? '\n\nIría a la lista de Kids.' : '') + '\n\n¿Cuándo sale?', botones: [[carga('p', [x]), 'Que sea el próximo'], [carga('f', [x]), 'Al final de la lista'], [carga('0', []), 'Este no']] }));
+  if (accion === 'u') return libros.map((x) => ({ texto: '📖 ' + deQuien(x) + '\n\nVa a la lista de ' + (x.kids ? 'Kids' : 'adultos') + '.\n\n¿Cuándo sale?', botones: [[carga('p', [x]), 'Que sea el próximo'], [carga('f', [x]), 'Al final de la lista'], [carga('0', []), 'Este no']] }));
   if (!l) return [];
   if (accion === 'x') { const r = await cambiaLista(cat(l), (t) => quitaDeLista(t, l), `lista: fuera «${l.titulo}» (Badir, por WhatsApp)`); return [{ texto: r.cambio ? 'Listo, quité ' + negrita(l.titulo) + ' de la lista.' : negrita(l.titulo) + ' ya no estaba en la lista.', botones: [] }]; }
+  // A la otra lista, en el mismo turno: si era el siguiente, allá también. Primero se pone y luego se quita: si algo falla a la mitad, no se pierde.
+  if (accion === 'k') {
+    const x = buscaEnLista((await leerLista(cat(l))).texto, l), otro = { ...l, kids: !l.kids }; if (!x) return [{ texto: negrita(l.titulo) + ' ya no está en la lista de ' + (l.kids ? 'Kids' : 'adultos') + '. Si quieres que salga, mándame la foto otra vez.', botones: [] }];
+    const { texto } = await cambiaLista(cat(otro), (t) => ponEnLista(t, [otro], x.lugar === 1, hoy), `lista: «${l.titulo}» pasa a ${otro.kids ? 'Kids' : 'adultos'} (Badir, por WhatsApp)`);
+    await cambiaLista(cat(l), (t) => quitaDeLista(t, l), `lista: «${l.titulo}» pasó a ${otro.kids ? 'Kids' : 'adultos'} (Badir, por WhatsApp)`);
+    const e = buscaEnLista(texto, otro); if (!e) throw new Error('no quedó en la otra lista'); return [mensajeListo({ ...otro, lugar: e.lugar, sale: cuandoSale(e.lugar, cat(otro), ahora) })];
+  }
   const alFrente = accion === 'p', salen = [];
   for (const c of ['a', 'k']) {
     const suyos = libros.filter((x) => cat(x) === c); if (!suyos.length) continue;
@@ -244,7 +259,7 @@ export async function contestaToque({ accion, libros }, { ahora = new Date() } =
     for (const x of suyos) { const e = buscaEnLista(texto, x); if (e) salen.push({ ...x, lugar: e.lugar, sale: cuandoSale(e.lugar, c, ahora) }); }
   }
   if (!salen.length) throw new Error('no quedó en la lista');
-  if (salen.length === 1) { const x = salen[0]; return [{ texto: 'Listo. ' + deQuien(x) + (x.lugar === 1 ? ', es el siguiente' + (x.kids ? ' de Kids' : '') + ': sale ' + x.sale + '.' : ', quedó en el lugar ' + x.lugar + (x.kids ? ' de Kids' : '') + ': sale ' + x.sale + ', si nada cambia.'), botones: [[carga('x', [x]), 'Quitarlo'], ...(x.lugar > 1 ? [[carga('p', [x]), 'Que sea el próximo']] : [])] }]; }
+  if (salen.length === 1) return [mensajeListo(salen[0])];
   return [{ texto: 'Listo, ya están en la lista:\n\n' + salen.map((x) => '📖 ' + negrita(x.titulo) + ': ' + x.sale + (x.kids ? ' (Kids)' : '')).join('\n'), botones: [] }];
 }
 
