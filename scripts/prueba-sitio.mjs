@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TEXTOS, PLANES, WHATSAPP, MI_PLAN } from '../fuente/textos.mjs';
 import { LEGAL } from '../fuente/legal.mjs';
-import { pideSuLibro, seguir, armarPieza, armarCerrado, armarHoja, leerLugar, yaLeToco } from '../api/wa.js';
+import { pideSuLibro, armarPagina } from '../api/wa.js'; import { muestra } from '../fuente/muestra.mjs';
 import vm from 'node:vm';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 let n = 0; const ok = (t) => { n++; console.log('✔ ' + t); };
@@ -61,44 +61,21 @@ for (const [quien, f] of Object.entries(PAG)) { const v = visible(sinLibros(lee(
 for (const f of Object.values(LEG)) { const v = visible(lee(f)).replace(/info@trestme\.com/g, ''), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && m[0]}»`); assert.equal((v.match(/Puebla/g) || []).length, 1, f + ': el domicilio de quien responde, una vez'); }
 ok('ninguna palabra que ya no se usa, ninguna que dude, exagere o presione, ninguna raya larga y ninguna ciudad (solo el domicilio que pide la ley, en el aviso)');
 
-// El chat de la portada dice lo mismo que el de WhatsApp (api/wa.js), con el mismo libro
-const V = JSON.parse(lee('libros.json')), P = (await import('node:module')).createRequire(import.meta.url)('../piezas.js');
-globalThis.fetch = async () => ({ ok: true });
-for (const [cat, c] of [['adultos', 'a'], ['kids', 'k']]) for (const lang of ['es', 'en']) {
-  const l = V[cat].libros[0], v = l[lang], es = l.es, en = l.en, D = TEXTOS[cat][lang].demo, lista = JSON.parse(/id="tg-datos">([\s\S]*?)<\/script>/.exec(lee(PAG[cat + ' ' + lang]))[1]).toques;
-  const crudo = { _slug: l.slug, titulo: es.titulo, titulo_en: en.titulo, autor: l.autor, tarjeta_en: {}, frases: es.frases, frases_en: en.frases, frases_og: ['', '', es.mas.video, es.mas.libro], frases_og_en: ['', '', en.mas.video, en.mas.libro],
-    _musica: { candidatos: es.melodia ? [{ cancion: es.melodia.cancion, artista: es.melodia.artista, preview: 'x', pie: es.melodia.pie, pie_en: en.melodia.pie }] : [] }, _video: { candidatos: es.video ? [{ id: 'x', titulo: es.video.titulo, canal: es.video.canal, dur: es.video.minutos * 60, pie: es.video.pie, pie_en: en.video.pie }] : [] } };
-  const limpio = (h) => visible(h.replace(/<br>/g, ' ')).replace(/9:4[12]( ✓✓)?/g, '').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim(), llano = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
-  for (const accion of ['tarjeta', 'melodia', ...(es.video ? ['video'] : []), 'libro']) {
-    const p = { accion, cat: c, slug: l.slug, lang, m: 0, v: 0, vistas: '', de: 'l' }, real = seguir(p, crudo).interactive, mio = P.sigue(l, lang, accion, [accion], D, lista);
-    assert.equal(limpio(mio), llano(real.body.text) + ' ' + real.action.buttons.map((b) => b.reply.title).join(' '), `${cat} ${lang} ${accion}: lo que sigue no es lo del chat`);
-    if (accion !== 'tarjeta') { const [pieza] = await armarPieza(p, crudo), i = pieza.interactive, texto = limpio(P.pieza(l, lang, accion, D, TEXTOS[cat][lang])); assert.ok(texto.replace(/ · |, /g, ' ').startsWith(llano(i.body.text).replace(/ · |, /g, ' ')), `${cat} ${lang} ${accion}: «${texto}» no es «${llano(i.body.text)}»`); }
-  }
-}
-ok('el chat de la portada contesta, palabra por palabra y con los mismos botones, lo que contesta el de WhatsApp');
-
-// 🚪 La pregunta de la semana: la misma que manda el WhatsApp (la plantilla de Meta) y la misma respuesta del robot, en las doce, con todos sus libros, para adultos y para Kids
-// y en los dos idiomas. Con triggui-app al lado (TRIGGUI_APP=<carpeta>), además: la copia de aquí es la que está allá y el mensaje es el de la plantilla.
+// 📖 El teléfono de la portada: el mensaje es, palabra por palabra, el que manda el robot (api/wa.js, armarPagina) y el de la plantilla de Meta, con la misma imagen; adentro, las páginas de cada libro, con los colores,
+// el orden y la letra de la app. Con triggui-app al lado (TRIGGUI_APP=<carpeta>), además: los doce de aquí son los que están allá.
+const M = JSON.parse(lee('muestra.json')), P = (await import('node:module')).createRequire(import.meta.url)('../piezas.js'), dibuja = await import('../api/_hoja.js').catch(() => null), APP = process.env.TRIGGUI_APP;
+const plano = (h) => visible(h).replace(/9:41/g, '').replace(/[\s\u00a0]+/g, ' ').trim(), sinAmp = (t) => t.replace(/&amp;/g, '&');
+let ctx = null; if (APP) { ctx = vm.createContext({}); vm.runInContext(readFileSync(join(APP, 'apps-script/Triggui Puertas.js'), 'utf8') + ';this.def = typeof paDefiniciones_ === "function" ? paDefiniciones_() : [];', ctx); }
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) {
-  const en = lang === 'en', kids = cat === 'kids', copia = 'preguntas' + (kids ? '-kids' : '') + (en ? '-en' : '') + '.json', S = JSON.parse(lee(copia)), D = TEXTOS[cat][lang].demo, plano = (h) => visible(h.replace(/<br>/g, ' ')).replace(/9:4[12]( ✓✓)?/g, '').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim(), llano = (t) => t.replace(/\*/g, '').replace(/\s+/g, ' ').trim(), claves = Object.keys(S.puertas);
-  const suyo = (x) => { const y = en ? { en: x } : x; return kids ? { kids: y } : y; }, version = (k) => { const x = kids ? j.puertas[k].kids : j.puertas[k]; return en ? x.en : x; };
-  const j = { puertas: Object.fromEntries(claves.map((k) => [k, suyo({ pregunta: S.puertas[k][0], toques: S.puertas[k][1], ecos: S.puertas[k][2] })])), ...suyo({ libros: Object.fromEntries(Object.entries(S.libros).map(([a, l]) => [a, l.map((b) => [b[0], 0, ...(b[4].startsWith('lunes/') ? ['og0'] : [])])])) }) };
-  assert.ok(claves.length >= 12);
-  const deVerdad = process.env.TRIGGUI_APP ? JSON.parse(readFileSync(join(process.env.TRIGGUI_APP, 'public', kids ? 'catalogo-kids.json' : 'catalogo.json'), 'utf8')).libros : null, NUEVE_42 = new Date('2026-12-28T09:42:00-06:00');
-  for (const k of claves) for (const a of [1, 2, 3]) for (const b of S.libros[a]) { const q = { k, q: S.puertas[k][0], t: S.puertas[k][1], e: S.puertas[k][2] }, r = deVerdad && deVerdad.find((x) => x._slug === b[0]), pesa = (h) => ['', 'uno', 'dos', 'tres', 'cuatro'].map((w, n) => (!n || h.includes(n) ? w : 'soledad')).slice(1), donde = `${cat} ${lang} ${k} ${a} ${b[0]}`; if (deVerdad) assert.ok(r, donde + ': no está en el catálogo');
-    // el libro, con sus palabras de verdad: de ellas sale dónde se puede abrir
-    const l = { _slug: b[0], titulo: en ? 'En español' : b[1], titulo_en: en ? b[1] : 'In English', autor: b[2], frases: ['Uno.', 'Dos.', 'Tres.', 'Cuatro.'], frases_en: ['One.', 'Two.', 'Three.', 'Four.'], tarjeta_en: {}, colores: ['#112233', '#223344', '#334455', '#445566'], palabras: r ? r.palabras : pesa(b[5] || [1, 2, 3, 4]), palabras_en: r ? r.palabras_en : pesa(b[5] || [1, 2, 3, 4]) };
-    const [real] = armarCerrado({ puerta: k, animo: a, regalo: 'frase', en, kids }, l, j, NUEVE_42), i = real.interactive, mio = P.cerrado(q, a, b, D), suyas = i.action.buttons.map((x) => leerLugar(x.reply.id).hoja), mias = [...mio.matchAll(/data-accion="h(\d)"/g)].map((x) => +x[1]);
-    assert.equal(plano(mio), llano(i.body.text) + ' ' + i.action.buttons.map((x) => x.reply.title).join(' '), donde + ': no es lo que contesta el robot'); assert.deepEqual(mias, suyas, donde + ': no se abre en los mismos lugares'); assert.ok(mio.includes(`src="${i.header.image.link.replace(/&/g, '&amp;')}"`), donde + ': no es su imagen'); assert.equal(plano(P.unoPorLunes(b, D)), llano(yaLeToco(l, en, kids)));
-    for (const h of mias) { const [x] = await armarHoja({ hoja: h, regalo: 'frase', slug: b[0], en, kids }, l), y = x.interactive, hoja = P.suHoja(b, h, D), u = new URL(/href="([^"]+)/.exec(hoja)[1].replace(/&amp;/g, '&')), v = new URL(y.action.parameters.url); assert.equal(plano(hoja), llano(y.body.text) + ' ' + y.action.parameters.display_text, donde + ' ' + h); assert.ok(hoja.includes(`src="${y.header.image.link.replace(/&/g, '&amp;')}"`), donde + ' ' + h + ': no es su imagen'); assert.deepEqual([u.origin + u.pathname, ...['libro', 'hoja', 'lang'].map((n) => u.searchParams.get(n)), u.searchParams.get('de')], [v.origin + v.pathname, ...['libro', 'hoja', 'lang'].map((n) => v.searchParams.get(n)), 'sitio'], donde + ' ' + h + ': no lleva a la misma página'); if (en) assert.ok(!/[¿¡áéíóúñ]/.test((plano(hoja) + plano(mio)).replaceAll(b[2], '').replaceAll(b[1], '')), 'español en la página en inglés: ' + plano(hoja)); } }
-  const casa = JSON.parse(/id="tg-datos">([\s\S]*?)<\/script>/.exec(lee(PAG[cat + ' ' + lang]))[1]); assert.equal(casa.pregunta.k, S.calendario[0].puerta); assert.equal(casa.pregunta.q, S.puertas[casa.pregunta.k][0]); assert.ok(lee(PAG[cat + ' ' + lang]).includes(`https://app.triggui.com/lunes/${kids ? 'kids/' : ''}${casa.pregunta.k}.jpg`));
-  const APP = process.env.TRIGGUI_APP; if (!APP) continue;
-  assert.equal(lee(copia), readFileSync(join(APP, 'public', copia.replace('preguntas', 'puertas-sitio')), 'utf8'), copia + ' no es la de la app: node scripts/construye.mjs --preguntas <triggui-app>/public/puertas-sitio.json');
-  const x = vm.createContext({}); vm.runInContext(readFileSync(join(APP, 'apps-script/Triggui Puertas.js'), 'utf8') + ';this.def = puDefinicion_;', x);
-  for (const k of claves) { const d = x.def(k, version(k), lang, kids), mio = plano(P.pregunta({ k, q: S.puertas[k][0], t: S.puertas[k][1], e: S.puertas[k][2] }, D)); assert.equal(mio.replace(' ' + D.mas, ''), llano(en ? d.cuerpo.replace('Hi, {{1}}!', 'Hi!') : d.cuerpo.replace('{{1}}', 'Hola')) + ' ' + d.pie + ' ' + d.toques.join(' '), cat + ' ' + k + ': no es la plantilla'); assert.ok(existsSync(join(APP, 'public/lunes', kids ? 'kids' : '', k + '.jpg'))); }
-  for (const l of Object.values(S.libros)) for (const b of l) assert.ok(existsSync(join(APP, 'public', b[4])) && existsSync(join(APP, 'public', kids ? 'kids' : '', 't', b[0], en ? 'en/index.html' : 'index.html')), b[0] + ': sin imagen o sin página');
+  const en = lang === 'en', kids = cat === 'kids', D = TEXTOS[cat][lang].demo, L = M[cat][lang], casa = lee(PAG[cat + ' ' + lang]), datos = JSON.parse(/id="tg-datos">([\s\S]*?)<\/script>/.exec(casa)[1]); assert.equal(L.length, 12); assert.deepEqual(datos.paginas, L); assert.ok(casa.includes(P.mensaje(L[0], D)), 'el mensaje de la portada');
+  for (const b of L) { const donde = `${cat} ${lang} ${b.s}`, [real] = armarPagina({ en, kids }, { _slug: b.s }), i = real.interactive, mio = P.mensaje(b, D); assert.equal(plano(mio), `${i.body.text} ${D.pie} ${i.action.parameters.display_text}`, donde); assert.equal(sinAmp(/<img src="([^"]+)"/.exec(mio)[1]), i.header.image.link, donde); assert.ok(!plano(mio).includes(b.t), donde + ': el mensaje no dice cuál es');
+    const x = P.libro(b, { ...D, portada: 'Portada de' }), hojas = [...x.matchAll(/<section class="tl-p" style="--f:(#\w{6});--t:(#\w{6});z-index:(\d)"><i aria-hidden="true">([^<]+)<\/i><p class="(\w*)">([\s\S]*?)<\/p><b aria-hidden="true">(\d)<\/b><\/section>/g)]; assert.equal(hojas.length, b.p.length, donde); assert.equal((x.match(/tl-paso/g) || []).length, b.p.length + 1);
+    hojas.forEach((h, n) => { assert.equal(h[6].replace(/<\/?mark>/g, '*'), b.p[n].replace(/&/g, '&amp;'), donde); assert.deepEqual([h[4], +h[7]], [b.d[n], n + 1]); if (dibuja) assert.deepEqual([h[1], h[2]], dibuja.acomoda(b.c[dibuja.orden(b.c, 1, b.p.length)[n]]), donde + ': su color'); });
+    const fin = x.slice(x.indexOf('tl-fin')); assert.ok(fin.includes(b.i) && plano(fin).includes(b.t) && fin.includes('href="#form"') && fin.includes('class="tl-otro"'), donde + ': la portada, al final'); assert.ok(!x.slice(0, x.indexOf('tl-fin')).includes(b.t), donde + ': antes no se dice cuál es'); assert.ok(/<mark>/.test(fin), donde + ': la frase del final va marcada'); }
+  if (ctx) { const d = ctx.def.filter((y) => y.cat === cat && y.idioma === lang && y.uso === 'pagina')[0]; assert.ok(d, 'la plantilla del lunes'); assert.deepEqual([d.cuerpo, d.pie, d.toque], [D.dice, D.pie, D.boton], `${cat} ${lang}: no es la plantilla`); }
 }
-ok('la pregunta de la portada y la de Kids, y sus respuestas, son palabra por palabra las de WhatsApp' + (process.env.TRIGGUI_APP ? '' : ' (sin TRIGGUI_APP no se comparó con la app)'));
+if (APP) assert.deepEqual(M, muestra(join(APP, 'public')), 'muestra.json no es la de la app: node scripts/construye.mjs --paginas <triggui-app>/public');
+ok('el teléfono dice, palabra por palabra, lo del WhatsApp del lunes, y abre cada libro con las páginas y los colores de la app' + (APP ? '' : ' (sin TRIGGUI_APP no se comparó con la app)') + (dibuja ? '' : ' (sin npm install no se compararon los colores)'));
 
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) { const T = TEXTOS[cat][lang], q = pideSuLibro(T.wa_texto); assert.deepEqual([q.lang, q.kids], [lang, cat === 'kids'], `«${T.wa_texto}» no se entiende en WhatsApp`); assert.ok(lee(PAG[cat + ' ' + lang]).includes(WHATSAPP.liga + '?text=' + encodeURIComponent(T.wa_texto))); }
 ok('«Quiero mi libro», «I want my book», «Queremos un cuento» y «We want a story» se contestan solos en WhatsApp');

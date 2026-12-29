@@ -35,11 +35,11 @@ const MARCA = {   // la noche del sitio, y en Kids la suya; la letra es la más 
 // Lo que se lee junto al botón. En inglés dice también lo que llega: el producto de Stripe solo está en español, y si allá cambia lo que dice, aquí también.
 const NOTA = {
   es: { todos: 'El cobro sale a nombre de Trestme, la empresa de Triggui. Lo cancelas cuando quieras en «Mi plan».' },
-  en: { basico: 'A book every Monday in your inbox, with the question of the week, its card, its melody and its video. It arrives closed: open it anywhere and see which page is yours. And Your Spiral, where the ones you like stay. ',
-    completo: 'Two books a week in your inbox, Monday and Thursday. They arrive closed: open them anywhere and see which page is yours. And every Monday, on WhatsApp, a question and a book for how you show up, at the phone you enter here (to stop, text STOP). ',
+  en: { basico: 'A book every Monday in your inbox, already open: turn the page and it goes on. With its card, its melody and its video. And Your Spiral, where the ones you like stay. ',
+    completo: 'Two books a week in your inbox, Monday and Thursday, already open. And every Monday, on WhatsApp, another one, at the phone you enter here (to stop, text STOP). ',
     anual: 'Everything in Complete for a year, with two months free. WhatsApp goes to the phone you enter here (to stop, text STOP). ',
-    kids: { basico: 'A story every Monday in your inbox, with a question to ask out loud, its card and its melody. It arrives closed: open it anywhere and see which page is yours. And your family\'s Spiral, where the ones you like most stay. ',
-      completo: 'Two stories a week in your inbox, Monday and Thursday. They arrive closed: open them anywhere and see which page is yours. And every Monday, on WhatsApp, a question to ask out loud and a story for how you show up, at the phone you enter here (to stop, text STOP). ' },
+    kids: { basico: 'A story every Monday in your inbox, already open: turn the page and it goes on. With its card and its melody. And your family\'s Spiral, where the ones you like most stay. ',
+      completo: 'Two stories a week in your inbox, Monday and Thursday, already open. And every Monday, on WhatsApp, another one, at the phone you enter here (to stop, text STOP). ' },
     todos: 'The charge appears as Trestme, the company behind Triggui. Cancel whenever you like in My plan.' }
 };
 

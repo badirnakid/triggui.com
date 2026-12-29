@@ -501,32 +501,35 @@ await prueba('C477, el puente tardó: Meta repite, el Apps Script da la misma re
   assert.strictEqual(aMeta().length, 1, 'y no se manda dos veces');
 });
 
-// C849 · «Quiero mi libro» (opción A): la tarjeta de esta semana y el texto con sus ligas; sin hoja.
+// C849 y C1090 · «Quiero mi libro» y «Queremos un cuento»: el de esta semana, ya abierto. Un solo mensaje; sin hoja.
 const LIBRO_S = Object.assign({}, LIBRO_A, { _slug: 'libro-de-la-semana', titulo: 'La semana', titulo_en: 'The week', autor: 'Ana Autora' });
-const RUTA_S = 'https://app.triggui.com/t/libro-de-la-semana/';
-const TEXTO_ES = '📚 El libro de esta semana: *La semana*, de Ana Autora.\n' +
-  'La tarjeta: ' + RUTA_S + '?w=s&utm_content=quiero\n' +
-  'La melodía: ' + RUTA_S + 'pieza/?w=s&utm_content=quiero\n' +
-  'El video: ' + RUTA_S + 'video/?w=s&utm_content=quiero\n\n' +
-  '¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form\n' +
-  'Para niños: https://triggui.com/kids/?utm_source=whatsapp&utm_medium=quiero';
+const HOJA = (slug, p, mas = '') => 'https://triggui.com/api/hoja?b=' + slug + '&p=' + p + mas + '&v=2';
+const APP_EN = (slug, p, { en, kids, de = 'pagina' } = {}) => 'https://app.triggui.com/' + (kids ? 'kids/' : '') + '?libro=' + slug + '&hoja=' + p + '&de=whatsapp&lang=' + (en ? 'en' : 'es') + '&utm_source=whatsapp&utm_medium=sala&utm_content=' + de;
+// Lo que dice cada versión: [idioma y catálogo, el mensaje, el botón, el pie de quien lo pide, lo que pide].
+const VERSIONES = [
+  [{ en: false, kids: false }, 'Te abrí un libro.', 'Pasa la página', '28 días gratis en tu correo: triggui.com', 'Quiero mi libro'],
+  [{ en: true, kids: false }, 'I opened a book for you.', 'Turn the page', 'Free for 28 days in your email: triggui.com/en', 'I want my book'],
+  [{ en: false, kids: true }, 'Te abrí un cuento.', 'Pasa la página', '28 días gratis en tu correo: triggui.com/kids', 'Queremos un cuento'],
+  [{ en: true, kids: true }, 'I opened a story for you.', 'Turn the page', 'Free for 28 days in your email: triggui.com/en/kids', 'We want a story']
+];
 
-await prueba('C849, «Quiero mi libro»: la tarjeta del primer libro del correo y botones para seguir, uno con el de niños; la hoja no se toca', async () => {
-  catalogoA = [LIBRO_S, LIBRO_A];
-  assert.strictEqual((await post(texto('Quiero mi libro'))).status, 200);
-  const [tarjeta, sigue] = aMeta();
-  assert.deepStrictEqual(tarjeta.image, { link: RUTA_S + 'tarjeta.png', caption: '🌓 Segunda frase.' });
-  assert.strictEqual(sigue.interactive.body.text, '📚 El libro de esta semana: *La semana*, de Ana Autora.\n\n¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form');
-  assert.deepStrictEqual(botonesDe(sigue).map((b) => b[0]), ['tg2|melodia|a|libro-de-la-semana|es|0|0|t|q', 'tg2|video|a|libro-de-la-semana|es|0|0|t|q', 'tg2|tarjeta|k|cuento-de-prueba|es|0|0||q']);
-  assert.strictEqual(botonesDe(sigue)[2][1], '🧸 Uno para niños');
-  assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '2' }], 'solo suma dos respuestas al mes, sin decir de quién');
-  limpiar(); catalogoA = [LIBRO_S];
-  await post(deChat('tg2|melodia|a|libro-de-la-semana|es|0|0|t|q'));
-  assert.ok(aMeta()[0].interactive.action.parameters.url.endsWith('?w=s&utm_content=quiero'), 'se mide como «quiero»');
-  assert.strictEqual(alPuente().length, 0, 'y sus toques tampoco se anotan');
-  limpiar(); catalogoA = [LIBRO_S]; metaNo = (m) => m.type === 'interactive';
-  await post(texto('Quiero mi libro'));
-  assert.strictEqual(aMeta()[2].text.body, TEXTO_ES, 'si Meta no acepta los botones, el texto con todas las ligas');
+await prueba('C1090, «Quiero mi libro»: un solo mensaje, su primera página y un botón que cae ahí; no dice cuál libro es; en los dos idiomas y en Kids', async () => {
+  for (const [v, dice, boton, pie, pide] of VERSIONES) {
+    limpiar(); catalogoA = [LIBRO_S, LIBRO_A]; await post(texto(pide)); const m = aMeta(), slug = v.kids ? 'cuento-de-prueba' : 'libro-de-la-semana'; assert.strictEqual(m.length, 1, pide); const i = m[0].interactive;
+    assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.header.image.link, HOJA(slug, 2, (v.en ? '&i=en' : '') + (v.kids ? '&k=1' : ''))); assert.strictEqual(i.body.text, dice); assert.deepStrictEqual(i.footer, { text: pie }); assert.ok([...pie].length <= 60 && [...boton].length <= 20);
+    assert.deepStrictEqual(i.action.parameters, { display_text: boton, url: APP_EN(slug, 2, { ...v, de: 'quiero' }) }); assert.ok(!/La semana|The week|Ana Autora/.test(JSON.stringify(m)), 'el título se descubre al final');
+    assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '1' }], 'solo suma una respuesta al mes, sin decir de quién');
+  }
+});
+await prueba('C1090, si Meta no acepta la imagen, el mismo botón sin ella; si no acepta el botón, la liga escrita', async () => {
+  catalogoA = [LIBRO_S]; metaNo = (m) => m.type === 'interactive' && !!m.interactive.header; await post(texto('Quiero mi libro')); let m = aMeta(); assert.strictEqual(m.length, 2); assert.ok(!m[1].interactive.header && m[1].interactive.type === 'cta_url' && m[1].interactive.footer);
+  limpiar(); catalogoA = [LIBRO_S]; metaNo = (m) => m.type === 'interactive'; await post(texto('Quiero mi libro')); m = aMeta().pop(); assert.strictEqual(m.type, 'text'); assert.strictEqual(m.text.body, 'Te abrí un libro.\n' + APP_EN('libro-de-la-semana', 2, { de: 'quiero' }));
+});
+await prueba('C1090, los botones de los mensajes de antes siguen contestando: «Al principio», «Casi al final», «Uno para niños» y «Uno para mí»', async () => {
+  catalogoA = [LIBRO_S]; const c = deChat('tp2|4|quiero|libro-de-la-semana', 'wamid.DONDE'); await post(c); await post(c); let m = aMeta(); assert.strictEqual(m.length, 1, 'una sola vez'); assert.strictEqual(m[0].interactive.body.text, 'Te abrí un libro.');
+  limpiar(); catalogoA = [LIBRO_S]; await post(deChat('tg2|tarjeta|k|cuento-de-prueba|es|0|0||q')); m = aMeta(); assert.strictEqual(m.length, 1); assert.strictEqual(m[0].interactive.body.text, 'Te abrí un cuento.'); assert.strictEqual(m[0].interactive.header.image.link, HOJA('cuento-de-prueba', 2, '&k=1'));
+  limpiar(); catalogoA = [LIBRO_S]; await post(deChat('tg2|tarjeta|a|libro-de-la-semana|en|0|0||q')); assert.strictEqual(aMeta()[0].interactive.body.text, 'I opened a book for you.');
+  limpiar(); catalogoA = [LIBRO_S]; await post(deChat('tg2|melodia|a|libro-de-la-semana|es|0|0|t|q')); assert.ok(aMeta()[0].interactive.action.parameters.url.endsWith('?w=s&utm_content=quiero'), 'se mide como «quiero»'); assert.strictEqual(alPuente().length, 0, 'y sus toques no se anotan');
 });
 
 await prueba('C849, las frases que la piden y las que no', async () => {
@@ -545,60 +548,6 @@ await prueba('C849, las frases que la piden y las que no', async () => {
   assert.strictEqual(aMeta().length, 0, 'una frase distinta le llega a Badir');
 });
 
-await prueba('C849, en inglés: la tarjeta en inglés con su frase y el texto con las ligas en inglés', async () => {
-  catalogoA = [LIBRO_S];
-  await post(texto('I want my book'));
-  assert.deepStrictEqual(aMeta()[0].image, { link: RUTA_S + 'tarjeta_en.png', caption: 'Second phrase.' });
-  assert.strictEqual(aMeta()[1].interactive.body.text, '📚 This week\'s book: *The week*, by Ana Autora.\n\nWant the next ones? Free for 28 days in your email: https://triggui.com/en/?utm_source=whatsapp&utm_medium=quiero#form');
-  assert.strictEqual(botonesDe(aMeta()[1])[2][1], '🧸 One for kids');
-});
-
-// C1068: con un libro completo (sus cuatro palabras, líneas y colores), «Quiero mi libro» llega cerrado y pregunta dónde abrirlo, como los lunes.
-const CERRADO = { palabras: ['calma', 'rumbo', 'pausa', 'luz'], palabras_en: ['calm', 'course', 'pause', 'light'], frases: ['🗺️ Línea uno.', '🌓 Línea dos.', '✋ Línea tres.', '🌱 Línea cuatro.'], frases_en: ['🗺️ Line one.', '🌓 Line two.', '✋ Line three.', '🌱 Line four.'], colores: ['#112233', '#223344', '#334455', '#445566'] };
-const LIBRO_C = Object.assign({}, LIBRO_S, CERRADO, { _slug: 'libro-cerrado', titulo: 'El cerrado', titulo_en: 'The closed one' }), CUENTO_C = Object.assign({}, LIBRO_K, CERRADO, { _slug: 'cuento-cerrado', titulo: 'El cuento', titulo_en: 'The story', tarjeta_en: { titulo: 'x' }, autor: 'Eva' });
-await prueba('C1068, «Quiero mi libro»: llega cerrado, pregunta dónde abrirlo y dice cómo llegan los que siguen; al tocar, su página y con qué seguir', async () => {
-  catalogoA = [LIBRO_C, LIBRO_A]; await post(texto('Quiero mi libro')); let m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje'); let i = m[0].interactive;
-  assert.strictEqual(i.header.image.link, 'https://triggui.com/api/hoja?b=libro-cerrado&p=0&c=1'); assert.strictEqual(i.body.text, '📚 Aquí está el libro de esta semana, todavía cerrado.\n\n*¿Dónde lo abro?*'); assert.deepStrictEqual(i.footer, { text: '28 días gratis en tu correo: triggui.com' });
-  assert.deepStrictEqual(botonesDe(m[0]), [['tp2|1|quiero|libro-cerrado', 'Al principio'], ['tp2|2|quiero|libro-cerrado', 'A la mitad'], ['tp2|4|quiero|libro-cerrado', 'Casi al final']]); assert.deepStrictEqual(alPuente().map(({ tipo, n, tel }) => [tipo, n, tel]), [['cuenta', '1', undefined]], 'solo suma una respuesta');
-  limpiar(); catalogoA = [LIBRO_C, LIBRO_A]; const c = deChat('tp2|2|quiero|libro-cerrado', 'wamid.DONDE'); await post(c); await post(c); m = aMeta(); assert.strictEqual(m.length, 2, 'su página y con qué seguir, una sola vez'); i = m[0].interactive; assert.strictEqual(i.header.image.link, 'https://triggui.com/api/hoja?b=libro-cerrado&p=2');
-  assert.strictEqual(i.body.text, 'Te tocó esta página de *El cerrado*, de Ana Autora.\n\nSi te acordaste de alguien, mándasela.'); assert.strictEqual(i.action.parameters.display_text, '📖 Abrir mi libro'); assert.ok(i.action.parameters.url.startsWith('https://app.triggui.com/?libro=libro-cerrado&hoja=2&de=whatsapp&lang=es'));
-  assert.strictEqual(m[1].interactive.body.text, '¿Quieres los que siguen? 28 días gratis en tu correo: https://triggui.com/?utm_source=whatsapp&utm_medium=quiero#form\n\nY hoy, ¿con qué sigues?'); assert.deepStrictEqual(botonesDe(m[1]).map((b) => b[0]), ['tg2|melodia|a|libro-cerrado|es|0|0|t|q', 'tg2|video|a|libro-cerrado|es|0|0|t|q', 'tg2|tarjeta|k|cuento-de-prueba|es|0|0||q']);
-  assert.deepStrictEqual(alPuente().map(({ tipo, n, tel }) => [tipo, n, tel]), [['cuenta', '2', undefined]], 'de quien lo pide no se anota nada');
-});
-await prueba('C1068, en inglés, en Kids y el de la otra lista: cada quien con sus palabras, y caben en Meta', async () => {
-  catalogoA = [LIBRO_C, LIBRO_A]; await post(texto('I want my book')); let m = aMeta(); assert.strictEqual(m[0].interactive.body.text, '📚 This week\'s book is here, still closed.\n\n*Where should I open it?*'); assert.deepStrictEqual(botonesDe(m[0])[1], ['tp2|2|quiero|libro-cerrado|en', 'In the middle']);
-  limpiar(); catalogoA = [LIBRO_C]; await post(deChat('tp2|4|quiero|libro-cerrado|en')); m = aMeta(); assert.ok(m[0].interactive.header.image.link.endsWith('p=4&i=en') && m[0].interactive.body.text.startsWith('You got this page of *The closed one*, by Ana Autora.')); assert.strictEqual(m[1].interactive.body.text, 'Want the next ones? Free for 28 days in your email: https://triggui.com/en/?utm_source=whatsapp&utm_medium=quiero#form\n\nAnd today, what comes next?');
-  limpiar(); catalogoA = [LIBRO_C]; catalogoCuentos = [CUENTO_C]; await post(deChat('tg2|tarjeta|k|cuento-cerrado|es|0|0||q')); m = aMeta(); assert.strictEqual(m.length, 1); assert.strictEqual(m[0].interactive.body.text, '🧸 Aquí está el cuento de esta semana, todavía cerrado.\n\n*¿Dónde lo abrimos?*'); assert.strictEqual(botonesDe(m[0])[0][0], 'tp2|1|quiero|cuento-cerrado|k'); assert.ok(m[0].interactive.header.image.link.endsWith('p=0&k=1&c=1'));
-  limpiar(); catalogoA = [LIBRO_C]; catalogoCuentos = [CUENTO_C]; await post(deChat('tp2|1|quiero|cuento-cerrado|k')); m = aMeta(); assert.ok(m[0].interactive.body.text.startsWith('Les tocó esta página de *El cuento*, de Eva.')); assert.ok(/^¿Quieren los que siguen\?.+#form\n\nY hoy, ¿con qué siguen\?$/s.test(m[1].interactive.body.text)); assert.deepStrictEqual(botonesDe(m[1]).pop(), ['tg2|tarjeta|a|libro-cerrado|es|0|0||q', '📚 Uno para mí']);
-  for (const kids of [false, true]) for (const en of [false, true]) { const x = wa.armarCerrado({ regalo: 'quiero', en, kids }, kids ? CUENTO_C : LIBRO_C)[0].interactive; assert.ok([...x.footer.text].length <= 60 && x.action.buttons.length === 3, x.footer.text); assert.ok(x.footer.text.endsWith('triggui.com' + (en ? '/en' : '') + (kids ? '/kids' : ''))); for (const b of x.action.buttons) { assert.ok([...b.reply.title].length <= 20); assert.ok(wa.leerLugar(b.reply.id)); } }
-  assert.strictEqual(wa.armarCerrado({ regalo: 'frase', puerta: 'clima', animo: 1 }, LIBRO_C, PUERTAS)[0].interactive.footer, undefined, 'al que ya le llega los lunes no se le dice');
-});
-await prueba('C1068, si Meta no acepta la imagen, los mismos botones; si no acepta los botones, su tarjeta y las ligas, como antes', async () => {
-  catalogoA = [LIBRO_C]; metaNo = (m) => m.type === 'interactive' && !!m.interactive.header; await post(texto('Quiero mi libro')); let m = aMeta(); assert.strictEqual(m.length, 2); assert.ok(!m[1].interactive.header && botonesDe(m[1]).length === 3);
-  limpiar(); catalogoA = [LIBRO_C]; metaNo = (m) => m.type === 'interactive'; await post(texto('Quiero mi libro')); m = aMeta(); assert.ok(m.some((x) => x.type === 'image' && x.image.link.endsWith('/t/libro-cerrado/tarjeta.png')) && /28 días gratis/.test(m[m.length - 1].text.body));
-});
-
-await prueba('«Queremos un cuento», de la página de Kids: la tarjeta del primero de Kids, su melodía, el libro y uno para quien lo lee; con su liga de Kids', async () => {
-  catalogoA = [LIBRO_S];
-  await post(texto('Queremos un cuento'));
-  const [tarjeta, sigue] = aMeta();
-  assert.ok(/^https:\/\/app\.triggui\.com\/kids\/t\/cuento-de-prueba\/tarjeta\.png$/.test(tarjeta.image.link), tarjeta.image.link);
-  assert.ok(/^🧸 El cuento de esta semana: \*/.test(sigue.interactive.body.text) && /¿Quieren los que siguen\? 28 días gratis en tu correo: https:\/\/triggui\.com\/kids\/\?utm_source=whatsapp&utm_medium=quiero#form$/.test(sigue.interactive.body.text), sigue.interactive.body.text);
-  const b = botonesDe(sigue); assert.ok(b.every(([, t]) => [...t].length <= 20), 'hasta 20 letras'); assert.ok(!b.some(([c]) => /\|video\|/.test(c)), 'Kids no manda video');
-  assert.deepStrictEqual(b[b.length - 1], ['tg2|tarjeta|a|libro-de-la-semana|es|0|0||q', '📚 Uno para mí']);
-  assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '2' }], 'solo suma dos respuestas al mes, sin decir de quién');
-});
-
-await prueba('C849, dice solo lo que el libro trae, y sin sus páginas usa las mismas salidas que los botones', async () => {
-  const solo = Object.assign({}, LIBRO_S, { autor: '', _musica: { candidatos: [] }, _video: { candidatos: [] } });
-  let l = await wa.ligasDelLibro(solo, false);
-  assert.deepStrictEqual(l, { tarjeta: RUTA_S + '?w=s&utm_content=quiero', melodia: '', video: '' });
-  assert.strictEqual(wa.textoSuLibro(solo, false, l).split('\n\n')[0], '📚 El libro de esta semana: *La semana*.\nLa tarjeta: ' + RUTA_S + '?w=s&utm_content=quiero');
-  hayPaginas = false;
-  l = await wa.ligasDelLibro(LIBRO_S, false);
-  assert.deepStrictEqual(l, { tarjeta: RUTA_S + '?w=s&utm_content=quiero', melodia: RUTA_S + '?w=s&utm_content=quiero&p=1&m=0', video: 'https://youtu.be/vid1' });
-});
-
 await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el aviso: se contesta una vez', async () => {
   catalogoA = [];
   await post(texto('Quiero mi libro'));
@@ -607,7 +556,7 @@ await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el
   limpiar(); catalogoA = [LIBRO_S];
   const c = texto('Quiero mi libro', 'wamid.REPETIDO');
   await post(c); await post(c);
-  assert.strictEqual(aMeta().length, 2, 'la tarjeta y el texto, una sola vez');
+  assert.strictEqual(aMeta().length, 1, 'una sola vez');
 });
 
 // ─────────────── las puertas del lunes (C1030) ───────────────
@@ -615,53 +564,29 @@ const LIBRO_P = (slug, titulo) => ({ _slug: slug, titulo, autor: 'Autora', frase
 const PUERTA = (animo, puerta, regalo, slug, cual = 1) => ['tp1', animo, puerta, regalo, slug, cual].join('|');
 const URL_LIBRO = (slug) => 'https://app.triggui.com/t/' + slug + '/?w=s&utm_content=puerta';
 
-await prueba('la puerta: un toque, un libro, un botón, y ahí termina; lo primero que dice contesta a cómo llegó', async () => {
+await prueba('la puerta: un toque, y su libro ya está abierto: contesta a cómo llegó, con su primera página y un botón, y ahí termina', async () => {
   catalogoPuertas = [LIBRO_P('why-we-sleep', 'Why We Sleep')]; puenteResp = { ok: true, vez: 1, primero: 'why-we-sleep' };
   assert.strictEqual((await post(boton(PUERTA(1, 'clima', 'frase', 'why-we-sleep')))).status, 200);
-  const m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje');
-  assert.strictEqual(m[0].interactive.type, 'cta_url'); assert.strictEqual(m[0].interactive.header.image.link, 'https://app.triggui.com/t/why-we-sleep/og.jpg');
-  const n = [...PUERTAS.libros[1], ...PUERTAS.reserva[1]].find((x) => x[0] === 'why-we-sleep')[1], f = ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'][n];
-  assert.strictEqual(m[0].interactive.body.text, 'Con nubes se lee más rico.\n\n' + f + '\n\n*Why We Sleep*, de Autora');
-  assert.deepStrictEqual(m[0].interactive.action.parameters, { display_text: '📖 Quiero el libro', url: URL_LIBRO('why-we-sleep') });
+  const m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje'); const i = m[0].interactive;
+  assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.header.image.link, HOJA('why-we-sleep', 2)); assert.strictEqual(i.body.text, wa.ecoDe(PUERTAS.puertas.clima, 1) + ' Te abrí un libro.'); assert.strictEqual(i.footer, undefined, 'al que ya le llega los lunes no se le ofrece nada');
+  assert.deepStrictEqual(i.action.parameters, { display_text: 'Pasa la página', url: APP_EN('why-we-sleep', 2) }); assert.ok(!/Why We Sleep|Autora/.test(JSON.stringify(m)), 'el título se descubre al final');
   const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].animo, p[0].puerta, p[0].slug, p[0].cual], ['puerta', '5215511111111', 'wamid.T1', '1', 'clima', 'why-we-sleep', '1']); assert.ok(/^wamid\.IN/.test(p[0].toque));
 });
 
-await prueba('la puerta: si la frase de la imagen no va con ese ánimo, sale la imagen con otra de sus frases', async () => {
-  const suya = [...PUERTAS.libros[3], ...PUERTAS.reserva[3]].find((x) => x[2]); assert.ok(suya, 'hay al menos un libro con imagen propia'); catalogoPuertas = [LIBRO_P(suya[0], 'Su Libro')]; puenteResp = { ok: true, vez: 1 };
-  await post(boton(PUERTA(3, 'clima', 'frase', suya[0]))); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/lunes/libros/' + suya[0] + '.jpg'); assert.strictEqual(aMeta()[0].interactive.action.parameters.url, URL_LIBRO(suya[0]));
-});
-
-await prueba('la puerta: el regalo cambia de forma (melodía o reto de papel) y siempre acaba en un botón', async () => {
-  catalogoPuertas = [LIBRO_P('esencialismo', 'Esencialismo')]; puenteResp = { ok: true, vez: 1 };
-  await post(boton(PUERTA(2, 'clima', 'melodia', 'esencialismo'))); let m = aMeta()[0].interactive;
-  assert.strictEqual(m.header.image.link, 'https://app.triggui.com/t/esencialismo/pieza_og.jpg'); assert.strictEqual(m.action.parameters.url, 'https://app.triggui.com/t/esencialismo/pieza/?w=s&utm_content=puerta');
-  assert.ok(m.body.text.startsWith('Que el viento te pase la página.\n\nTu libro de hoy se oye primero.')); assert.ok(/🎧 \*C1\*\nA1\n\nAsí suena \*Esencialismo\*, de Autora\.$/.test(m.body.text));
-  limpiar(); catalogoPuertas = [LIBRO_P('esencialismo', 'Esencialismo')]; puenteResp = { ok: true, vez: 1 };
-  await post(boton(PUERTA(2, 'clima', 'reto', 'esencialismo'))); m = aMeta(); assert.strictEqual(m.length, 1);
-  assert.ok(/toma el libro que tengas más cerca, ábrelo donde caiga y lee una sola línea/.test(m[0].interactive.body.text)); assert.strictEqual(m[0].interactive.header, undefined); assert.strictEqual(m[0].interactive.action.parameters.url, URL_LIBRO('esencialismo'));
-  limpiar(); const mudo = LIBRO_P('esencialismo', 'Esencialismo'); mudo._musica = null; catalogoPuertas = [mudo]; puenteResp = { ok: true, vez: 1 };
-  await post(boton(PUERTA(2, 'clima', 'melodia', 'esencialismo'))); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/t/esencialismo/og.jpg', 'sin melodía, su frase');
-});
-
-await prueba('la puerta: todas caben en lo que pide Meta, con cualquier regalo', async () => {
-  for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) {
-    limpiar(); const libro = LIBRO_P('l', 'T'.repeat(120)); libro.frases = libro.frases.map(() => 'x'.repeat(400)); const [a, b] = await wa.armarPuerta({ animo, puerta: k, regalo, slug: 'l', cual: 1 }, libro, PUERTAS);
-    assert.ok(a.interactive.body.text.length <= 1024 && [...a.interactive.action.parameters.display_text].length <= 20); assert.ok(a.interactive.body.text.startsWith(PUERTAS.puertas[k].ecos[animo - 1])); assert.ok(b);
-  }
-});
-
-await prueba('la puerta: al segundo toque se le recuerda su libro; al tercero, nada; un aviso repetido no manda dos', async () => {
+await prueba('la puerta: al segundo toque se le recuerda que ya está abierto, sin decir cuál es; al tercero, nada; un aviso repetido no manda dos', async () => {
   catalogoPuertas = [LIBRO_P('why-we-sleep', 'Why We Sleep'), LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 2, primero: 'why-we-sleep' };
-  await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.deepStrictEqual(aMeta().map((m) => m.text.body), ['Uno por lunes: hoy te encontró *Why We Sleep*, de Autora.\n\nEl próximo hay otra pregunta.']);
+  await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.deepStrictEqual(aMeta().map((m) => m.text.body), ['Uno por lunes: el de hoy ya está abierto, aquí arriba.\n\nEl próximo lunes te abro otro.']);
+  for (const [cola, dice] of [['|en', "One per Monday: today's is already open, right above.\n\nNext Monday I'll open another one."], ['|k', 'Uno por lunes: el de hoy ya está abierto, aquí arriba.\n\nEl próximo lunes les abro otro.']]) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 2, primero: 'grit' }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit') + cola)); assert.deepStrictEqual(aMeta().map((m) => m.text.body), [dice]); }
   for (const r of [{ ok: true, vez: 3, primero: 'why-we-sleep' }, { ok: true, repetido: true, vez: 1 }, { ok: true, tope: true }]) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = r; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta().length, 0, JSON.stringify(r)); }
   limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; const c = boton(PUERTA(3, 'clima', 'frase', 'grit'), 'wamid.MISMO'); await post(c); await post(c); assert.strictEqual(aMeta().length, 1);
 });
 
-await prueba('la puerta: si la hoja tarda, si falta puertas.json, si el libro ya no está o si Meta no quiere la imagen, su libro sale igual', async () => {
+await prueba('la puerta: si la hoja tarda, si falta puertas.json, si el libro ya no está o si Meta no quiere la imagen, su página sale igual', async () => {
   catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteLento = true; await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); assert.strictEqual(aMeta().length, 1, 'sin la hoja, su libro y ninguna Espiral a medias');
-  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puertasResp = null; puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta()[0].interactive.body.text, 'Frase cero.\n\n*Grit*, de Autora');
-  limpiar(); puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'ya-no-existe'))); assert.ok(/\*Libro de prueba\*, de Ana Autora/.test(aMeta()[0].interactive.body.text), 'el de la semana');
-  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; metaNo = (m) => m.type === 'interactive'; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); const t = aMeta().pop(); assert.strictEqual(t.type, 'text'); assert.ok(t.text.body.endsWith(URL_LIBRO('grit')));
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puertasResp = null; puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta()[0].interactive.body.text, 'Te abrí un libro.');
+  limpiar(); puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'ya-no-existe'))); assert.strictEqual(aMeta()[0].interactive.header.image.link, HOJA(LIBRO_A._slug, 2), 'el de la semana');
+  limpiar(); puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(3, 'clima', 'frase', 'ya-no-existe') + '|k')); assert.strictEqual(aMeta()[0].interactive.header.image.link, HOJA('cuento-de-prueba', 2, '&k=1'), 'en Kids, el cuento de la semana, no el libro de adultos');
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; metaNo = (m) => m.type === 'interactive'; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); const t = aMeta().pop(); assert.strictEqual(t.type, 'text'); assert.ok(t.text.body.endsWith(APP_EN('grit', 2)));
 });
 
 await prueba('la Espiral: el cuarto lunes, su camino con sus libros; la invitación solo a quien no paga', async () => {
@@ -679,25 +604,6 @@ await prueba('la Espiral: el cuarto lunes, su camino con sus libros; la invitaci
 const LIBRO_I = (slug, titulo, titulo_en) => ({ ...LIBRO_P(slug, titulo), titulo_en, frases_en: ['Line zero.', 'Line one.', 'Line two.', 'Line three.'], tarjeta_en: { titulo: 'x' } });
 const PUERTA_I = (...a) => PUERTA(...a) + '|en', ESP = /[¿¡áéíóúñ]|Tu libro|Hoy el reto|Quiero|Uno por|lunes, y/;
 
-if (PUERTAS.en) await prueba('la puerta en inglés: su libro, su frase, su imagen y su página en inglés; la melodía y el reto, también', async () => {
-  const I = PUERTAS.puertas.clima.en, de = (s) => [...PUERTAS.en.libros[2], ...PUERTAS.en.reserva[2]].find((x) => x[0] === s), L = ['Line zero.', 'Line one.', 'Line two.', 'Line three.'];
-  const pon = () => { limpiar(); catalogoPuertas = [LIBRO_I('esencialismo', 'Esencialismo', 'Essentialism'), LIBRO_I('conciencia', 'Conciencia', 'Awareness')]; puenteResp = { ok: true, vez: 1 }; };
-  pon(); await post(boton(PUERTA_I(2, 'clima', 'frase', 'esencialismo'))); let m = aMeta(); assert.strictEqual(m.length, 1); m = m[0].interactive; assert.ok(de('esencialismo')[2]);
-  assert.strictEqual(m.header.image.link, 'https://app.triggui.com/lunes/libros/en/esencialismo.jpg'); assert.strictEqual(m.body.text, I.ecos[1] + '\n\n' + L[de('esencialismo')[1]] + '\n\n*Essentialism*, by Autora'); assert.deepStrictEqual(m.action.parameters, { display_text: '📖 I want the book', url: 'https://app.triggui.com/t/esencialismo/en/?w=s&utm_content=puerta' });
-  assert.deepStrictEqual([alPuente()[0].puerta, alPuente()[0].slug, alPuente()[0].animo], ['clima', 'esencialismo', '2'], 'se anota igual');
-  pon(); await post(boton(PUERTA_I(2, 'clima', 'frase', 'conciencia'))); assert.ok(!de('conciencia')[2]); assert.strictEqual(aMeta()[0].interactive.header.image.link, 'https://app.triggui.com/t/conciencia/og_en.jpg');
-  pon(); await post(boton(PUERTA_I(2, 'clima', 'melodia', 'conciencia'))); m = aMeta()[0].interactive; assert.strictEqual(m.body.text, I.ecos[1] + '\n\nToday you hear your book first.\n\n🎧 *C1*\nA1\n\nThis is how it sounds: *Awareness*, by Autora.'); assert.strictEqual(m.action.parameters.display_text, '🎧 Hear my book');
-  pon(); await post(boton(PUERTA_I(2, 'clima', 'reto', 'conciencia'))); m = aMeta()[0].interactive; assert.ok(/^.+\n\nToday the challenge is on paper: take the book closest to you/.test(m.body.text) && !ESP.test(m.body.text), m.body.text);
-  pon(); puenteResp = { ok: true, vez: 2, primero: 'conciencia' }; await post(boton(PUERTA_I(2, 'clima', 'frase', 'esencialismo'))); assert.deepStrictEqual(aMeta().map((x) => x.text.body), ["One per Monday: today's is *Awareness*, by Autora.\n\nNext Monday, another question."]);
-});
-
-if (PUERTAS.en) await prueba('la puerta en inglés: todas caben en lo que pide Meta, con cualquier regalo, y ninguna dice nada en español', async () => {
-  for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) {
-    limpiar(); const libro = LIBRO_I('l', 'Título', 'T'.repeat(120)); libro.frases_en = libro.frases_en.map(() => 'x'.repeat(400)); const formas = await wa.armarPuerta({ animo, puerta: k, regalo, slug: 'l', cual: 1, en: true }, libro, PUERTAS); assert.ok(formas.length >= 2);
-    for (const x of formas) { const t = x.text ? x.text.body : x.interactive.body.text, u = x.text ? '' : x.interactive.action.parameters.display_text; assert.ok(t.length <= (x.text ? 4096 : 1024) && [...u].length <= 20); assert.ok(t.startsWith(PUERTAS.puertas[k].en.ecos[animo - 1]) && !ESP.test(t + u), t + u); }
-  }
-});
-
 if (PUERTAS.en) await prueba('la Espiral en inglés: sus cuatro lunes, su dibujo y la invitación, a los planes en inglés', async () => {
   const camino = [{ a: '1', p: 'clima', s: 'grit' }, { a: '2', p: 'clima', s: 'esencialismo' }, { a: '2', p: 'no-existe', s: 'ya-no-existe' }, { a: '3', p: 'clima', s: 'grit' }], libros = () => [LIBRO_I('esencialismo', 'Esencialismo', 'Essentialism'), LIBRO_I('grit', 'Grit', 'Grit')];
   limpiar(); catalogoPuertas = libros(); puenteResp = { ok: true, vez: 1, camino, miembro: false, nombre: 'Bob' }; await post(boton(PUERTA_I(3, 'clima', 'frase', 'grit', 4))); let m = aMeta(); assert.strictEqual(m.length, 3);
@@ -710,29 +616,6 @@ if (PUERTAS.en) await prueba('la Espiral en inglés: sus cuatro lunes, su dibujo
 const CUENTO = (slug, titulo, titulo_en) => ({ ...LIBRO_I(slug, titulo, titulo_en), autor: 'Cuentista', _video: { candidatos: [] } });
 const PUERTA_K = (en, ...a) => PUERTA(...a) + (en ? '|en' : '') + '|k', TUTEO = /\b(te|tu|tus|Toma|Quiero|quieres|llegaste|llegas\?)\b/;
 
-if (PUERTAS.kids) await prueba('la puerta en Kids: su cuento, su frase, su imagen y su página de Kids; habla de ustedes, en los dos idiomas', async () => {
-  for (const en of [false, true]) {
-    const I = en ? PUERTAS.puertas.clima.kids.en : PUERTAS.puertas.clima.kids, listas = en ? PUERTAS.kids.en : PUERTAS.kids, n = [...listas.libros[2], ...listas.reserva[2]].find((x) => x[0] === 'nadarin')[1], L = en ? ['Line zero.', 'Line one.', 'Line two.', 'Line three.'] : ['Frase cero.', 'Frase uno.', 'Frase dos.', 'Frase tres.'];
-    const pon = () => { limpiar(); catalogoCuentos = [CUENTO('nadarin', 'Nadarín', 'Swimmy'), CUENTO('olivia', 'Olivia', 'Olivia')]; catalogoPuertas = [LIBRO_I('nadarin', 'NO ES ESTE', 'NOT THIS ONE')]; puenteResp = { ok: true, vez: 1 }; }, toca = (...a) => post(boton(PUERTA_K(en, ...a)));
-    const de = en ? '*Swimmy*, by Cuentista' : '*Nadarín*, de Cuentista', pagina = 'https://app.triggui.com/kids/t/nadarin/' + (en ? 'en/' : '') + '?w=s&utm_content=puerta';
-    pon(); await toca(2, 'clima', 'frase', 'nadarin'); let m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje'); m = m[0].interactive;
-    assert.strictEqual(m.header.image.link, 'https://app.triggui.com/kids/t/nadarin/' + (en ? 'og_en.jpg' : 'og.jpg')); assert.strictEqual(m.body.text, I.ecos[1] + '\n\n' + L[n] + '\n\n' + de); assert.deepStrictEqual(m.action.parameters, { display_text: en ? '📖 We want the book' : '📖 Queremos el libro', url: pagina });
-    assert.deepStrictEqual([alPuente()[0].tipo, alPuente()[0].puerta, alPuente()[0].slug, alPuente()[0].animo], ['puerta', 'clima', 'nadarin', '2'], 'se anota igual');
-    pon(); await toca(2, 'clima', 'melodia', 'nadarin'); m = aMeta()[0].interactive; assert.strictEqual(m.header.image.link, 'https://app.triggui.com/kids/t/nadarin/pieza_og.jpg'); assert.deepStrictEqual(m.action.parameters, { display_text: en ? '🎧 Hear it together' : '🎧 Oírlo juntos', url: 'https://app.triggui.com/kids/t/nadarin/pieza/?w=s&utm_content=puerta' });
-    assert.strictEqual(m.body.text, I.ecos[1] + '\n\n' + (en ? "Today's story starts with its music." : 'El cuento de hoy se oye primero.') + '\n\n🎧 *C1*\nA1\n\n' + (en ? 'This is how it sounds: ' : 'Así suena ') + de + '.');
-    pon(); await toca(2, 'clima', 'reto', 'nadarin'); m = aMeta()[0].interactive; assert.ok((en ? /take the story closest to you, open it anywhere and read one line out loud/ : /tomen el cuento que tengan más cerca, ábranlo donde caiga y lean una sola línea en voz alta/).test(m.body.text)); assert.strictEqual(m.action.parameters.url, pagina); assert.ok(!(en ? ESP : TUTEO).test(m.body.text.slice(I.ecos[1].length)), m.body.text);   // lo primero se le dice al niño, de tú
-    pon(); puenteResp = { ok: true, vez: 2, primero: 'olivia' }; await toca(2, 'clima', 'frase', 'nadarin'); assert.deepStrictEqual(aMeta().map((x) => x.text.body), [en ? "One per Monday: today's is *Olivia*, by Cuentista.\n\nNext Monday, another question." : 'Uno por lunes: hoy los encontró *Olivia*, de Cuentista.\n\nEl próximo hay otra pregunta.']);
-    limpiar(); puenteResp = { ok: true, vez: 1 }; await toca(2, 'clima', 'frase', 'ya-no-existe'); assert.ok(aMeta()[0].interactive.body.text.includes('*Cuento*') && aMeta()[0].interactive.action.parameters.url.startsWith('https://app.triggui.com/kids/t/cuento-de-prueba/'), 'si ya no está, el cuento de la semana, no el libro de adultos');
-  }
-});
-
-if (PUERTAS.kids) await prueba('la puerta en Kids: todas caben en lo que pide Meta, con cualquier regalo, y cada una en su idioma', async () => {
-  for (const en of [false, true]) for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) {
-    limpiar(); const libro = CUENTO('l', 'T'.repeat(120), 'T'.repeat(120)); libro.frases = libro.frases_en = ['x', 'x', 'x', 'x'].map(() => 'x'.repeat(400)); const formas = await wa.armarPuerta({ animo, puerta: k, regalo, slug: 'l', cual: 1, en, kids: true }, libro, PUERTAS), K = PUERTAS.puertas[k].kids; assert.ok(formas.length >= 2);
-    for (const x of formas) { const t = x.text ? x.text.body : x.interactive.body.text, u = x.text ? '' : x.interactive.action.parameters.display_text, eco = (en ? K.en : K).ecos[animo - 1]; assert.ok(t.length <= (x.text ? 4096 : 1024) && [...u].length <= 20); assert.ok(t.startsWith(eco)); assert.ok(!(en ? ESP : TUTEO).test(t.slice(eco.length) + u), t + u); }
-  }
-});
-
 if (PUERTAS.kids) await prueba('la Espiral de Kids: sus cuatro lunes con sus cuentos, su dibujo y la invitación a los planes de Kids; si antes recibía la de adultos, su libro también sale', async () => {
   const camino = [{ a: '1', p: 'clima', s: 'frederick' }, { a: '2', p: 'pila', s: 'esencialismo' }, { a: '2', p: 'no-existe', s: 'ya-no-existe' }, { a: '3', p: 'animal', s: 'el-grufalo' }], K = PUERTAS.puertas, pon = () => { limpiar(); catalogoCuentos = [CUENTO('frederick', 'Frederick', 'Frederick'), CUENTO('el-grufalo', 'El grúfalo', 'The Gruffalo')]; catalogoPuertas = [LIBRO_I('esencialismo', 'Esencialismo', 'Essentialism')]; };
   pon(); puenteResp = { ok: true, vez: 1, camino, miembro: false, nombre: 'Ana' }; await post(boton(PUERTA_K(false, 3, 'animal', 'frase', 'el-grufalo', 4))); let m = aMeta(); assert.strictEqual(m.length, 3);
@@ -742,39 +625,23 @@ if (PUERTAS.kids) await prueba('la Espiral de Kids: sus cuatro lunes con sus cue
   pon(); puenteResp = { ok: true, vez: 1, camino: camino.slice(2), miembro: true, nombre: '' }; await post(boton(PUERTA_K(false, 3, 'animal', 'frase', 'el-grufalo', 4))); assert.strictEqual(aMeta().length, 2, 'quien paga no recibe la invitación');
 });
 
-// ─────────────── abre tu libro (C1059, 27 de diciembre de 2026) ───────────────
-const SE_ABRE = (x, palabras = ['calma', 'valor', 'pausa', 'luz']) => ({ ...x, palabras, palabras_en: palabras === null ? null : palabras.map((w) => ({ calma: 'calm', valor: 'courage', pausa: 'pause', luz: 'light', soledad: 'loneliness', culpa: 'guilt', sufrimiento: 'suffering' }[w] || w)), colores: ['#112233', '#445566', '#778899', '#AABBCC'] });
+// ─────────────── te abrí un libro (C1090, 28 de diciembre de 2026) ───────────────
 const A_LAS = (h) => new Date('2026-12-28T' + String(h).padStart(2, '0') + ':30:00-06:00');
-await prueba('abre tu libro: el primer toque trae el libro cerrado y pregunta dónde; el segundo lo abre ahí, con un botón a esa misma página en la app', async () => {
-  const ECO = () => wa.ecoDe(PUERTAS.puertas.clima, 1); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = { ok: true, vez: 1 }; await post(boton(PUERTA(1, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta().length, 1);
-  let m = aMeta()[0].interactive; assert.strictEqual(m.type, 'button'); assert.strictEqual(m.header.image.link, 'https://triggui.com/api/hoja?b=grit&p=0&c=1'); assert.strictEqual(m.body.text, ECO() + ' Aquí está tu libro.\n\n*¿Dónde lo abro?*'); assert.deepStrictEqual(botonesDe(aMeta()[0]), [['tp2|1|frase|grit', 'Al principio'], ['tp2|2|frase|grit', 'A la mitad'], ['tp2|4|frase|grit', 'Casi al final']]); assert.deepStrictEqual(alPuente().map((x) => x.tipo), ['puerta']);
-  for (const [k, linea] of [[1, 'Frase cero.'], [2, 'Frase uno.'], [4, 'Frase tres.']]) { limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|' + k + '|frase|grit')); assert.strictEqual(aMeta().length, 1); m = aMeta()[0].interactive; assert.strictEqual(m.header.image.link, 'https://triggui.com/api/hoja?b=grit&p=' + k); assert.strictEqual(m.body.text, 'Te tocó esta página de *Grit*, de Autora.\n\nSi te acordaste de alguien, mándasela.'); assert.strictEqual(m.action.parameters.display_text, '📖 Abrir mi libro'); const u = new URL(m.action.parameters.url); assert.deepStrictEqual([u.origin + u.pathname, u.searchParams.get('libro'), u.searchParams.get('hoja'), u.searchParams.get('de'), u.searchParams.get('lang')], ['https://app.triggui.com/', 'grit', String(k), 'whatsapp', 'es']);
-    const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].hoja, p[0].slug], ['hoja', '5215511111111', 'wamid.T2', String(k), 'grit']); assert.ok(/^wamid\.IN/.test(p[0].toque));
-    limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = { ok: true, vez: 1 }; metaNo = (x) => !!(x.interactive && x.interactive.header); await post(deChat('tp2|' + k + '|frase|grit')); const sin = aMeta().slice(-1)[0].interactive; assert.ok(!sin.header && sin.body.text.startsWith(linea + '\n\nTe tocó esta página'), 'sin imagen, la línea va escrita'); }
+await prueba('un lugar del libro cerrado que ya le había llegado: su primera página, con el color de esa parte; dos veces, nada; con el mes en su tope, nada; si la hoja no contesta, sale igual', async () => {
+  for (const k of [1, 2, 3, 4]) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|' + k + '|frase|grit')); assert.strictEqual(aMeta().length, 1); const m = aMeta()[0].interactive; assert.strictEqual(m.header.image.link, HOJA('grit', k)); assert.strictEqual(m.body.text, 'Te abrí un libro.'); assert.strictEqual(m.footer, undefined); assert.strictEqual(m.action.parameters.url, APP_EN('grit', k));
+    const p = alPuente(); assert.strictEqual(p.length, 1); assert.deepStrictEqual([p[0].tipo, p[0].tel, p[0].wamid, p[0].hoja, p[0].slug], ['hoja', '5215511111111', 'wamid.T2', String(k), 'grit']); assert.ok(/^wamid\.IN/.test(p[0].toque)); }
+  for (const [resp, cuantos] of [[{ ok: true, repetido: true, vez: 1 }, 0], [{ ok: true, tope: true }, 0], [{ ok: false, error: 'tipo' }, 1], ['html', 1]]) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = resp; await post(deChat('tp2|2|frase|grit')); assert.strictEqual(aMeta().length, cuantos, JSON.stringify(resp)); }
+  limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteLento = true; await post(deChat('tp2|2|frase|grit')); assert.strictEqual(aMeta().length, 1); limpiar(); puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|2|frase|ya-no-esta')); assert.strictEqual(aMeta().length, 0);
 });
-await prueba('abre tu libro: el mismo lugar dos veces, nada; con el mes en su tope, nada; si la hoja no contesta, su página sale igual', async () => {
-  for (const [resp, cuantos] of [[{ ok: true, repetido: true, vez: 1 }, 0], [{ ok: true, tope: true }, 0], [{ ok: false, error: 'tipo' }, 1], ['html', 1]]) { limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = resp; await post(deChat('tp2|2|frase|grit')); assert.strictEqual(aMeta().length, cuantos, JSON.stringify(resp)); }
-  limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteLento = true; await post(deChat('tp2|2|frase|grit')); assert.strictEqual(aMeta().length, 1); limpiar(); puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|2|frase|ya-no-esta')); assert.strictEqual(aMeta().length, 0);
-});
-await prueba('abre tu libro: si Meta no acepta el libro cerrado, los mismos botones sin imagen; si tampoco, su libro como siempre; en el cuarto lunes, su libro y su Espiral', async () => {
-  const pon = () => { limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = { ok: true, vez: 1 }; }; pon(); metaNo = (x) => !!(x.interactive && x.interactive.type === 'button' && x.interactive.header); await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.deepStrictEqual([aMeta().length, aMeta()[1].interactive.type, !!aMeta()[1].interactive.header], [2, 'button', false]);
-  pon(); metaNo = (x) => !!(x.interactive && x.interactive.type === 'button'); await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta().slice(-1)[0].interactive.type, 'cta_url'); pon(); await post(boton(PUERTA(3, 'clima', 'frase', 'grit', 4))); assert.deepStrictEqual(aMeta().map((x) => x.interactive.type), ['cta_url'], 'el cuarto lunes');
-  pon(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; await post(boton(PUERTA(3, 'clima', 'frase', 'grit'))); assert.strictEqual(aMeta()[0].interactive.type, 'cta_url', 'un libro sin sus cuatro páginas, como siempre');
-});
-await prueba('abre tu libro: el regalo de la semana va en la página: la melodía con su botón, el reto de papel', async () => {
-  const b = SE_ABRE(LIBRO_P('grit', 'Grit')); let [m] = await wa.armarHoja({ hoja: 2, regalo: 'melodia', slug: 'grit', en: false, kids: false }, b); assert.ok(/\n\n🎧 Y así suena: \*[^*]+\*/.test(m.interactive.body.text)); assert.deepStrictEqual(m.interactive.action.parameters, { display_text: '🎧 Oír mi libro', url: 'https://app.triggui.com/t/grit/pieza/?w=s&utm_content=puerta' });
-  [m] = await wa.armarHoja({ hoja: 2, regalo: 'reto', slug: 'grit', en: false, kids: false }, b); assert.ok(/uno de papel: toma el que tengas más cerca, ábrelo donde caiga y lee una línea\.$/.test(m.interactive.body.text)); [m] = await wa.armarHoja({ hoja: 2, regalo: 'melodia', slug: 'grit', en: false, kids: false }, { ...b, _musica: { candidatos: [] } }); assert.strictEqual(m.interactive.action.parameters.display_text, '📖 Abrir mi libro', 'sin melodía, su libro');
-});
-await prueba('abre tu libro: una palabra que pesa no sale sin avisar; ese lugar abre la página de junto', async () => {
-  const l = (palabras, en) => wa.lugares(SE_ABRE(LIBRO_P('l', 'L'), palabras), en).map((x) => x[0]); assert.deepStrictEqual(l(['calma', 'valor', 'pausa', 'luz']), [1, 2, 4]); assert.deepStrictEqual(l(['soledad', 'valor', 'pausa', 'luz']), [2, 3, 4]); assert.deepStrictEqual(l(['soledad', 'valor', 'pausa', 'luz'], true), [2, 3, 4]); assert.deepStrictEqual(l(['calma', 'sufrimiento', 'culpa', 'luz']), [1, 4]); assert.deepStrictEqual(l(['calma', 'valor', 'pausa', 'culpa']), [1, 2, 3]); assert.deepStrictEqual(l(['soledad', 'sufrimiento', 'culpa', 'luz']), [4]);
-  assert.deepStrictEqual(wa.armarCerrado({ animo: 1, puerta: 'clima', regalo: 'frase' }, SE_ABRE(LIBRO_P('l', 'L'), ['soledad', 'sufrimiento', 'culpa', 'luz']), PUERTAS), [], 'con un solo lugar, no se pregunta');
-});
-if (PUERTAS.kids) await prueba('abre tu libro: adultos y Kids, en español y en inglés; por la hora contesta distinto; todo cabe en lo que pide Meta y se entiende de regreso', async () => {
+if (PUERTAS.kids) await prueba('la página: adultos y Kids, en español y en inglés; por la hora contesta distinto; todo cabe en lo que pide Meta, cada una en su idioma y sin nombrar el libro', async () => {
   const h = PUERTAS.puertas['como-llegas']; assert.deepStrictEqual([8, 15, 22, 3].map((x) => wa.ecoDe(h, 1, A_LAS(x))), [h.ecos[0], h.horas.t[0], h.horas.n[0], h.horas.n[0]]); assert.strictEqual(wa.ecoDe({ ecos: ['a', 'b', 'c'] }, 2), 'b'); assert.strictEqual(wa.ecoDe({}, 2), '');
-  for (const kids of [false, true]) for (const en of [false, true]) for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) for (const x of [8, 15, 22]) {
-    const b = SE_ABRE(CUENTO('un-libro-con-el-nombre-mas-largo-que-hay-en-todo-el-catalogo-de-triggui-hasta-hoy-dia', 'T'.repeat(120), 'T'.repeat(120))), [a, z] = wa.armarCerrado({ animo, puerta: k, regalo, en, kids }, b, PUERTAS, A_LAS(x)), bs = botonesDe(a), de = kids ? (en ? PUERTAS.puertas[k].kids.en : PUERTAS.puertas[k].kids) : en ? PUERTAS.puertas[k].en : PUERTAS.puertas[k]; assert.ok(a.interactive.body.text.startsWith(wa.ecoDe(de, animo, A_LAS(x)) + ' ') && a.interactive.body.text.length < 300 && !z.interactive.header); assert.strictEqual(bs.length, 3);
-    for (const [id, t] of bs) { assert.ok(id.length <= 256 && [...t].length <= 20, t); const p = wa.leerLugar(id); assert.deepStrictEqual([p.regalo, p.slug, p.en, p.kids], [regalo, b._slug, en, kids]); assert.strictEqual(wa.leerPuerta(id), null); if (x === 8 && animo === 1 && k === 'clima') for (const f of await wa.armarHoja(p, b)) { const c = f.text ? f.text.body : f.interactive.body.text, u = f.text ? '' : f.interactive.action.parameters.display_text; assert.ok([...u].length <= 20 && c.length <= 1024 && (!en || !/[¿¡áéíóúñ]/i.test(c.replace(/Cuentista|T{5,}/g, ''))), c + u); if (f.interactive && regalo !== 'melodia') assert.ok(f.interactive.action.parameters.url.startsWith('https://app.triggui.com/' + (kids ? 'kids/' : '') + '?libro=')); } }
+  const slug = 'un-libro-con-el-nombre-mas-largo-que-hay-en-todo-el-catalogo-de-triggui-hasta-hoy-dia', b = CUENTO(slug, 'T'.repeat(120), 'T'.repeat(120));
+  for (const [v, dice, boton] of VERSIONES) for (const k of Object.keys(PUERTAS.puertas)) for (const animo of [1, 2, 3]) for (const regalo of ['frase', 'melodia', 'reto']) for (const x of [8, 15, 22]) {
+    const todo = PUERTAS.puertas[k], suya = v.kids ? todo.kids : todo, de = v.en ? suya.en : suya, eco = wa.ecoDe(de, animo, A_LAS(x)), formas = wa.armarPagina({ animo, puerta: k, regalo, ...v }, b, PUERTAS, A_LAS(x)); assert.strictEqual(formas.length, 3); assert.ok(eco);
+    for (const f of formas) { const c = f.text ? f.text.body : f.interactive.body.text, u = f.text ? boton : f.interactive.action.parameters.display_text; assert.ok(c.startsWith(eco + ' ' + dice) && c.length < 1024 && u === boton && !/T{5}/.test(JSON.stringify(f))); if (v.en) assert.ok(!ESP.test(c), c); }
   }
+});
+await prueba('los botones del libro cerrado: una carga que no es nuestra no hace nada', async () => {
   for (const c of ['tp2|0|frase|grit', 'tp2|5|frase|grit', 'tp2|1|otro|grit', 'tp2|1|frase|../x', 'tp2|1|frase|Grit', 'tp2|1|frase|grit|fr', 'tp2|1|frase|grit|k|en', 'tp2|1|frase', 'xtp2|1|frase|grit']) assert.strictEqual(wa.leerLugar(c), null, c);
 });
 
@@ -783,10 +650,10 @@ await prueba('las puertas: una carga que no es nuestra no hace nada', async () =
 });
 
 await prueba('el tope: «Quiero mi libro» se contesta tres veces al día por persona, y nada cuando el mes llegó a 900', async () => {
-  for (let i = 0; i < 5; i++) await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 6, 'tres respuestas de dos mensajes');
-  await post(texto('Quiero mi libro', undefined, '5215522222222')); assert.strictEqual(aMeta().length, 8, 'otra persona, sí');
-  limpiar(); puenteResp = { ok: true, tope: true }; await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 2); await post(texto('Quiero mi libro', undefined, '5215533333333')); assert.strictEqual(aMeta().length, 2, 'desde el tope, nada');
-  await post(texto('BAJA')); assert.strictEqual(aMeta().length, 3, 'la baja se atiende siempre');
+  for (let i = 0; i < 5; i++) await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 3, 'tres respuestas');
+  await post(texto('Quiero mi libro', undefined, '5215522222222')); assert.strictEqual(aMeta().length, 4, 'otra persona, sí');
+  limpiar(); puenteResp = { ok: true, tope: true }; await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 1); await post(texto('Quiero mi libro', undefined, '5215533333333')); assert.strictEqual(aMeta().length, 1, 'desde el tope, nada');
+  await post(texto('BAJA')); assert.strictEqual(aMeta().length, 2, 'la baja se atiende siempre');
 });
 
 const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app');   // las dos carpetas, una junto a la otra
@@ -879,7 +746,7 @@ if (fs.existsSync(AS)) {
     assert.strictEqual(ctx.waPuente_(toque).repetido, true); assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.waPuente_(cuenta))), { ok: true, tope: false });
     assert.ok(/\|\d+$/.test(props.WA_CUENTA_DEL_MES)); assert.ok(!JSON.stringify(props).includes('5511111111'), 'la cuenta no dice de quién');
     // C1059: y el lugar donde quiso abrir su libro.
-    if (/function puHoja_/.test(fs.readFileSync(PU, 'utf8'))) { limpiar(); catalogoPuertas = [SE_ABRE(LIBRO_P('grit', 'Grit'))]; puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|4|frase|grit')); const [lugar] = alPuente(); assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.waPuente_(lugar))), { ok: true, vez: 1 }); assert.strictEqual(ctx.waPuente_(lugar).repetido, true); }
+    if (/function puHoja_/.test(fs.readFileSync(PU, 'utf8'))) { limpiar(); catalogoPuertas = [LIBRO_P('grit', 'Grit')]; puenteResp = { ok: true, vez: 1 }; await post(deChat('tp2|4|frase|grit')); const [lugar] = alPuente(); assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.waPuente_(lugar))), { ok: true, vez: 1 }); assert.strictEqual(ctx.waPuente_(lugar).repetido, true); }
   });
   if (BLOQUE_PERFIL) {
     await prueba('C477, mismo contrato: el cambio de perfil que manda /api/wa lo acepta waPuente_, y lo que regresa arma la confirmación', async () => {
@@ -920,12 +787,13 @@ if (fs.existsSync(AS)) {
 }
 
 if (fs.existsSync(PU) && fs.existsSync(AS)) {
-  if (/function puLugares_/.test(fs.readFileSync(PU, 'utf8'))) await prueba('abre tu libro: el robot y el correo abren cada libro en los mismos lugares, con los dos catálogos de hoy y en los dos idiomas', async () => {
-    const ctx = vm.createContext({}); vm.runInContext(fs.readFileSync(PU, 'utf8'), ctx); let vistos = 0, menos = [];
-    for (const [f, kids] of [['catalogo.json', false], ['catalogo-kids.json', true]]) for (const b of JSON.parse(fs.readFileSync(path.join(path.dirname(RUTA_PUERTAS), f), 'utf8')).libros) for (const en of [false, true]) {
-      const suyo = JSON.parse(JSON.stringify(ctx.puLugares_(b, en))), mio = suyo.length ? wa.lugares(b, en) : []; if (!suyo.length) { if (b._slug) menos.push(b._slug + (en ? ' en' : '')); assert.deepStrictEqual(wa.armarCerrado({ animo: 1, puerta: 'clima', regalo: 'frase', en, kids }, b, PUERTAS), []); continue; }
-      assert.deepStrictEqual(suyo, mio, b._slug); assert.ok(suyo.length >= 2, b._slug + ' tiene un solo lugar'); assert.strictEqual(new Set(suyo.map((x) => x[0])).size, suyo.length); assert.strictEqual(wa.armarCerrado({ animo: 1, puerta: 'clima', regalo: 'frase', en, kids }, b, PUERTAS).length, 2); vistos++; }
-    assert.ok(vistos > 250, 'libros vistos: ' + vistos); if (menos.length) console.log('    · sin libro cerrado: ' + menos.join(', '));
+  await prueba('te abrí un libro: el robot, el lunes y el correo dicen lo mismo, con la misma imagen, y caen en la misma página de la app; en las cuatro versiones', async () => {
+    const ctx = vm.createContext({ Utilities: {}, waProp_: () => '', waSinAcentos_: (x) => x, WA_HOJA_ENVIOS: '', TRIGGUI_STYLE_CONFIG: { sans: 'x', cardWidth: 520 }, cajaTonos_: () => ({}), cajaDeTriggui_: (t, x, d) => '<div>' + t + '</div>' + d, _esc: (x) => String(x).replace(/&/g, '&amp;'), Logger: { log() {} },
+      UrlFetchApp: { fetch: (u) => ({ getResponseCode: () => 200, getContentText: () => fs.readFileSync(path.join(path.dirname(RUTA_PUERTAS), u.replace('https://app.triggui.com/', '')), 'utf8') }) } }); vm.runInContext(fs.readFileSync(PU, 'utf8') + ';this.PA_DICE = PA_DICE;', ctx);
+    for (const [v, dice, boton] of VERSIONES) { const slug = v.kids ? 'matilda' : 'grit', [m] = wa.armarPagina({ regalo: 'frase', ...v }, { _slug: slug }), i = m.interactive, d = ctx.paDef_('pagina', v.kids ? 'kids' : 'adultos', v.en ? 'en' : 'es'); assert.deepStrictEqual([d.cuerpo, d.toque], [dice, boton]);
+      const c = ctx.paCuerpo_(d, '525511111111', slug, { idioma: { es: 'es_MX', en: 'en_US' } }, '', ''), t = c.template.components; assert.strictEqual(t[0].parameters[0].image.link, i.header.image.link); assert.strictEqual('https://app.triggui.com/' + t[1].parameters[0].text, i.action.parameters.url);
+      const e = ctx.paAbre_({ _slug: slug }, v.kids, v.en), q = (u) => ['libro', 'hoja', 'lang'].map((k) => new URL(u).searchParams.get(k)).join(); assert.ok(e.html.includes(i.header.image.link.replace(/&/g, '&amp;')) && e.html.includes('>' + dice + '<') && e.html.includes('>' + boton + '<')); const u = /href="([^"]+)"/.exec(e.html)[1].replace(/&amp;/g, '&'); assert.strictEqual(q(u), q(i.action.parameters.url)); assert.strictEqual(new URL(u).searchParams.get('de'), 'correo'); assert.ok(e.plano.includes(u)); assert.strictEqual(e.vista, dice + ' ' + boton + '.'); assert.ok(e.asunto.length > 10 && !/\*/.test(e.asunto)); }
+    assert.strictEqual(ctx.paAbre_({ _slug: 'no-existe' }, false, false).html, '');
   });
   await prueba('las puertas: el robot entiende cada carga que arma el Apps Script', async () => {
     const ctx = vm.createContext({ Utilities: { formatDate: () => '9' }, Session: { getScriptTimeZone: () => 'UTC' }, sanitizarNombre: (x) => x });
