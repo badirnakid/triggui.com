@@ -35,20 +35,33 @@ function renglones(g, t, ancho) {
 }
 /** La letra más grande con la que la línea cabe en su caja. */
 function mide(g, t, ancho, alto, max, min, aire) { for (let z = max; z >= min; z--) { g.font = `${z}px Linea`; const r = renglones(g, t, ancho); if (r && r.length * z * aire <= alto) return { z, r, cabe: true }; } g.font = `${min}px Linea`; return { z: min, r: renglones(g, t, ancho) || [t], cabe: false }; }
-/** Una página de su cuento: el color, su dibujito y su línea; a la derecha se asoman las que faltan y su papel. n, cuál: 0 es la primera. */
+/** 📐 La puntita doblada de la app (.lt-punta, en scripts/libro/libro.css): arriba a la derecha se asoma el color de la que sigue, porque hay otra página (C1094). x, la orilla de la página; s, su tamaño. */
+export const PUNTA = 26.5;
+function puntita(g, x, s, fondo, sigue, kids) {
+  const tramo = (l) => { const q = g.createLinearGradient(x - s, s, x, 0); for (const [p, c] of l) q.addColorStop(p, c); return q; }, forma = (dx = 0, dy = 0) => { g.beginPath(); g.roundRect(x - s + dx, -s + dy, s, s * 2, [0, 0, 0, s * .19]); }, u = s / 42;
+  g.save(); g.beginPath(); g.rect(0, 0, x, s * 2); g.clip();
+  if (kids) { g.fillStyle = '#000'; forma(-2.5 * u, 2.5 * u); g.fill(); } else { g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 10 * u; g.shadowOffsetX = -3 * u; g.shadowOffsetY = 4 * u; g.fillStyle = sigue; forma(1.5 * u, -1.5 * u); g.fill(); g.restore(); }
+  forma(); g.clip(); const reves = L.css(L.mez(L.rgb(fondo), BLANCO, .26));
+  for (const f of [sigue, tramo([[0, 'rgba(0,0,0,0)'], [.5, 'rgba(0,0,0,0)'], [.501, 'rgba(0,0,0,.38)'], [.74, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']])]) { g.fillStyle = f; g.fillRect(x - s, 0, s, s); }
+  g.beginPath(); g.moveTo(x - s, 0); g.lineTo(x, s); g.lineTo(x - s, s); g.closePath(); for (const f of [reves, tramo([[0, 'rgba(255,255,255,0)'], [.12, 'rgba(255,255,255,0)'], [.38, 'rgba(255,255,255,.3)'], [.496, 'rgba(0,0,0,.08)'], [1, 'rgba(0,0,0,.08)']])]) { g.fillStyle = f; g.fill(); }
+  g.restore();
+}
+/** Una página de su cuento: el color, su dibujito y su línea; a la derecha se asoman las que faltan y su papel, y arriba, su puntita. n, cuál: 0 es la primera. */
 export function cuento(g, W, H, f, k, n, en, kids) {
   const c = colores(f, en), P = en ? f.P : f.p, N = P.length, o = orden(c, k, N), u = W / 330, paso = 3 * u, r = 8 * u, [fondo, tinta] = acomoda(c[o[n]]), t = junta(String(P[n]).trim(), 15), marca = /\*([^*]+)\*/.exec(t), limpia = t.replace(/\*/g, '');
   g.fillStyle = kids ? '#000' : '#0d0d10'; g.fillRect(0, 0, W, H);
   const hoja = (x, color, orla = .8) => { g.fillStyle = color; g.beginPath(); g.roundRect(-r, 0, x + r, H, r); g.fill(); if (kids) { g.strokeStyle = '#000'; g.lineWidth = orla * u; g.stroke(); } };
   hoja(W, L.css(papelDe(f, en, kids))); for (let i = N - 1; i > n; i--) hoja(W - (N - i) * paso, acomoda(c[o[i]])[0]); const orilla = W - (N - n) * paso; hoja(orilla, fondo, 1.6);
   if (!kids) { const q = g.createLinearGradient(0, 0, orilla, 0); for (const [p, x] of [[0, 'rgba(0,0,0,.32)'], [.032, 'rgba(0,0,0,.12)'], [.07, 'rgba(0,0,0,.03)'], [.1, 'rgba(255,255,255,.12)'], [.17, 'rgba(255,255,255,0)']]) q.addColorStop(p, x); g.fillStyle = q; g.fillRect(0, 0, orilla - r, H); }
+  puntita(g, orilla, PUNTA * u, fondo, n + 1 < N ? acomoda(c[o[n + 1]])[0] : L.css(papelDe(f, en, kids)), kids);
   // el dibujito, a la izquierda, y la línea, en lo que queda
   const ze = W * .16, x0 = W * .09, x = x0 + ze * 1.17 + W * .045, ancho = orilla - W * .055 - x, largo = limpia.length, z0 = Math.round(W * (largo <= 26 ? .084 : largo > 70 ? .066 : .07)); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   { g.font = `${Math.round(ze)}px Dibujitos`; g.fillStyle = tinta; const m = g.measureText(f.d[n] || ''); g.fillText(f.d[n] || '', x0, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }
-  const { z, r: R, cabe } = mide(g, limpia, ancho, H * .8, z0, Math.round(W * .036), 1.2); g.font = `${z}px Linea`; g.fillStyle = tinta; const y0 = H / 2 - R.length * z * 1.2 / 2; let van = 0; const i0 = marca ? limpia.indexOf(marca[1]) : -1, i1 = i0 + (marca ? marca[1].length : 0);
+  const toca = PUNTA * u + 6, choca = (m) => { g.font = `${m.z}px Linea`; return m.r.some((s, i) => H / 2 + (i * 1.2 + .2 - m.r.length * .6) * m.z < toca && x + g.measureText(s).width > orilla - toca); }, chica = Math.round(W * .036); let M = mide(g, limpia, ancho, H * .8, z0, chica, 1.2); if (choca(M)) M = mide(g, limpia, ancho, H - toca * 2, z0, chica, 1.2);   // ninguna línea se mete debajo de la puntita
+  const { z, r: R, cabe } = M; g.font = `${z}px Linea`; g.fillStyle = tinta; const y0 = H / 2 - R.length * z * 1.2 / 2; let van = 0; const i0 = marca ? limpia.indexOf(marca[1]) : -1, i1 = i0 + (marca ? marca[1].length : 0);
   R.forEach((s, i) => { const y = y0 + i * z * 1.2 + z * .6 + z * .335, a = Math.max(i0, van), b = Math.min(i1, van + s.length); g.fillText(s, x, y); if (i0 >= 0 && b > a) { const xa = x + g.measureText(s.slice(0, a - van)).width; g.fillRect(xa, y + z * .1, g.measureText(s.slice(a - van, b - van).trimEnd()).width, Math.max(3, z * .055)); } van += s.length + 1; });
   { g.font = `${Math.round(W * .036)}px Linea`; const s = String(n + 1); g.fillText(s, orilla - W * .034 - g.measureText(s).width, H - H * .062); }
-  return { z, renglones: R, cabe };
+  return { z, renglones: R, cabe, choca: choca(M) };
 }
 /** El libro cerrado, con el canto pintado, en su cuarto. En el correo va dentro de un recuadro negro (marco): la luz se apaga antes de la orilla y no se ve dónde acaba la imagen. */
 function cerrado(g, W, H, de, kids, marco) {

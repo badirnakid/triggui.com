@@ -33,7 +33,7 @@ const LIBRO_K = { _slug: 'cuento-de-prueba', titulo: 'Cuento', frases: ['K1', 'K
 // C1030: las puertas de verdad (triggui-app/public/puertas.json) si está el repositorio de la app; si no, una de muestra con la misma forma.
 const RUTA_PUERTAS = path.join(process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app'), 'public', 'puertas.json');
 const PUERTAS = fs.existsSync(RUTA_PUERTAS) ? JSON.parse(fs.readFileSync(RUTA_PUERTAS, 'utf8')) : { puertas: { clima: { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] } }, libros: { 1: [['why-we-sleep', 0]], 2: [['esencialismo', 0]], 3: [['grit', 1, 'og2']] }, reserva: { 1: [], 2: [], 3: [] } };
-let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas, catalogoCuentos;
+let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas, catalogoCuentos, lunesResp, catalogoApp = [];
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
@@ -41,6 +41,9 @@ globalThis.fetch = async (url, o = {}) => {
   if (redCaida && o.method === 'HEAD') throw new Error('red');
   if (url.endsWith('contenido_manual.json')) return json({ libros: catalogoA.concat(catalogoPuertas) });
   if (url === 'https://app.triggui.com/puertas.json') return puertasResp ? json(puertasResp) : new Response('', { status: 404 });
+  if (url === 'https://app.triggui.com/lunes/paginas.json') return lunesResp ? json(lunesResp) : new Response('', { status: 404 });
+  if (url === 'https://app.triggui.com/catalogo.json') return json({ libros: catalogoApp });
+  if (url === 'https://app.triggui.com/videos.json') return json({ 'solo-en-la-app': [['abcdefghijk', 'Su pie.', 'Its line.', 'Un video', 'Un canal', 7]] });
   if (url.endsWith('contenido_kids.json')) return json({ libros: [LIBRO_K].concat(catalogoCuentos) });
   if (o.method === 'HEAD') return new Response(null, { status: (hayPaginas && !faltan.has(url)) ? 200 : 404 });
   if (url.startsWith('https://graph.facebook.com/')) {
@@ -68,11 +71,13 @@ const boton = (payload, id = 'wamid.IN' + (++folio), from = '5215511111111') => 
 const texto = (body, id = 'wamid.IN' + (++folio), from = '5215511111111') => aviso({ messages: [{ from, id, type: 'text', text: { body } }] });
 const deChat = (id, payload = 'wamid.IN' + (++folio), from = '5215511111111') => aviso({ messages: [{ from, id: payload, type: 'interactive', context: { id: 'wamid.T2' }, interactive: { type: 'button_reply', button_reply: { id, title: 'x' } } }] });
 const todoAMeta = () => llamadas.filter((l) => l.url.startsWith('https://graph.facebook.com/')).map((l) => JSON.parse(l.o.body));
-const aMeta = () => todoAMeta().filter((m) => m.status !== 'read');   // lo que recibe la persona; «leído y escribiendo…» va aparte
+const esLoDemas = (m) => m.type === 'interactive' && m.interactive.type === 'button' && /^(Este (libro|cuento) también|This (book|story) also)/.test(m.interactive.body.text);
+const aMeta = () => todoAMeta().filter((m) => m.status !== 'read' && !esLoDemas(m));   // lo que recibe la persona; «leído y escribiendo…» y lo que también trae su libro (C1094) van aparte
+const loDemas = () => todoAMeta().filter(esLoDemas);
 const botonesDe = (m) => m.interactive.action.buttons.map((b) => [b.reply.id, b.reply.title]);
 const alPuente = () => llamadas.filter((l) => l.url === ENV.WA_PUENTE_URL).map((l) => Object.fromEntries(new URLSearchParams(l.o.body.toString())));
 function limpiar() {
-  llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
+  lunesResp = null; catalogoApp = []; wa.olvidarUltimos(); llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
   catalogoA = [LIBRO_A]; errores.length = 0; wa.limpiarCache(); wa.olvidarAtendidos(); wa.olvidarPedidos(); puertasResp = PUERTAS; catalogoPuertas = []; catalogoCuentos = [];
 }
 
@@ -503,7 +508,7 @@ await prueba('C477, el puente tardó: Meta repite, el Apps Script da la misma re
 
 // C849 y C1090 · «Quiero mi libro» y «Queremos un cuento»: el de esta semana, ya abierto. Un solo mensaje; sin hoja.
 const LIBRO_S = Object.assign({}, LIBRO_A, { _slug: 'libro-de-la-semana', titulo: 'La semana', titulo_en: 'The week', autor: 'Ana Autora' });
-const HOJA = (slug, p, mas = '') => 'https://triggui.com/api/hoja?b=' + slug + '&p=' + p + mas + '&v=2';
+const HOJA = (slug, p, mas = '') => 'https://triggui.com/api/hoja?b=' + slug + '&p=' + p + mas + '&v=3';
 const APP_EN = (slug, p, { en, kids, de = 'pagina' } = {}) => 'https://app.triggui.com/' + (kids ? 'kids/' : '') + '?libro=' + slug + '&hoja=' + p + '&de=whatsapp&lang=' + (en ? 'en' : 'es') + '&utm_source=whatsapp&utm_medium=sala&utm_content=' + de;
 // Lo que dice cada versión: [idioma y catálogo, el mensaje, el botón, el pie de quien lo pide, lo que pide].
 const VERSIONES = [
@@ -518,7 +523,7 @@ await prueba('C1090, «Quiero mi libro»: un solo mensaje, su primera página y 
     limpiar(); catalogoA = [LIBRO_S, LIBRO_A]; await post(texto(pide)); const m = aMeta(), slug = v.kids ? 'cuento-de-prueba' : 'libro-de-la-semana'; assert.strictEqual(m.length, 1, pide); const i = m[0].interactive;
     assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.header.image.link, HOJA(slug, 2, (v.en ? '&i=en' : '') + (v.kids ? '&k=1' : ''))); assert.strictEqual(i.body.text, dice); assert.deepStrictEqual(i.footer, { text: pie }); assert.ok([...pie].length <= 60 && [...boton].length <= 20);
     assert.deepStrictEqual(i.action.parameters, { display_text: boton, url: APP_EN(slug, 2, { ...v, de: 'quiero' }) }); assert.ok(!/La semana|The week|Ana Autora/.test(JSON.stringify(m)), 'el título se descubre al final');
-    assert.deepStrictEqual(alPuente(), [{ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '1' }], 'solo suma una respuesta al mes, sin decir de quién');
+    assert.deepStrictEqual(alPuente(), [1, 2].map(() => ({ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '1' })), 'solo suma sus dos respuestas del mes, sin decir de quién');
   }
 });
 await prueba('C1090, si Meta no acepta la imagen, el mismo botón sin ella; si no acepta el botón, la liga escrita', async () => {
@@ -532,6 +537,34 @@ await prueba('C1090, los botones de los mensajes de antes siguen contestando: «
   limpiar(); catalogoA = [LIBRO_S]; await post(deChat('tg2|melodia|a|libro-de-la-semana|es|0|0|t|q')); assert.ok(aMeta()[0].interactive.action.parameters.url.endsWith('?w=s&utm_content=quiero'), 'se mide como «quiero»'); assert.strictEqual(alPuente().length, 0, 'y sus toques no se anotan');
 });
 
+// C1094 · su video, su melodía y otro libro (encargo de Badir del 29 de diciembre de 2026, 08:23)
+const LUNES_S = { v: 1, adultos: ['libro-de-la-semana', 'libro-de-prueba', 'otro-mas', 'uno-mas'], kids: ['cuento-de-prueba', 'cuento-dos'], video: ['libro-de-prueba'], melodia: ['libro-de-la-semana', 'libro-de-prueba', 'otro-mas', 'uno-mas'], melodia_kids: ['cuento-de-prueba', 'cuento-dos'] };
+const mas = (slug) => Object.assign({}, LIBRO_A, { _slug: slug });
+await prueba('C1094, medio minuto después de su libro llegan en botones su video, su melodía y otro libro: una línea, sin preguntar nada; en Kids, sin video; en los dos idiomas', async () => {
+  for (const [v, dice, otro, pide] of [[{}, 'Este libro también se ve y se oye.', '📖 Otro libro', 'Quiero mi libro'], [{ en: true }, 'This book also comes with a video and a melody.', '📖 Another book', 'I want my book'], [{ kids: true }, 'Este cuento también se oye.', '📖 Otro cuento', 'Queremos un cuento'], [{ kids: true, en: true }, 'Este cuento también se oye.', '📖 Otro cuento', 'We want a story']]) {
+    limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A, mas('otro-mas')]; await post(texto(pide)); const m = loDemas(); assert.strictEqual(m.length, 1, pide); assert.ok(esLoDemas(todoAMeta().filter((x) => x.status !== 'read').at(-1)), 'va al final'); assert.strictEqual(m[0].interactive.body.text, dice); const b = botonesDe(m[0]), k = v.kids ? 'k' : 'a', slug = v.kids ? 'cuento-de-prueba' : 'libro-de-la-semana', l = v.en && !v.kids ? 'en' : 'es';
+    assert.deepStrictEqual(b.map((x) => x[0].split('|').slice(0, 3).join('|')), (v.kids ? [] : ['tg2|video|a']).concat('tg2|melodia|' + k, 'tg2|tarjeta|' + k)); assert.ok(b.slice(0, -1).every((x) => x[0].split('|')[3] === slug && x[0].split('|')[4] === l), JSON.stringify(b)); assert.strictEqual(b.at(-1)[1], otro); assert.notStrictEqual(b.at(-1)[0].split('|')[3], slug, 'otro, no el mismo'); assert.ok(b.every((x) => [...x[1]].length <= 20 && x[0].length <= 256 && wa.leerCarga(x[0]))); assert.ok(!/[?¿]/.test(dice));
+  }
+  // Ese libro sin video: solo su melodía. Sin nada, no llega nada. Y si la lista de los lunes no se pudo leer, sin «otro».
+  limpiar(); lunesResp = LUNES_S; catalogoA = [Object.assign({}, LIBRO_S, { _video: { candidatos: [] } })]; await post(texto('Quiero mi libro')); assert.strictEqual(loDemas()[0].interactive.body.text, 'Este libro también se oye.'); limpiar(); catalogoA = [Object.assign({}, LIBRO_S, { _video: null, _musica: null })]; lunesResp = LUNES_S; await post(texto('Quiero mi libro')); assert.strictEqual(loDemas().length, 0); assert.strictEqual(aMeta().length, 1);
+  limpiar(); catalogoA = [LIBRO_S]; await post(texto('Quiero mi libro')); assert.deepStrictEqual(botonesDe(loDemas()[0]).map((x) => x[0].split('|')[1]), ['video', 'melodia']);
+});
+await prueba('C1094, sus botones contestan: el video y la melodía de ese libro; «Otro libro» abre otro, hasta tres al día, y a la cuarta dice que por hoy ya van tres', async () => {
+  lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A, mas('otro-mas'), mas('uno-mas')]; await post(texto('Quiero mi libro')); const b = botonesDe(loDemas()[0]); await post(deChat(b[0][0])); let m = aMeta(); assert.ok(m[1].interactive.action.parameters.url.startsWith('https://app.triggui.com/t/libro-de-la-semana/video/?w=s'), JSON.stringify(m[1])); await post(deChat(b[1][0])); assert.ok(aMeta().some((x) => /\/t\/libro-de-la-semana\/pieza\//.test(JSON.stringify(x))));
+  const vistos = ['libro-de-la-semana'], abiertos = () => aMeta().filter((x) => x.interactive && x.interactive.type === 'cta_url' && /[?]libro=/.test(x.interactive.action.parameters.url)).map((x) => /libro=([a-z-]+)/.exec(x.interactive.action.parameters.url)[1]); for (let i = 0; i < 2; i++) { const o = botonesDe(loDemas().at(-1)).at(-1); assert.strictEqual(o[1], '📖 Otro libro'); await post(deChat(o[0])); const a = abiertos().at(-1); assert.ok(!vistos.includes(a), 'nunca el mismo'); vistos.push(a); }
+  assert.strictEqual(abiertos().length, 3); assert.ok(!botonesDe(loDemas().at(-1)).some((x) => /Otro/.test(x[1])), 'con tres, ya no ofrece otro'); await post(deChat('tg2|tarjeta|a|uno-mas|es|0|0||q')); assert.strictEqual(abiertos().length, 3); assert.strictEqual(aMeta().at(-1).text.body, 'Por hoy ya van tres. Mañana hay más, y en la app siempre: app.triggui.com');
+});
+await prueba('C1094, con la palabra sola: «video», «su melodía», «otro»; la de su último libro o, si no consta, la del de esta semana; una frase más larga le llega a Badir', async () => {
+  const si = [['video', 'video', ''], ['Video!', 'video', ''], ['quiero el video', 'video', 'es'], ['su video porfa', 'video', 'es'], ['melodía', 'melodia', 'es'], ['ponme la música', 'melodia', 'es'], ['the video', 'video', 'en'], ['its melody please', 'melodia', 'en'], ['otro', 'otro', 'es'], ['Quiero otro libro', 'otro', 'es'], ['another one', 'otro', 'en']]; for (const [t, accion, lang] of si) { const r = wa.pidePieza(t); assert.deepStrictEqual([r && r.accion, r && r.lang], [accion, lang], t); }
+  assert.deepStrictEqual([wa.pidePieza('otro cuento').kids, wa.pidePieza('otro libro').kids, wa.pidePieza('otro').kids, wa.pidePieza('another story').kids], [true, false, undefined, true]); for (const t of ['hola', 'el video no abre', 'no me gusta la música', 'otro día', 'video de mi boda', 'mandé otro correo', '¿tienen otro plan?', '']) assert.strictEqual(wa.pidePieza(t), null, t);
+  lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; await post(texto('video')); assert.ok(aMeta()[0].interactive.action.parameters.url.startsWith('https://app.triggui.com/t/libro-de-la-semana/video/'), 'el de esta semana'); limpiar(); lunesResp = LUNES_S; catalogoA = [Object.assign({}, LIBRO_S, { _video: null }), LIBRO_A]; await post(texto('video')); assert.ok(aMeta()[0].interactive.action.parameters.url.startsWith('https://app.triggui.com/t/libro-de-prueba/video/'), 'si ese no trae, el de otro que sí');
+  limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; await post(texto('Queremos un cuento')); await post(texto('melodía')); assert.ok(/kids\/t\/cuento-de-prueba\/pieza/.test(JSON.stringify(aMeta().at(-2))) || /kids\/t\/cuento-de-prueba\/pieza/.test(JSON.stringify(aMeta().at(-1))), 'la del último que se le abrió'); await post(texto('video')); assert.ok(!/video/.test(JSON.stringify(aMeta().at(-1).interactive.action.parameters || {})), 'en Kids no hay video');
+  limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; await post(texto('otro libro')); assert.strictEqual(aMeta().length, 1); assert.strictEqual(aMeta()[0].interactive.body.text, 'Te abrí un libro.'); limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S]; for (let i = 0; i < 5; i++) await post(texto('melodía')); assert.strictEqual(aMeta().filter((x) => x.interactive && x.interactive.type === 'cta_url').length, 3, 'tres al día');
+});
+await prueba('C1094, un libro que está en la app y no en el catálogo del correo también manda su video y su melodía', async () => {
+  const L = Object.assign({}, LIBRO_A, { _slug: 'solo-en-la-app' }); delete L._video; catalogoApp = [L]; await post(boton('tg1|video|a|solo-en-la-app|es|0|0')); const m = aMeta(); assert.strictEqual(m[0].interactive.action.parameters.url, 'https://app.triggui.com/t/solo-en-la-app/video/?w=s&utm_content=lunes'); assert.strictEqual(m[0].interactive.body.text, '🎬 *Un video*\nUn canal · 7 min\n\nSu pie.'); assert.ok(m[1], 'y después, lo que falta por ver');
+  limpiar(); catalogoApp = [L]; await post(boton('tg1|melodia|a|solo-en-la-app|es|0|0')); assert.ok(aMeta()[0].interactive.action.parameters.url.startsWith('https://app.triggui.com/t/solo-en-la-app/pieza/')); limpiar(); await post(boton('tg1|video|a|no-esta-en-ninguno|es|0|0')); assert.strictEqual(aMeta().length, 0);
+});
 await prueba('C849, las frases que la piden y las que no', async () => {
   const si = ['Quiero mi libro', 'quiero mi libro 📚', 'Hola, quiero mi libro!', 'QUIERO MI LIBRO DE LA SEMANA', 'Quiero un libro porfa',
     '¡Hola! Quiero que el libro me encuentre', 'quiero que el libro me encuentre.'];

@@ -122,6 +122,9 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .tl-p>p.corta{font-size:13cqw;line-height:1.1}.tl-p>p.media{font-size:10.9cqw;line-height:1.15}.tl-p>p.larga{font-size:8cqw;line-height:1.25}
 .tl-p mark{color:inherit;padding-bottom:.05em;background:linear-gradient(currentColor,currentColor) 0 100%/0 .055em no-repeat;transition:background-size .8s cubic-bezier(.5,0,.2,1) .2s}.tl-si mark{background-size:100% .055em}
 .tl-p>b{position:absolute;right:7cqw;bottom:3.4cqh;font:500 17px/1 'Playfair Display',Georgia,serif}
+/* 📐 La puntita doblada de la app: hay otra página, y se asoma su color (C1094). Por eso el tache va a la izquierda */
+.tl-p:not(.tl-fin)::after{content:'';position:absolute;top:0;right:0;width:42px;height:42px;border-radius:0 8px 0 8px;transform-origin:100% 0;background:linear-gradient(45deg,#fff0 12%,#ffffff4d 38%,#00000014 49.6%,#0000 50%),linear-gradient(45deg,var(--r) 49.8%,#0000 50.2%),linear-gradient(45deg,#0000 50%,#00000061 50%,#0000 74%),var(--s);box-shadow:-3px 4px 10px -2px #0006}
+.tl-si::after{animation:tl-dobla .62s cubic-bezier(.3,1.5,.5,1) .4s both}@keyframes tl-dobla{from{transform:scale(0)}}
 .tl-fin{align-items:center;gap:0;padding:5cqh 8cqw 3cqh;background:var(--f);text-align:center;cursor:default}
 .tl-fin img{width:auto;height:auto;max-width:56cqw;max-height:36cqh;border-radius:3px 6px 6px 3px;box-shadow:0 16px 34px #00000047,0 2px 5px #0000002e}
 .tl-fin>p.tl-e{margin-top:3cqh;font-size:clamp(18px,6.2cqw,23px);line-height:1.3}
@@ -129,10 +132,11 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .tl-fin .bt{min-height:46px;padding:12px 24px;font-size:15.5px}
 .tl-otro{min-height:42px;margin-top:4px;padding:8px 18px;border:0;background:none;color:inherit;font:600 14.5px/1.2 var(--texto);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .tl-fin>p.tl-nota{margin-top:.4cqh;font:400 11.5px/1.35 var(--texto);letter-spacing:0;opacity:.66}
-.tl-cierra{position:absolute;top:13px;right:13px;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#00000057;color:#fff;cursor:pointer}.tl-cierra svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.tl-cierra{position:absolute;top:13px;left:13px;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#00000057;color:#fff;cursor:pointer}.tl-cierra svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .tl-rollo:focus-visible{outline:3px solid var(--acento);outline-offset:-3px}
 .kids .tl-p{border-radius:0 21px 21px 0;background:var(--f);box-shadow:inset 0 0 0 2.5px #000}
-@media(prefers-reduced-motion:reduce){.tl{animation:none}.tl-p mark{transition:none}}
+.kids .tl-p:not(.tl-fin)::after{border-top-right-radius:21px;box-shadow:-2.5px 2.5px 0 #000}
+@media(prefers-reduced-motion:reduce){.tl,.tl-si::after{animation:none}.tl-p mark{transition:none}}
 .llega{animation:llega .42s var(--curva) both}
 @keyframes llega{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 

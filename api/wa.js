@@ -37,6 +37,8 @@
 //      mes (sin decir de quién): a las 900 el robot se calla hasta el día 1, para no pasar de las 1,000 que regala Meta.
 //  11. La foto de un libro (C1060, go de Badir del 27 de diciembre de 2026, 14:18): Badir manda la foto o la captura de un libro que vio, y
 //      desde aquí entra a la lista de los que van a salir (api/_foto.js). Solo él: de cualquier otra persona, la foto le llega a su app.
+//  12. Su video y su melodía se vuelven a pedir por aquí (C1094, encargo de Badir del 29 de diciembre de 2026, 08:23: «ya ni en whatsapp se puede pedir»): medio minuto después de «Quiero mi libro» llegan en
+//      botones, junto con «Otro libro» (hasta tres al día). También con la palabra sola: «video», «melodía», «otro». Y en la semana que le toca (paPieza_, en el Apps Script), la plantilla del lunes trae el suyo.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -161,7 +163,7 @@ export async function atenderMensaje(m) {
     const h = leerLugar(carga);
     if (h) return abrirAhi(tel, id, h, String((m.context || {}).id || ''));
     const p = leerCarga(carga);
-    if (p && p.de === 'q' && p.accion === 'tarjeta' && !p.vistas) return contestarSuLibro(tel, id, p.lang, p.cat === 'k', await libroPorSlug(p.slug, p.cat === 'k'));   // «🧸 Uno para niños» y «📚 Uno para mí», de los mensajes de antes
+    if (p && p.de === 'q' && p.accion === 'tarjeta' && !p.vistas) return abrirOtro(tel, id, p.lang, p.cat === 'k', p.slug);   // «📖 Otro libro»; y «🧸 Uno para niños» y «📚 Uno para mí», de los mensajes de antes
     if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
     const a = leerAjuste(carga);
     if (a) return ajustar(tel, id, a);
@@ -176,6 +178,8 @@ export async function atenderMensaje(m) {
     if (perfil) return cambiarPerfil(tel, id, perfil);
     const pide = pideSuLibro(m.text.body);
     if (pide && !pidioDeMas(tel)) return contestarSuLibro(tel, id, pide.lang, pide.kids);
+    const pieza = pidePieza(m.text.body);
+    if (pieza) return contestarPalabra(tel, id, pieza);
   }
 }
 
@@ -295,7 +299,59 @@ async function contestarSuLibro(tel, id, lang, kids, dado) {
   if (yaAtendido(id)) return;
   marcarAtendido(id);   // si Meta repite el aviso mientras esto sale, no le llega dos veces
   if (!await mandarUna(tel, armarPagina({ regalo: 'quiero', en, kids }, libro))) { atendidos.delete(id); return; }
+  ultimos.set(tel, { t: Date.now(), slug: libro._slug, kids: !!kids, lang, tuvo: ((ultimos.get(tel) || {}).tuvo || []).concat(libro._slug).slice(-20) });
   await cuentaDelMes(1);
+  return deFondo(async () => { await espera(MEDIO_MINUTO); if (Date.now() < callado) return; const x = await loQueTambien(tel, libro, !!kids, en); if (x && await mandar(tel, x)) await cuentaDelMes(1); });
+}
+
+// ─────────────── lo que también trae su libro (C1094) ───────────────
+
+const MEDIO_MINUTO = 26000;   // lo que tarda en pasar sus páginas y regresar al chat; la función vive hasta 60 segundos
+const ultimos = new Map();    // el último libro que se le abrió a cada quien, solo en la memoria de esta instancia: para que «video» sea el de ese libro y «otro», otro
+export function olvidarUltimos() { ultimos.clear(); }
+const TAMBIEN = { es: ['Este libro también se oye.', 'Este libro también se ve y se oye.'], en: ['This book also comes with a melody.', 'This book also comes with a video and a melody.'], esk: ['Este cuento también se oye.'], enk: ['This story also comes with a melody.'] };
+const OTRO = { es: '📖 Otro libro', en: '📖 Another book', esk: '📖 Otro cuento', enk: '📖 Another story' };
+const POR_HOY = { es: 'Por hoy ya van tres. Mañana hay más, y en la app siempre: app.triggui.com', en: "That's three for today. There's more tomorrow, and always in the app: app.triggui.com" };
+
+// Los libros de los lunes que además tienen su página de melodía o de video (app.triggui.com/lunes/paginas.json: melodia, melodia_kids y video).
+async function losDelLunes() {
+  const url = APP + 'lunes/paginas.json', c = cache.get(url);
+  if (c && Date.now() - c.t < CACHE_MS) return c.j;
+  try { const r = await fetch(url, { signal: AbortSignal.timeout(4000) }), j = r.ok ? await r.json() : null; if (j) cache.set(url, { t: Date.now(), j }); return j || {}; } catch { return {}; }
+}
+async function unoDe(lista, tel) {
+  const tuvo = (ultimos.get(tel) || {}).tuvo || [], l = (Array.isArray(lista) ? lista : []).filter((s) => /^[a-z0-9-]{1,120}$/.test(String(s))), faltan = l.filter((s) => !tuvo.includes(s));
+  return faltan.length ? faltan[Math.floor(Math.random() * faltan.length)] : '';
+}
+/** Una línea y sus botones: su video, su melodía y otro libro. Las palabras de los dos primeros son las de siempre (TOQUES) y cambian con el libro. null si no trae nada. */
+export async function loQueTambien(tel, libro, kids, en) {
+  const l = en && tieneEn(libro) ? 'en' : 'es', p = { cat: kids ? 'k' : 'a', slug: libro._slug, lang: l, m: 0, v: 0, de: 'q' }, v = !kids && videos(libro).length > 0, m = musica(libro).length > 0;
+  if (!v && !m) return null;
+  const d = await losDelLunes(), otro = quedanHoy(tel) ? await unoDe(kids ? d.melodia_kids : d.melodia, tel) : '', botones = [v && toque('video', p, ''), m && toque('melodia', p, ''), otro && [['tg2', 'tarjeta', p.cat, otro, l, 0, 0, '', 'q'].join('|'), OTRO[l + (kids ? 'k' : '')]]].filter(Boolean);
+  return conBotones(TAMBIEN[l + (kids ? 'k' : '')][v && m ? 1 : 0], botones);
+}
+/** «Otro libro», con el botón o escrito: hasta tres al día, contando el primero. */
+async function abrirOtro(tel, id, lang, kids, slug) {
+  if (pidioDeMas(tel)) { if (yaAtendido(id) || Date.now() < callado) return; marcarAtendido(id); return void await mandar(tel, conTexto(POR_HOY[lang === 'en' ? 'en' : 'es'])); }
+  return contestarSuLibro(tel, id, lang, kids, await libroPorSlug(slug, kids));
+}
+/** Escribió solo la palabra: «video», «su melodía», «otro libro». { accion, lang, kids }, o null si escribió otra cosa. */
+export function pidePieza(texto) {
+  const t = String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  let m = /^(?:quiero |dame |mandame |ponme |ver |oir )?(?:el |la |su |un |una )?(video|melodia|musica|cancion)(?: (?:por favor|porfa))?$/.exec(t); if (m) return { accion: m[1] === 'video' ? 'video' : 'melodia', lang: m[1] === 'video' && t === 'video' ? '' : 'es' };
+  m = /^(?:i want |show me |play |send me )?(?:the |its |a )?(video|melody|music|song)(?: please)?$/.exec(t); if (m) return { accion: m[1] === 'video' ? 'video' : 'melodia', lang: 'en' };
+  m = /^(?:quiero |dame |abreme )?otro(?: (libro|cuento))?(?: (?:por favor|porfa))?$/.exec(t); if (m) return { accion: 'otro', lang: 'es', kids: m[1] ? m[1] === 'cuento' : undefined };
+  m = /^(?:i want )?another(?: (book|story|one))?(?: please)?$/.exec(t); return m ? { accion: 'otro', lang: 'en', kids: m[1] === 'story' ? true : m[1] === 'book' ? false : undefined } : null;
+}
+async function contestarPalabra(tel, id, q) {
+  const u = ultimos.get(tel) || {}, kids = q.kids === undefined ? !!u.kids : q.kids, lang = q.lang || u.lang || 'es', d = await losDelLunes();
+  if (q.accion === 'otro') { const s = await unoDe(kids ? d.melodia_kids : d.melodia, tel); return s ? abrirOtro(tel, id, lang, kids, s) : undefined; }
+  if (pidioDeMas(tel + '|pieza')) return;
+  const accion = kids ? 'melodia' : q.accion, trae = (b) => !!b && (accion === 'video' ? videos(b) : musica(b)).length > 0;   // en Kids no hay video: va su melodía
+  let libro = u.slug ? await libroPorSlug(u.slug, u.kids) : await libroDeLaSemana(kids);
+  if (!trae(libro)) { const s = await unoDe(accion === 'video' ? d.video : kids ? d.melodia_kids : d.melodia, tel); libro = s ? await libroPorSlug(s, kids) : null; }   // ese libro no trae: el de otro que sí
+  if (!trae(libro)) return;
+  return contestarPieza(tel, id, { accion, cat: kids ? 'k' : 'a', slug: libro._slug, lang, m: 0, v: 0, vistas: '', de: 'q' }, '');
 }
 async function cuentaDelMes(n) {
   const cuenta = await puente({ tipo: 'cuenta', n });   // para el tope del mes: solo el número de respuestas, no de quién
@@ -307,6 +363,7 @@ const VECES_AL_DIA = 3, UN_DIA = 24 * 60 * 60 * 1000;
 const pedidos = new Map();
 let callado = 0;
 export function olvidarPedidos() { pedidos.clear(); callado = 0; }
+const quedanHoy = (tel) => Date.now() >= callado && (pedidos.get(tel) || []).filter((t) => Date.now() - t < UN_DIA).length < VECES_AL_DIA;
 function pidioDeMas(tel) {
   const ahora = Date.now();
   if (ahora < callado) return true;
@@ -387,7 +444,7 @@ export const ecoDe = (puerta, animo, cuando) => limpia((((puerta || {}).horas ||
 const DICE = { es: ['Te abrí un libro.', 'Pasa la página'], en: ['I opened a book for you.', 'Turn the page'], esk: ['Te abrí un cuento.', 'Pasa la página'], enk: ['I opened a story for you.', 'Turn the page'] };
 export function armarPagina(p, libro, j, cuando) {
   const en = !!p.en, kids = !!p.kids, hoja = p.hoja || 2, l = en ? 'en' : 'es', [dice, boton] = DICE[l + (kids ? 'k' : '')], eco = p.puerta ? ecoDe(suPregunta(j, p.puerta, en, kids), p.animo, cuando) : '', quiere = p.regalo === 'quiero';
-  const imagen = 'https://triggui.com/api/hoja?b=' + libro._slug + '&p=' + hoja + (en ? '&i=en' : '') + (kids ? '&k=1' : '') + '&v=2', cuerpo = (eco ? eco + ' ' : '') + dice;
+  const imagen = 'https://triggui.com/api/hoja?b=' + libro._slug + '&p=' + hoja + (en ? '&i=en' : '') + (kids ? '&k=1' : '') + '&v=3', cuerpo = (eco ? eco + ' ' : '') + dice;
   const url = APP + (kids ? 'kids/' : '') + '?libro=' + libro._slug + '&hoja=' + hoja + '&de=whatsapp&lang=' + l + '&utm_source=whatsapp&utm_medium=sala&utm_content=' + (quiere ? 'quiero' : 'pagina');
   const formas = [conLiga(imagen, cuerpo, boton, url), conLiga('', cuerpo, boton, url)];
   // A quien lo pide se le dice, chiquito y abajo, cómo le llegan los que siguen (hasta 60 letras, regla de Meta).
@@ -711,7 +768,15 @@ export async function libroPorSlug(slug, kids) {
     c = await cargarCatalogo(url);
     libro = c ? (c.libros.find((b) => b && b._slug === slug) || null) : null;
   }
-  return libro;
+  return libro || (kids ? null : deLaApp(slug));
+}
+// Un libro que está en la app y no en contenido_manual.json (el que lee el correo): sale del catálogo ligero de la app, con sus videos, que van aparte (triggui-app, scripts/catalogo.mjs).
+async function deLaApp(slug) {
+  const url = APP + 'catalogo.json', c = cache.get(url), l = c && Date.now() - c.t < CACHE_MS ? c : await cargarCatalogo(url), libro = l && l.libros.find((b) => b && b._slug === slug);
+  if (!libro) return null;
+  let v = cache.get(APP + 'videos.json');
+  if (!v || Date.now() - v.t > CACHE_MS) try { const r = await fetch(APP + 'videos.json', { signal: AbortSignal.timeout(4000) }); v = { t: Date.now(), j: r.ok ? await r.json() : {} }; cache.set(APP + 'videos.json', v); } catch { v = { j: {} }; }
+  return Object.assign({}, libro, { _video: { candidatos: (v.j[slug] || []).map(([id, pie, pie_en, titulo, canal, min]) => ({ id, pie, pie_en, titulo, canal, dur: (min || 0) * 60 })) } });
 }
 export function limpiarCache() { cache.clear(); }
 

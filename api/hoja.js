@@ -1,4 +1,4 @@
-// 📖 /api/hoja · la imagen de un libro de «Te abrí un libro» (C1090): GET ?b=<libro>&p=0 a 4&n=1&i=en&k=1&m=1&v=2. p=0, el libro cerrado; 1 a 4, su cuento, que empieza con el color de esa parte; n, cuál de sus
+// 📖 /api/hoja · la imagen de un libro de «Te abrí un libro» (C1090): GET ?b=<libro>&p=0 a 4&n=1&i=en&k=1&m=1&v=3. p=0, el libro cerrado; 1 a 4, su cuento, que empieza con el color de esa parte; n, cuál de sus
 // páginas (sin n, la primera). i=en, en inglés; k=1, de Kids; m=1, el cerrado con la orilla negra, para el recuadro del correo; c=1, el cerrado a lo ancho, para el chat. v no se lee: cambia cuando
 // cambia el dibujo, para que nadie guarde el de antes (WhatsApp y la orilla de Vercel recuerdan la imagen por su dirección).
 // La piden WhatsApp (la liga que alguien manda y las respuestas del robot) y el correo. Se dibuja con las páginas de la app (paginas.json) y se guarda una semana en la orilla de Vercel.

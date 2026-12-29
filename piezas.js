@@ -34,17 +34,19 @@
   /* Un color y su letra, y en qué orden salen: `acomoda` y `orden`, de la app. */
   function acomoda(h) { var v = rgb(h), i; if (conBlanco(v) < 3.1) return [h, '#000000']; for (i = 0; i < 30 && conBlanco(v) < 4.55; i++) v = v.map(function (q) { return Math.floor(q * .98); }); return ['#' + v.map(function (x) { return ('0' + Math.round(x).toString(16)).slice(-2); }).join(''), '#ffffff']; }
   function orden(c, k, n) { var r = [0, 1, 2, 3].filter(function (i) { return i !== k; }).sort(function (a, b) { return luz(rgb(c[b])) - luz(rgb(c[a])); }); return [k].concat(n > 3 ? r : n > 2 ? [r[0], r[2]] : [r[2]]).slice(0, n); }
+  /* 📐 La puntita doblada de cada página, como en la app: r, el revés de la hoja; s, el color de la que sigue (C1094). */
+  function reves(h) { return '#' + rgb(h).map(function (x) { return ('0' + Math.round(x + (255 - x) * .26).toString(16)).slice(-2); }).join(''); }
   function talla(t) { var n = t.replace(/\*/g, '').length; return n <= 26 ? 'corta' : n <= 46 ? 'media' : n > 70 ? 'larga' : ''; }
   function subraya(t) { return esc(t).replace(/\*([^*]+)\*/, '<mark>$1</mark>'); }
   function mensaje(b, D) {
-    return '<div class="wm-grupo"><div class="wm wm-el"><img src="https://triggui.com/api/hoja?b=' + b.s + '&amp;p=2' + D.mas + '&amp;v=2" width="1200" height="630" alt="' + esc(b.p[0]) + '" decoding="async"><p>' + esc(D.dice) + '</p><p class="wm-pie">' + esc(D.pie) + '<span class="wm-hora">9:41</span></p></div>' +
+    return '<div class="wm-grupo"><div class="wm wm-el"><img src="https://triggui.com/api/hoja?b=' + b.s + '&amp;p=2' + D.mas + '&amp;v=3" width="1200" height="630" alt="' + esc(b.p[0]) + '" decoding="async"><p>' + esc(D.dice) + '</p><p class="wm-pie">' + esc(D.pie) + '<span class="wm-hora">9:41</span></p></div>' +
       '<div class="wm-toques"><button type="button" data-pasa="' + b.s + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14zM5 5h6v2H7v10h10v-4h2v6H5z"/></svg>' + esc(D.boton) + '</button></div></div>';
   }
   function libro(b, D) {
     var n = b.p.length, o = orden(b.c, 1, n), papel = b.h || ['#F4EFE4', '#1A1712'], pasos = '';
     for (var i = 0; i <= n; i++) pasos += '<span class="tl-paso"></span>';
     return '<div class="tl" role="group" aria-label="' + esc(D.rollo) + '"><div class="tl-rollo" tabindex="0"><div class="tl-tomo">' + b.p.map(function (t, i) {
-      var c = acomoda(b.c[o[i]]); return '<section class="tl-p" style="--f:' + c[0] + ';--t:' + c[1] + ';z-index:' + (n - i + 1) + '"><i aria-hidden="true">' + b.d[i] + '</i><p class="' + talla(t) + '">' + subraya(t) + '</p><b aria-hidden="true">' + (i + 1) + '</b></section>';
+      var c = acomoda(b.c[o[i]]); return '<section class="tl-p" style="--f:' + c[0] + ';--t:' + c[1] + ';z-index:' + (n - i + 1) + ';--r:' + reves(c[0]) + ';--s:' + (i < n - 1 ? acomoda(b.c[o[i + 1]])[0] : papel[0]) + '"><i aria-hidden="true">' + b.d[i] + '</i><p class="' + talla(t) + '">' + subraya(t) + '</p><b aria-hidden="true">' + (i + 1) + '</b></section>';
     }).join('') + '<section class="tl-p tl-fin" style="--f:' + papel[0] + ';--t:' + papel[1] + ';z-index:1"><img src="' + esc(b.i) + '" width="' + b.z[0] + '" height="' + b.z[1] + '" alt="' + esc(D.portada + ' ' + b.t) + '" decoding="async"><p class="tl-e">' + subraya(b.e) + '</p><p class="tl-q">' + esc(b.t) + (b.a ? '<small>' + esc(b.a) + '</small>' : '') + '</p><a class="bt bt-p" href="#form" data-e="demo_cta">' + esc(D.fin_cta) + '</a><button type="button" class="tl-otro">' + esc(D.otro) + '</button><p class="tl-nota">' + esc(D.nota) + '</p></section></div>' + pasos +
       '</div><button type="button" class="tl-cierra" aria-label="' + esc(D.cierra) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
   }
