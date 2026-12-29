@@ -228,75 +228,49 @@
   }
   Array.prototype.forEach.call(d.querySelectorAll('form[data-alta]'), alta);
 
-  /* ─────────────────────────── 3 · EL CHAT ─────────────────────────── */
-  var chat = d.getElementById('chat'), libro = datos && datos.libro, lang = datos ? datos.lang : 'es', T = datos && datos.T, vistas = [], hablando = false, tocado = false;
+  /* ─────────────────────────── 3 · EL TELÉFONO ─────────────────────────── */
+  /* 📖 «Te abrí un libro» (C1090), en la portada y en Kids, en español y en inglés: llega el mensaje del lunes y su botón abre el libro ahí mismo, adentro del teléfono. El scroll, un toque o las flechas pasan las
+     páginas, cada una de uno de sus colores, y al final sale la portada, como en la app. «Otro libro» abre el que sigue. Se mide que lo abrió y que llegó a la portada, y con cuál libro. */
+  var chat = d.getElementById('chat'), lang = datos ? datos.lang : 'es', T = datos && datos.T, van = (datos && datos.paginas) || [], cual = 0, tl = null;
   function barra(escribe) { var s = d.querySelector('.tel-barra small'); if (!s) return; s.textContent = s.getAttribute(escribe ? 'data-escribe' : 'data-quieto'); s.classList.toggle('vivo', !!escribe); }
-  function baja(hasta) { if (hasta == null) hasta = chat.scrollHeight; if (calma) chat.scrollTop = hasta; else chat.scrollTo({ top: hasta, behavior: 'smooth' }); }
-  function suma(html, quien) { var x = d.createElement('div'); x.innerHTML = html; var el = x.firstElementChild; if (quien) el.classList.add(quien); el.classList.add('llega'); chat.appendChild(el); return el; }
-  async function escribe(ms) { barra(true); var p = suma('<div class="wm-puntos" aria-hidden="true"><i></i><i></i><i></i></div>'); baja(); await espera(calma ? 60 : ms); p.remove(); barra(false); }
-  async function contesta(accion, boton) {
-    if (hablando || !libro) return;
-    hablando = tocado = true;
-    var grupo = boton.closest('.wm-toques'); grupo.classList.remove('invita'); grupo.classList.add('usado'); boton.classList.add('elegido');
-    Array.prototype.forEach.call(grupo.querySelectorAll('button'), function (b) { b.disabled = true; });
-    vistas.push(accion); avisa('demo_toque', { event_category: 'interaction', event_label: accion, slug: libro.slug });
-    suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420);
-    await escribe(900);
-    var pieza = suma(P.pieza(libro, lang, accion, T.demo, T)); baja(pieza.offsetTop - chat.offsetTop - 10);
-    var mas = P.sigue(libro, lang, accion, vistas, T.demo, datos.toques);
-    if (mas) {
-      await espera(calma ? 0 : accion === 'tarjeta' ? 2600 : 1500); barra(true); await espera(calma ? 0 : 700); barra(false);
-      suma(mas); if (accion !== 'tarjeta') baja(); else hayAbajo();   // la tarjeta se queda a la vista: se está leyendo
-    } else { var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); } }
-    hablando = false;
-  }
-  /* 🚪 La pregunta de la semana (C1036), en la portada y en Kids, en español y en inglés: tocas uno y te encuentra un libro para cómo vienes. Como en WhatsApp, el libro llega
-     cerrado y pregunta dónde abrirlo (C1059); es uno por lunes: si tocas otro color, lo dice y ahí termina. Empieza con la que se publicó; la de esta semana llega de la app. Se mide que tocó, nunca cuál. */
-  var laPregunta = datos && datos.pregunta, suyo = null;
-  async function contestaPregunta(n, boton) {
-    if (hablando || !laPregunta) return;
-    hablando = tocado = true; var q = laPregunta, grupo = boton.closest('.wm-toques'), otros = grupo.querySelectorAll('button'), segundo = !!suyo;
-    grupo.classList.remove('invita'); boton.classList.add('elegido'); boton.disabled = true;
-    if (segundo) { grupo.classList.add('usado'); Array.prototype.forEach.call(otros, function (b) { b.disabled = true; }); }
-    else avisa('demo_toque', { event_category: 'interaction', event_label: 'pregunta', puerta: (datos.cat === 'kids' ? 'kids-' : '') + q.k });
-    suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420); await escribe(900);
-    if (!segundo) { var l = q.libros[n]; suyo = l[Math.floor(Math.random() * l.length)]; }
-    var pieza = suma(segundo ? P.unoPorLunes(suyo, T.demo) : P.cerrado(q, n, suyo, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
-    if (!segundo && !calma) { var g = pieza.querySelector('.wm-toques'); if (g) g.classList.add('invita'); }
-    hablando = false;
-  }
-  async function abreAhi(h, boton) {
-    if (hablando || !suyo) return;
-    hablando = true; boton.closest('.wm-toques').classList.remove('invita'); boton.classList.add('elegido'); boton.disabled = true; avisa('demo_toque', { event_category: 'interaction', event_label: 'lugar' });
-    suma(P.mia(boton.textContent)); baja(); await espera(calma ? 0 : 420); await escribe(900);
-    var pieza = suma(P.suHoja(suyo, h, T.demo)); baja(pieza.offsetTop - chat.offsetTop - 10); hayAbajo();
-    var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); }
-    hablando = false;
-  }
-  function ponPregunta(S) {
-    if (tocado || !S || !S.calendario || !S.calendario.length || !S.puertas || !S.libros || ![1, 2, 3].every(function (n) { return S.libros[n] && S.libros[n].length; })) return;
-    var q = P.deLaSemana(S, new Date()); if (!q.q || q.t.length !== 3) return;
-    q.libros = S.libros; laPregunta = q; if (chat.querySelector('[data-pregunta="' + q.k + '"]')) return;
-    var g = chat.querySelector('[data-pregunta]'), x = d.createElement('div'); x.innerHTML = P.pregunta(q, T.demo); if (g) g.replaceWith(x.firstElementChild);
-  }
-  // Como en WhatsApp: si hay un mensaje más abajo, sale la flecha con su número.
-  var flecha = d.querySelector('.tel-abajo');
-  function hayAbajo() { if (flecha) flecha.classList.toggle('sale', chat.scrollHeight - chat.scrollTop - chat.clientHeight > 60); }
-  if (chat) {
-    if (flecha) { flecha.addEventListener('click', function () { baja(); }); chat.addEventListener('scroll', function () { if (flecha.classList.contains('sale')) hayAbajo(); }, { passive: true }); }
-    chat.addEventListener('click', function (ev) {
-      var mas = ev.target.closest('.wm-mas'); if (mas) { mas.hidden = true; mas.nextElementSibling.hidden = false; return; }
-      var b = ev.target.closest('button[data-accion]'); if (!b || b.disabled) return; var a = b.getAttribute('data-accion'); if (/^p[123]$/.test(a)) contestaPregunta(Number(a.charAt(1)), b); else if (/^h[1-4]$/.test(a)) abreAhi(Number(a.charAt(1)), b); else contesta(a, b);
+  function alFin() { var a = d.getElementById('demo-ayuda'), f = d.getElementById('demo-fin'); if (a && f && !a.querySelector('a')) { a.textContent = ''; a.appendChild(f.content.cloneNode(true)); } }
+  function abreLibro() {
+    var b = van[cual]; if (!b) return; cierraLibro();
+    var x = d.createElement('div'); x.innerHTML = P.libro(b, Object.assign({ portada: T.portada }, T.demo)); tl = x.firstElementChild; chat.parentNode.appendChild(tl);
+    var r = tl.querySelector('.tl-rollo'), hojas = tl.querySelectorAll('.tl-p'), n = hojas.length - 1, movio = false, llego = false, pide = 0;
+    avisa('demo_toque', { event_category: 'interaction', event_label: 'pagina', slug: b.s });
+    function donde() { return r.clientHeight ? r.scrollTop / r.clientHeight : 0; }
+    // Cada hoja gira sobre su lomo con el scroll; solo se pintan la que se va y la que sigue.
+    function pinta() {
+      pide = 0; var q = donde();
+      Array.prototype.forEach.call(hojas, function (h, i) { var g = i < n ? Math.max(0, Math.min(1, q - i)) : 0; h.style.visibility = g >= 1 || i > Math.floor(q) + 1 ? 'hidden' : ''; h.style.transform = g && !calma ? 'rotateY(' + (-g * 104).toFixed(2) + 'deg)' : ''; h.style.filter = g && !calma ? 'brightness(' + (1 - g * .38).toFixed(3) + ')' : ''; h.classList.toggle('tl-si', Math.abs(q - i) < .5); });
+      hojas[n].inert = q < n - .5; if (q > n - .5 && !llego) { llego = true; avisa('demo_portada', { event_category: 'interaction', slug: b.s }); alFin(); }
+    }
+    function pasa(m) { movio = true; var a = Math.max(0, Math.min(n, Math.round(donde()) + m)); r.scrollTo({ top: a * r.clientHeight, behavior: calma ? 'auto' : 'smooth' }); }
+    r.addEventListener('scroll', function () { if (!pide) pide = requestAnimationFrame(pinta); }, { passive: true });
+    ['pointerdown', 'wheel', 'touchstart'].forEach(function (e) { r.addEventListener(e, function () { movio = true; }, { passive: true }); });
+    r.addEventListener('keydown', function (ev) { var m = { ArrowDown: 1, ArrowRight: 1, PageDown: 1, ' ': 1, ArrowUp: -1, ArrowLeft: -1, PageUp: -1 }[ev.key]; if (!m || ev.target !== r) return; ev.preventDefault(); pasa(m); });
+    tl.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cierraLibro(true); });
+    tl.addEventListener('click', function (ev) {
+      if (ev.target.closest('.tl-cierra')) return cierraLibro(true); if (ev.target.closest('a')) { setTimeout(cierraLibro, 700); return; }
+      if (ev.target.closest('.tl-otro')) { cual = (cual + 1) % van.length; abreLibro(); return; }
+      if (Math.round(donde()) < n) pasa(1);
     });
+    // Una palabra larga nunca se corta: esa línea baja de tamaño hasta que cabe, con su letra ya puesta.
+    function cabe() { Array.prototype.forEach.call(hojas, function (h) { Array.prototype.forEach.call(h.querySelectorAll('p'), function (x) { for (var z = parseFloat(getComputedStyle(x).fontSize), i = 0; i < 14 && x.scrollWidth > x.clientWidth + 1; i++) x.style.fontSize = (z *= .95) + 'px'; }); }); }
+    pinta(); cabe(); if (d.fonts && d.fonts.ready) d.fonts.ready.then(cabe); r.focus({ preventScroll: true });
+    // La primera ya la leyó en el mensaje: se pasa sola, como en la app. Si pidió otro libro, no.
+    if (!cual && !calma) setTimeout(function () { if (tl && tl.contains(r) && !movio && donde() < .01) { pasa(1); movio = false; } }, 1100);
   }
-  /* El mensaje llega: primero «escribiendo…», y luego el libro. Con los de esta semana si alcanzaron a llegar. */
+  function cierraLibro(regresa) { if (!tl) return; tl.remove(); tl = null; if (regresa === true) { alFin(); var b = chat.querySelector('[data-pasa]'); if (b) b.focus({ preventScroll: true }); } }
+  if (chat) chat.addEventListener('click', function (ev) { if (ev.target.closest('[data-pasa]')) { cual = 0; abreLibro(); } });
+  /* El mensaje llega: primero «escribiendo…», y luego su página. */
   async function abreChat() {
     if (!chat) return;
     var primero = chat.querySelector('.wm-grupo');
     if (calma) { chat.classList.add('listo'); return; }
     barra(true); var p = d.createElement('div'); p.className = 'wm-puntos'; p.innerHTML = '<i></i><i></i><i></i>'; chat.insertBefore(p, primero);
-    await Promise.race([Promise.all([laPregunta ? semana : frescos, espera(850)]), espera(1700)]);
-    p.remove(); barra(false); primero = chat.querySelector('.wm-grupo'); if (primero) primero.classList.add('llega'); chat.classList.add('listo');
+    await espera(850); p.remove(); barra(false); primero.classList.add('llega'); chat.classList.add('listo');
     var g = chat.querySelector('.wm-toques'); if (g) g.classList.add('invita');
   }
 
@@ -305,13 +279,11 @@
   // Los libros de esta semana. Si no llegan, se queda lo que se publicó: nunca un hueco.
   var frescos = !datos ? Promise.resolve() : fetch('https://app.triggui.com/vitrina.json', { signal: w.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(function (V) {
     var c = V && V[datos.cat]; if (!c || !c.libros || c.libros.length < 4 || !(V.generado >= datos.generado)) return;
-    if (V.generado === datos.generado && c.libros[0].slug === libro.slug) return;
-    if (!tocado && chat && !laPregunta) { libro = c.libros[0]; chat.innerHTML = P.mensaje(libro, lang, T.demo); }
+    if (V.generado === datos.generado) return;
     if (datos.cat !== 'kids') { d.body.style.setProperty('--acento', c.libros[0].acento); c.libros[0].luces.forEach(function (x, i) { d.body.style.setProperty('--l' + (i + 1), x); }); }
     if (riel) riel.innerHTML = P.riel(c.libros, lang, T);
     if (caracol) caracol.innerHTML = P.espiral(c.espiral, lang);
   }).catch(function () { /* la app no contestó: la página queda como se publicó */ }).then(function () { librosListos = true; });
-  var semana = !laPregunta || !chat ? Promise.resolve() : fetch('https://app.triggui.com/puertas-sitio' + (datos.cat === 'kids' ? '-kids' : '') + (lang === 'en' ? '-en' : '') + '.json', { signal: w.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined }).then(function (r) { return r.ok ? r.json() : null; }).then(ponPregunta).catch(function () { /* queda la que se publicó */ });
   abreChat();
 
   // Las flechas del riel (en la computadora)
