@@ -20,8 +20,8 @@
 //   6. message_template_status_update (C485): si Meta pausa, desactiva, marca o rechaza
 //      una plantilla nuestra (triggui_…), el Apps Script le escribe a Badir.
 //   7. «kids» o «adultos» (esa palabra o su botón, C477): cambia su perfil en la hoja por el
-//      puente (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con su libro de
-//      esta semana.
+//      puente (solo con PERFIL_ACTIVO en el Apps Script) y se lo confirma con el de esta
+//      semana, ya abierto.
 //   8. «Quiero mi libro» (C849, opción A, go de Badir del 13 de diciembre de 2026): le manda al
 //      instante el libro de esta semana, ya abierto: su primera página, «Te abrí un libro.» y un
 //      botón, «Pasa la página», que cae en la app (C1090, go de Badir del 28 de diciembre de 2026,
@@ -444,8 +444,8 @@ export const ecoDe = (puerta, animo, cuando) => limpia((((puerta || {}).horas ||
 const DICE = { es: ['Te abrí un libro.', 'Pasa la página'], en: ['I opened a book for you.', 'Turn the page'], esk: ['Te abrí un cuento.', 'Pasa la página'], enk: ['I opened a story for you.', 'Turn the page'] };
 export function armarPagina(p, libro, j, cuando) {
   const en = !!p.en, kids = !!p.kids, hoja = p.hoja || 2, l = en ? 'en' : 'es', [dice, boton] = DICE[l + (kids ? 'k' : '')], eco = p.puerta ? ecoDe(suPregunta(j, p.puerta, en, kids), p.animo, cuando) : '', quiere = p.regalo === 'quiero';
-  const imagen = 'https://triggui.com/api/hoja?b=' + libro._slug + '&p=' + hoja + (en ? '&i=en' : '') + (kids ? '&k=1' : '') + '&v=3', cuerpo = (eco ? eco + ' ' : '') + dice;
-  const url = APP + (kids ? 'kids/' : '') + '?libro=' + libro._slug + '&hoja=' + hoja + '&de=whatsapp&lang=' + l + '&utm_source=whatsapp&utm_medium=sala&utm_content=' + (quiere ? 'quiero' : 'pagina');
+  const imagen = 'https://triggui.com/api/hoja?b=' + libro._slug + '&p=' + hoja + (en ? '&i=en' : '') + (kids ? '&k=1' : '') + '&v=3', cuerpo = p.cuerpo || (eco ? eco + ' ' : '') + dice;
+  const url = APP + (kids ? 'kids/' : '') + '?libro=' + libro._slug + '&hoja=' + hoja + '&de=whatsapp&lang=' + l + '&utm_source=whatsapp&utm_medium=sala&utm_content=' + (quiere || p.regalo === 'perfil' ? p.regalo : 'pagina');
   const formas = [conLiga(imagen, cuerpo, boton, url), conLiga('', cuerpo, boton, url)];
   // A quien lo pide se le dice, chiquito y abajo, cómo le llegan los que siguen (hasta 60 letras, regla de Meta).
   if (quiere) for (const x of formas) x.interactive.footer = { text: (en ? 'Free for 28 days in your email: triggui.com/en' : '28 días gratis en tu correo: triggui.com') + (kids ? '/kids' : '') };
@@ -616,7 +616,7 @@ async function cambiarPerfil(tel, id, perfil) {
   if (r.ok) {
     marcarAtendido(id);
     const d = r.datos || {};
-    if (d.perfil === 'kids' || d.perfil === 'adultos') await mandarUna(tel, await mensajePerfil(d));
+    if (d.perfil === 'kids' || d.perfil === 'adultos') await mandarUna(tel, mensajePerfil(d));
     return;
   }
   if (!r.definitivo) {
@@ -626,26 +626,23 @@ async function cambiarPerfil(tel, id, perfil) {
   marcarAtendido(id);
 }
 
-// La confirmación del cambio, en el idioma de la persona: el libro de esta semana de su perfil nuevo, con su imagen y su botón, si
-// el Apps Script lo encontró; si ese mensaje no sale, el mismo texto con su liga.
-async function mensajePerfil(d) {
-  const cuerpo = textoPerfil(d), en = d.lang === 'en';
-  if (!d.titulo || !d.liga) return [conTexto(cuerpo)];
-  const imagen = String(d.liga).split('?')[0].replace(/en\/$/, '') + (en ? 'og_en.jpg' : 'og.jpg');
-  const boton = d.perfil === 'kids' ? (en ? '📖 Open it together' : '📖 Abrirlo juntos') : (en ? '📖 Open my book' : '📖 Abrir mi libro');
-  return [conLiga((await existe(imagen)) ? imagen : '', cuerpo, boton, d.liga), conTexto(cuerpo + '\n\n' + d.liga, true)];
+// La confirmación del cambio, en el idioma de la persona, y con ella el de esta semana de su perfil nuevo, ya abierto, como todo lo
+// que manda Triggui desde el 29 de diciembre de 2026: su primera página y «Pasa la página», sin decir cuál es. Si el Apps Script no lo
+// encontró, el texto solo.
+const suSlug = (d) => (/^https:\/\/app\.triggui\.com\/(?:kids\/)?t\/([a-z0-9-]{1,120})\//.exec(String((d || {}).liga || '')) || [])[1] || '';
+export function mensajePerfil(d) {
+  const slug = suSlug(d), cuerpo = textoPerfil(d);
+  return slug ? armarPagina({ regalo: 'perfil', en: d.lang === 'en', kids: d.perfil === 'kids', cuerpo }, { _slug: slug }) : [conTexto(cuerpo)];
 }
 
 export function textoPerfil(d) {
-  const en = d && d.lang === 'en';
-  const kids = d && d.perfil === 'kids';
-  const libro = (d && d.titulo && d.liga) ? (en ? "\n\nThis week's: *" : '\n\nEl de esta semana: *') + sinNegritas(d.titulo, 200) + '*' : '';
+  const en = d && d.lang === 'en', kids = d && d.perfil === 'kids', abierto = suSlug(d) ? '. ' + DICE[(en ? 'en' : 'es') + (kids ? 'k' : '')][0] : '';
   if (en) {
-    return (kids ? 'Done, you are now on Triggui Kids: from now on your books are to read with your kids.' : 'Done, you are back on Triggui for adults.') +
-      libro + '\n\n' + (kids ? 'To switch back, write «adults».' : 'For Triggui Kids, write «kids».');
+    return (kids ? 'Done, you are now on Triggui Kids' + (abierto || ': from now on your books are to read with your kids.') : 'Done, you are back on Triggui for adults' + (abierto || '.')) +
+      '\n\n' + (kids ? 'To switch back, write «adults».' : 'For Triggui Kids, write «kids».');
   }
-  return (kids ? 'Listo, ya están en Triggui Kids: desde ahora tus libros son para leer con tus niños.' : 'Listo, volviste a Triggui para adultos.') +
-    libro + '\n\n' + (kids ? 'Para volver, escribe «adultos».' : 'Para Triggui Kids, escribe «kids».');
+  return (kids ? 'Listo, ya están en Triggui Kids' + (abierto || ': desde ahora tus libros son para leer con tus niños.') : 'Listo, volviste a Triggui para adultos' + (abierto || '.')) +
+    '\n\n' + (kids ? 'Para volver, escribe «adultos».' : 'Para Triggui Kids, escribe «kids».');
 }
 
 export async function anotarEstado(s) {

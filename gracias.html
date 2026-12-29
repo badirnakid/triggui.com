@@ -139,7 +139,9 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
   [].forEach.call(d.querySelectorAll('[data-t]'), function (n) { n.textContent = T[n.getAttribute('data-t')]; });
   d.getElementById('paso-wa').hidden = !wa;                                      // el Básico no incluye WhatsApp
   d.getElementById('logo').href = (en ? '/en' : '') + (kids ? '/kids/' : '/');
-  if (kids) { d.getElementById('app').href = 'https://app.triggui.com/kids'; d.getElementById('espiral').href = 'https://app.triggui.com/mi/'; }   // la Espiral de la familia, no la de adultos
+  // La app y su Espiral: las de la familia si es de Kids, y en el idioma en que pagó. La Espiral abre sin clave; con la suya, sigue a lo que ya tiene.
+  d.getElementById('app').href = 'https://app.triggui.com/' + (kids ? 'kids/' : '') + (en ? '?lang=en' : '');
+  d.getElementById('espiral').href = 'https://app.triggui.com/espiral/' + (kids ? '?de=kids' + (en ? '&lang=en' : '') : en ? '?lang=en' : '');
   d.getElementById('ayuda-wa').href = 'https://wa.me/5215532394017?text=' + encodeURIComponent(T.hola);
   // El caracol de la Espiral: crece parejo en cada vuelta.
   var p = '', V = 3.1, R = 46;

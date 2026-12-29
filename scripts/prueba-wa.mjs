@@ -445,24 +445,26 @@ await prueba('message_template_status_update: plantillas triggui_ y eventos de M
 
 const LIGA_K = 'https://app.triggui.com/kids/t/cuento-de-prueba/?w=s&utm_content=perfil';
 
-await prueba('C477, «kids» y «adultos»: el perfil por el puente y la confirmación con la liga de su edición', async () => {
+const PAGINA_K = 'https://app.triggui.com/kids/?libro=cuento-de-prueba&hoja=2&de=whatsapp&lang=es&utm_source=whatsapp&utm_medium=sala&utm_content=perfil';
+
+await prueba('C477, «kids» y «adultos»: el perfil por el puente y la confirmación con el de esta semana, ya abierto', async () => {
   puenteResp = { ok: true, filas: 1, perfil: 'kids', lang: 'es', titulo: 'Cuento', liga: LIGA_K };
   assert.strictEqual((await post(texto('Kids'))).status, 200);
   const p = alPuente()[0];
   assert.deepStrictEqual([p.tipo, p.tel, p.perfil, /^wamid\.IN\d+$/.test(p.wamid)], ['perfil', '5215511111111', 'kids', true]);
-  assert.deepStrictEqual(aMeta()[0].interactive, { type: 'cta_url', header: { type: 'image', image: { link: 'https://app.triggui.com/kids/t/cuento-de-prueba/og.jpg' } },
-    body: { text: 'Listo, ya están en Triggui Kids: desde ahora tus libros son para leer con tus niños.\n\nEl de esta semana: *Cuento*\n\nPara volver, escribe «adultos».' },
-    action: { name: 'cta_url', parameters: { display_text: '📖 Abrirlo juntos', url: LIGA_K } } });
+  assert.deepStrictEqual(aMeta()[0].interactive, { type: 'cta_url', header: { type: 'image', image: { link: 'https://triggui.com/api/hoja?b=cuento-de-prueba&p=2&k=1&v=3' } },
+    body: { text: 'Listo, ya están en Triggui Kids. Te abrí un cuento.\n\nPara volver, escribe «adultos».' },
+    action: { name: 'cta_url', parameters: { display_text: 'Pasa la página', url: PAGINA_K } } });
   limpiar();
   puenteResp = { ok: true, filas: 1, perfil: 'adultos', lang: 'en', titulo: 'Test book', liga: 'https://app.triggui.com/t/libro-de-prueba/en/?w=s&utm_content=perfil' };
   await post(texto(' adults. '));
   assert.strictEqual(alPuente()[0].perfil, 'adultos');
   assert.deepStrictEqual([aMeta()[0].interactive.body.text, aMeta()[0].interactive.header.image.link, aMeta()[0].interactive.action.parameters.display_text],
-    ["Done, you are back on Triggui for adults.\n\nThis week's: *Test book*\n\nFor Triggui Kids, write «kids».", 'https://app.triggui.com/t/libro-de-prueba/og_en.jpg', '📖 Open my book']);
+    ['Done, you are back on Triggui for adults. I opened a book for you.\n\nFor Triggui Kids, write «kids».', 'https://triggui.com/api/hoja?b=libro-de-prueba&p=2&i=en&v=3', 'Turn the page']);
   const otraVez = puenteResp;
   limpiar(); puenteResp = otraVez; metaNo = (x) => x.type === 'interactive';
   await post(texto('adults'));
-  assert.ok(aMeta()[1].text.body.endsWith('https://app.triggui.com/t/libro-de-prueba/en/?w=s&utm_content=perfil'), 'si Meta no acepta el botón, la liga va en el texto');
+  assert.deepStrictEqual([aMeta().length, !!aMeta()[1].interactive.header], [3, false], 'si Meta no acepta la imagen, el botón solo'); assert.ok(aMeta()[2].text.body.endsWith('https://app.triggui.com/?libro=libro-de-prueba&hoja=2&de=whatsapp&lang=en&utm_source=whatsapp&utm_medium=sala&utm_content=perfil'), 'y si tampoco el botón, la liga va en el texto');
   limpiar();
   puenteResp = { ok: true, filas: 1, perfil: 'kids', lang: 'es', titulo: '', liga: '' };
   await post(texto('niños'));
@@ -501,7 +503,7 @@ await prueba('C477, el puente tardó: Meta repite, el Apps Script da la misma re
   puenteResp = { ok: true, repetido: true, filas: 1, perfil: 'kids', lang: 'es', titulo: 'Cuento', liga: LIGA_K };
   assert.strictEqual((await post(c)).status, 200);
   assert.strictEqual(aMeta().length, 1, 'la confirmación no se pierde');
-  assert.strictEqual(aMeta()[0].interactive.action.parameters.url, LIGA_K);
+  assert.strictEqual(aMeta()[0].interactive.action.parameters.url, PAGINA_K);
   assert.strictEqual((await post(c)).status, 200);
   assert.strictEqual(aMeta().length, 1, 'y no se manda dos veces');
 });
@@ -811,7 +813,7 @@ if (fs.existsSync(AS)) {
       const r = JSON.parse(JSON.stringify(ctx.waPuente_(enviado)));
       assert.deepStrictEqual(r, { ok: true, filas: 1, perfil: 'kids', lang: 'es', titulo: 'Cuento', liga: LIGA_K });
       assert.strictEqual(filas[1][filas[0].indexOf('PERFIL')], 'kids');
-      assert.ok(wa.textoPerfil(r).includes('El de esta semana: *Cuento*'), 'lo que regresa el Apps Script es lo que /api/wa pone en la confirmación');
+      assert.deepStrictEqual([wa.textoPerfil(r).split('\n')[0], wa.mensajePerfil(r)[0].interactive.action.parameters.url], ['Listo, ya están en Triggui Kids. Te abrí un cuento.', PAGINA_K], 'de la liga que regresa el Apps Script sale el cuento que /api/wa abre en la confirmación');
       assert.deepStrictEqual(JSON.parse(JSON.stringify(ctx.waPuente_(enviado))), Object.assign({}, r, { repetido: true }), 'Meta repite: la misma respuesta, sin volver a escribir');
     });
   }

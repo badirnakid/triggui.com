@@ -1,6 +1,6 @@
 /* 🏗️ La plantilla de la portada y de Kids. Las palabras viven en textos.mjs; los libros, en libros.json (la copia de
  * app.triggui.com/vitrina.json con que se publicó); lo que se dibuja con ellos, en piezas.js. Aquí solo se acomoda. */
-import { TEXTOS, PLANES, WHATSAPP, MI_PLAN, APP, PAGO_PROPIO } from './textos.mjs';
+import { TEXTOS, PLANES, WHATSAPP, MI_PLAN, APP, REDES, PAGO_PROPIO } from './textos.mjs';
 import { LEGAL } from './legal.mjs';
 
 const GA = 'G-ZKG8ZNSB35';
@@ -22,7 +22,7 @@ export const RUTAS = { adultos: { es: '/', en: '/en/' }, kids: { es: '/kids/', e
 function cabeza(cat, lang, T, l) {
   const url = 'https://triggui.com' + RUTAS[cat][lang], kids = cat === 'kids', og = 'https://triggui.com/og/' + cat + '-' + lang + '.jpg';
   const datos = [
-    { '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://triggui.com/#org', name: 'Triggui', url: 'https://triggui.com/', logo: 'https://triggui.com/favicon-180.png', image: og, description: TEXTOS.adultos[lang].descripcion, sameAs: ['https://www.instagram.com/triggui/', APP.iphone, APP.android], parentOrganization: { '@type': 'Organization', name: 'Trestme', url: 'https://trestme.com/' } },
+    { '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://triggui.com/#org', name: 'Triggui', url: 'https://triggui.com/', logo: 'https://triggui.com/favicon-180.png', image: og, description: TEXTOS.adultos[lang].descripcion, sameAs: REDES, parentOrganization: { '@type': 'Organization', name: 'Trestme', url: 'https://trestme.com/' } },
     { '@context': 'https://schema.org', '@type': 'WebSite', '@id': 'https://triggui.com/#sitio', url: 'https://triggui.com/', name: 'Triggui', inLanguage: lang === 'en' ? 'en' : 'es-MX', publisher: { '@id': 'https://triggui.com/#org' } },
     { '@context': 'https://schema.org', '@type': 'Service', name: kids ? 'Triggui Kids' : 'Triggui', url, description: T.descripcion, provider: { '@id': 'https://triggui.com/#org' }, areaServed: 'MX', offers: PLANES.map((p) => ({ '@type': 'Offer', name: 'Triggui ' + T[p.id], price: String(p.valor), priceCurrency: 'MXN', url: url + '#planes' })) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: T.preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plano(a) } })) }
@@ -65,10 +65,13 @@ ${datos.map((d) => '<script type="application/ld+json">' + JSON.stringify(d).rep
 </head>`;
 }
 
+/** Su Espiral: la de adultos o la de la familia, en el idioma de la página. */
+const suEspiral = (cat, lang) => { const q = [cat === 'kids' && 'de=kids', lang === 'en' && 'lang=en'].filter(Boolean).join('&amp;'); return APP.espiral + (q ? '?' + q : ''); };
+
 export function cabecera(cat, lang, T) {
   const idioma = '<div class="idioma" role="group" aria-label="' + T.idioma + '">' + [['es', 'Español', 'es-MX'], ['en', 'English', 'en']].map(([k, t, h]) => `<a href="${RUTAS[cat][k]}" hreflang="${h}" lang="${k}"${k === lang ? ' class="on" aria-current="true"' : ''}>${t}</a>`).join('') + '</div>';
   return `<header class="cab" id="cab"><div class="ancho cab-in"><a class="cab-logo" href="${RUTAS.adultos[lang]}" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="87" height="24"/></a><nav class="cab-nav" aria-label="${lang === 'en' ? 'Main' : 'Principal'}">${T.nav.map(([u, t]) => `<a href="${u}">${esc(t)}</a>`).join('')}</nav>${idioma}<a class="bt bt-p" href="#form" data-e="cab_cta">${esc(T.cta_corto)}</a><button class="cab-menu" type="button" aria-expanded="false" aria-controls="panel" aria-label="${T.menu}" data-abre="${T.menu}" data-cierra="${T.cierra}"><i></i><i></i></button></div></header>
-<div class="panel" id="panel">${T.nav.map(([u, t, s]) => `<a href="${u}">${esc(t)}<small>${esc(s)}</small></a>`).join('')}<a href="${APP.espiral}">${esc(T.pie.mi_espiral)}<small>${lang === 'en' ? 'With your member key' : 'Con tu clave de miembro'}</small></a><a class="bt bt-p" href="#form" data-e="menu_cta">${esc(T.cta)}</a></div>`;
+<div class="panel" id="panel">${T.nav.map(([u, t, s]) => `<a href="${u}">${esc(t)}<small>${esc(s)}</small></a>`).join('')}<a href="${suEspiral(cat, lang)}">${esc(T.espiral_a)}<small>${esc(T.espiral_menu)}</small></a><a class="bt bt-p" href="#form" data-e="menu_cta">${esc(T.cta)}</a></div>`;
 }
 
 function demo(T, P, b) {
@@ -88,7 +91,7 @@ function alta(cat, lang, T) {
 }
 
 function espiral(cat, lang, T, V, P) {
-  return `<section class="tramo" id="espiral"><div class="ancho esp"><div><h2>${esc(T.espiral_h)} 🌀</h2><p class="entrada">${esc(T.espiral_p)}</p><p class="esp-p2">${esc(T.espiral_p2)}</p><a class="liga" href="${APP.espiral}" target="_blank" rel="noopener" data-e="espiral_entrar">${esc(T.espiral_a)}</a></div><div class="caracol" id="caracol">${P.espiral(V.espiral, lang)}</div></div></section>`;
+  return `<section class="tramo" id="espiral"><div class="ancho esp"><div><h2>${esc(T.espiral_h)} 🌀</h2><p class="entrada">${esc(T.espiral_p)}</p><p class="esp-p2">${esc(T.espiral_p2)}</p><a class="liga" href="${suEspiral(cat, lang)}" target="_blank" rel="noopener" data-e="espiral_entrar">${esc(T.espiral_a)}</a></div><div class="caracol" id="caracol">${P.espiral(V.espiral, lang)}</div></div></section>`;
 }
 
 function planes(cat, lang, T) {
@@ -105,9 +108,9 @@ function fin(lang, T) { return `<section class="fin"><div class="ancho"><h2>${es
 function tres(id, h, lista) { return `<section class="tramo" id="${id}"><div class="ancho"><h2>${esc(h)}</h2><div class="tres">${lista.map(([i, t, p]) => `<div><i aria-hidden="true">${i}</i><h3>${esc(t)}</h3><p>${esc(p)}</p></div>`).join('')}</div></div></section>`; }
 
 /** El pie de Triggui: es el mismo en todo el sitio. */
-export function pie(cat, lang, abre = '') {   // abre: la portada en inglés abre la app en inglés
-  const T = TEXTOS[cat][lang], p = T.pie, R = RUTAS, casa = R[cat][lang], legal = lang === 'en' ? '/en/privacy' : '/privacy', li = (l) => '<ul>' + l.map(([u, t]) => `<li><a href="${u}"${fuera(u)}>${esc(t)}</a></li>`).join('') + '</ul>';
-  return `<footer class="pie"><div class="ancho"><div class="pie-in"><div><a href="${R.adultos[lang]}" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="94" height="26" loading="lazy"/></a><p class="pie-lema">${esc(T.lema)}</p></div><div><h2>${p.triggui}</h2>${li([[casa + (cat === 'kids' ? '#cuentos' : '#libros'), p.libros], [casa + '#planes', p.planes], cat === 'kids' ? [R.adultos[lang], p.adultos] : [R.kids[lang], p.kids], [R.gift[lang], p.gift]])}</div><div><h2>${p.cuenta}</h2>${li([[APP.espiral, p.mi_espiral], [MI_PLAN, p.mi_plan], [(cat === 'kids' ? APP.kids : APP.web) + abre, p.app]])}</div><div><h2>${p.contacto}</h2>${li([[WHATSAPP.liga, 'WhatsApp ' + WHATSAPP[lang]], ['https://www.instagram.com/triggui/', 'Instagram']])}</div></div><div class="pie-fin"><span>© 2026 Triggui · <a href="${legal}">${p.privacidad}</a> · <a href="${legal}#terminos">${p.terminos}</a></span><span>${p.casa} <a href="https://trestme.com" target="_blank" rel="noopener">Trestme</a></span></div></div></footer>`;
+export function pie(cat, lang) {   // las páginas en inglés abren la app en inglés
+  const abre = lang === 'en' ? '?lang=en' : '', T = TEXTOS[cat][lang], p = T.pie, R = RUTAS, casa = R[cat][lang], legal = lang === 'en' ? '/en/privacy' : '/privacy', li = (l) => '<ul>' + l.map(([u, t]) => `<li><a href="${u}"${fuera(u)}>${esc(t)}</a></li>`).join('') + '</ul>';
+  return `<footer class="pie"><div class="ancho"><div class="pie-in"><div><a href="${R.adultos[lang]}" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="94" height="26" loading="lazy"/></a><p class="pie-lema">${esc(T.lema)}</p></div><div><h2>${p.triggui}</h2>${li([cat === 'kids' ? [casa + '#cuentos', p.cuentos] : [casa + '#libros', p.libros], [casa + '#planes', p.planes], cat === 'kids' ? [R.adultos[lang], p.adultos] : [R.kids[lang], p.kids], [R.gift[lang], p.gift]])}</div><div><h2>${p.cuenta}</h2>${li([[suEspiral(cat, lang), T.espiral_pie], [MI_PLAN, p.mi_plan], [(cat === 'kids' ? APP.kids : APP.web) + abre, p.app]])}</div><div><h2>${p.contacto}</h2>${li([[WHATSAPP.liga, 'WhatsApp ' + WHATSAPP[lang]], ['https://www.instagram.com/triggui/', 'Instagram']])}</div></div><div class="pie-fin"><span>© Triggui · <a href="${legal}">${p.privacidad}</a> · <a href="${legal}#terminos">${p.terminos}</a></span><span>${p.casa} <a href="https://trestme.com" target="_blank" rel="noopener">Trestme</a></span></div></div></footer>`;
 }
 
 /** Una página entera. V: los libros de su lista (adultos o kids) de libros.json; M: los doce de muestra.json, con sus páginas, en su idioma: el teléfono enseña el mensaje del lunes y adentro se abre el libro. */
@@ -128,7 +131,7 @@ ${cabecera(cat, lang, T)}
 <main>
 ${cuerpo}
 </main>
-${pie(cat, lang, lang === 'en' ? '?lang=en' : '')}
+${pie(cat, lang)}
 <div class="flota" id="flota"><a class="bt bt-p" href="#form" data-e="flota_cta">${esc(T.cta_corto)}</a><a class="flota-wa" href="${esc(wa(T.wa_texto))}" target="_blank" rel="noopener" aria-label="${esc(T.wa)}" data-e="flota_whatsapp">${WA}</a></div>
 <script type="application/json" id="tg-datos">${JSON.stringify(datos).replace(/</g, '\\u003c')}</script>
 </body>

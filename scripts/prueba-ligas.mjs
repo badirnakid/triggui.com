@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process';
 
 const PAGINAS = ['', 'en', 'kids', 'en/kids', 'privacy', 'en/privacy', 'trigguift', 'en/trigguift'].map(p => 'https://triggui.com/' + p)
-  .concat(['https://app.triggui.com/mi/', 'https://app.triggui.com/espiral/']);
+  .concat(['https://app.triggui.com/', 'https://app.triggui.com/espiral/']);
 const PERDIDA = 'https://triggui.com/una-pagina-que-no-existe';
 const DE_FUERA = /^https:\/\/(buy\.stripe\.com|billing\.stripe\.com|apps\.apple\.com|play\.google\.com|www\.instagram\.com|trestme\.com)(\/|$)/;
 

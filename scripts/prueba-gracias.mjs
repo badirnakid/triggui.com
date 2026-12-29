@@ -38,7 +38,7 @@ for (const motor of (process.argv[3] || 'chromium').split(',')) {
     assert.strictEqual(/jueves|Thursday/.test(x.texto), wa, cual + ': dos por semana solo en el Completo y el Anual');
     assert.strictEqual(/cuento|story/.test(x.texto), kids, cual); assert.strictEqual(/libro|book/.test(x.texto), !kids, cual);
     if (en) assert.ok(!/[áéíóúñ¿¡]|tu |correo/.test(x.texto), cual + ': quedó español en la página en inglés'); else assert.ok(!/\b(the|your|and)\b/i.test(x.texto), cual + ': quedó inglés');
-    assert.strictEqual(x.app, kids ? 'https://app.triggui.com/kids' : 'https://app.triggui.com', cual); assert.strictEqual(x.espiral, kids ? 'https://app.triggui.com/mi/' : 'https://app.triggui.com/espiral/', cual); assert.ok(x.plan.startsWith('https://billing.stripe.com/p/login/'), cual); assert.strictEqual(x.logo, (en ? '/en' : '') + (kids ? '/kids/' : '/'), cual);
+    assert.strictEqual(x.app, 'https://app.triggui.com/' + (kids ? 'kids/' : '') + (en ? '?lang=en' : ''), cual); assert.strictEqual(x.espiral, 'https://app.triggui.com/espiral/' + { 'adultos-es': '', 'adultos-en': '?lang=en', 'kids-es': '?de=kids', 'kids-en': '?de=kids&lang=en' }[perfil + '-' + lang], cual); assert.ok(x.plan.startsWith('https://billing.stripe.com/p/login/'), cual); assert.strictEqual(x.logo, (en ? '/en' : '') + (kids ? '/kids/' : '/'), cual);
     assert.ok(x.wa.startsWith('https://wa.me/5215532394017?text=' + (en ? 'Hi,' : 'Hola,')), cual); assert.ok(x.caracol > 1000, cual);
     assert.ok(x.ancho <= 320, cual + ': se sale de la pantalla (' + x.ancho + ')');
     assert.ok(!x.url.includes('cs_live') && x.url.endsWith(`/gracias?plan=${plan}&de=${perfil}-${lang}`), cual + ': ' + x.url);

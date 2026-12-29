@@ -23,6 +23,13 @@ const forma = (x) => Array.isArray(x) ? x.map(forma) : x && typeof x === 'object
 for (const c of ['adultos', 'kids']) assert.deepEqual(forma(TEXTOS[c].es), forma(TEXTOS[c].en), c + ': una lengua trae piezas que la otra no');
 assert.deepEqual(forma(LEGAL.es), forma(LEGAL.en)); ok('español e inglés traen las mismas piezas, en la portada, en Kids y en el aviso');
 
+// Tu Espiral abre sin clave desde el 29 de diciembre de 2026: ninguna página manda a la puerta de los miembros (/mi/). Kids lleva a la de la familia; las páginas en inglés abren la app en inglés; y el pie no lleva un año que caduque.
+{ const T8 = { 'index.html': 'adultos es', 'en/index.html': 'adultos en', 'kids/index.html': 'kids es', 'en/kids/index.html': 'kids en', 'privacy.html': 'adultos es', 'en/privacy.html': 'adultos en', 'trigguift/index.html': 'adultos es', 'en/trigguift/index.html': 'adultos en' }, SU = { 'adultos es': '', 'adultos en': '?lang=en', 'kids es': '?de=kids', 'kids en': '?de=kids&lang=en' };
+  for (const [f, q] of Object.entries(T8)) { const s = lee(f), T = TEXTOS[q.split(' ')[0]][q.split(' ')[1]], suyas = [...s.matchAll(/href="(https:\/\/app\.triggui\.com\/espiral\/[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&')); assert.ok(suyas.length >= 2 && suyas.every((u) => u === 'https://app.triggui.com/espiral/' + SU[q]), f + ': su Espiral, ' + suyas.join(' ')); assert.ok(s.includes('>' + T.espiral_a + '<small>' + T.espiral_menu + '</small></a>'), f + ': el menú dice qué hay en su Espiral');
+    if (/ en$/.test(q)) assert.deepEqual([...s.replace(/<a class="volver"[^>]*>/g, '').matchAll(/href="https:\/\/app\.triggui\.com\/(?:kids\/?)?"/g)].map((m) => m[0]), [], f + ': la app se abre en inglés'); }   // «Volver», dentro de la app, regresa a como estaba
+  for (const f of [...Object.keys(T8), '404.html', 'gracias.html', 'perfil.html', 'idioma.html', 'entendido.html']) { const s = lee(f); assert.ok(!/app\.triggui\.com\/mi\b|clave de miembro<|member key</.test(s), f + ' manda a la puerta de la clave'); assert.ok(!/© ?20\d\d/.test(s), f + ': el año caduca'); }
+  assert.ok(/<meta name="robots" content="noindex/.test(lee('in.html')), 'la herramienta interna no sale en Google'); ok('Tu Espiral, sin clave desde las ocho páginas y la de gracias; en inglés, todo sigue en inglés; y ningún año que caduque'); }
+
 for (const [quien, f] of Object.entries(PAG)) {
   const [cat, lang] = quien.split(' '), s = lee(f), T = TEXTOS[cat][lang], marca = cat + '-' + lang;
   assert.equal((s.match(/<h1[ >]/g) || []).length, 1, f + ': un solo título principal');

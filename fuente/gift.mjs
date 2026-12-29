@@ -3,7 +3,7 @@
  * (plantilla.mjs, sitio.css y sitio.js); lo suyo es la caja que se abre, el papel picado y las seis ideas (trigguift/gift.css y gift.js).
  * Todavía no hay catálogo: aquí se dan ideas y el regalo se arma por WhatsApp. Por eso no hay precios, existencias ni tiempos.
  * Las imágenes son ilustraciones nuestras y la página lo dice. */
-import { TEXTOS, WHATSAPP, APP } from './textos.mjs';
+import { TEXTOS, WHATSAPP, APP, REDES } from './textos.mjs';
 import { cabecera, pie, RUTAS, EN_LA_APP } from './plantilla.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -78,7 +78,7 @@ export const REGALO = {
     familia_h: 'Also in Triggui', familia: [
       { t: 'Triggui, for you', p: 'A signal to lift your mood. One book every Monday and another every Thursday.', ligas: [['/en/', 'Meet Triggui', 'familia_adultos']] },
       { t: 'Triggui Kids', p: 'A story that opens a book. To read out loud with kids from 3 to 8.', ligas: [['/en/kids/', 'Meet Kids', 'familia_kids']] },
-      { t: 'The app', p: 'It is free. One tap and a book opens: you turn its pages, and at the end you find out which one it is.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web, 'In your browser', 'app_web']] }],
+      { t: 'The app', p: 'It is free. One tap and a book opens: you turn its pages, and at the end you find out which one it is.', ligas: [[APP.iphone, 'iPhone', 'app_iphone'], [APP.android, 'Android', 'app_android'], [APP.web + '?lang=en', 'In your browser', 'app_web']] }],
     final_h: ['Today, a gift.', 'Tomorrow, an open book.'], final_wa: 'Or write “I want to give a gift” to our WhatsApp:'
   }
 };
@@ -98,7 +98,7 @@ export function regalo(lang) {
   const boton = (clase, texto, dicho, e) => `<a class="bt ${clase}" href="${wa(dicho)}" target="_blank" rel="noopener" data-e="${e}">${WA}${esc(texto)}</a>`;
   const aWhatsApp = (h) => h.replace(/href="#form"/g, `href="${wa(G.wa_texto)}" target="_blank" rel="noopener"`);
   const datos = [
-    { '@context': 'https://schema.org', '@type': 'Organization', '@id': sitio + '/#org', name: 'Triggui', url: sitio + '/', logo: sitio + '/favicon-180.png', image: og, description: TEXTOS.adultos[lang].descripcion, sameAs: ['https://www.instagram.com/triggui/', APP.iphone, APP.android], parentOrganization: { '@type': 'Organization', name: 'Trestme', url: 'https://trestme.com/' } },
+    { '@context': 'https://schema.org', '@type': 'Organization', '@id': sitio + '/#org', name: 'Triggui', url: sitio + '/', logo: sitio + '/favicon-180.png', image: og, description: TEXTOS.adultos[lang].descripcion, sameAs: REDES, parentOrganization: { '@type': 'Organization', name: 'Trestme', url: 'https://trestme.com/' } },
     { '@context': 'https://schema.org', '@type': 'Service', name: 'Trigguift', url, description: G.descripcion, provider: { '@id': sitio + '/#org' }, areaServed: 'MX' },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: G.preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
   ];
