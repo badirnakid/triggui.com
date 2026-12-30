@@ -39,6 +39,7 @@
 //      desde aquí entra a la lista de los que van a salir (api/_foto.js). Solo él: de cualquier otra persona, la foto le llega a su app.
 //  12. Su video y su melodía se vuelven a pedir por aquí (C1094, encargo de Badir del 29 de diciembre de 2026, 08:23: «ya ni en whatsapp se puede pedir»): medio minuto después de «Quiero mi libro» llegan en
 //      botones, junto con «Otro libro» (hasta tres al día). También con la palabra sola: «video», «melodía», «otro». Y en la semana que le toca (paPieza_, en el Apps Script), la plantilla del lunes trae el suyo.
+//  13. «Hola» y «¿cuánto cuesta?» (C1100): a quien solo saluda, o pregunta qué es Triggui, se le abre un libro; a quien pregunta el precio, los tres planes y un botón.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -180,6 +181,10 @@ export async function atenderMensaje(m) {
     if (pide && !pidioDeMas(tel)) return contestarSuLibro(tel, id, pide.lang, pide.kids);
     const pieza = pidePieza(m.text.body);
     if (pieza) return contestarPalabra(tel, id, pieza);
+    const cuanto = preguntaCuanto(m.text.body);
+    if (cuanto) return decirPlanes(tel, id, cuanto);
+    const hola = saluda(m.text.body);
+    if (hola && Date.now() - ((ultimos.get(tel) || {}).t || 0) > UN_DIA && !pidioDeMas(tel)) return contestarSuLibro(tel, id, hola, false, null, HOLA[hola]);
   }
 }
 
@@ -293,15 +298,45 @@ const conTexto = (body, preview) => ({ type: 'text', text: { preview_url: !!prev
 // El libro de esta semana (el primero de la vista del correo), ya abierto: su primera página y un botón, y chiquito, abajo, cómo llegan los que siguen (C1090: un solo mensaje; antes eran dos
 // o tres). Meta puede repetir el aviso: se contesta una vez. De quien lo pide no se anota nada: solo cuántas respuestas van en el mes.
 // Son las palabras de los botones de triggui.com y de triggui.com/kids (fuente/textos.mjs): quien las toca allá, aquí las recibe.
-async function contestarSuLibro(tel, id, lang, kids, dado) {
+async function contestarSuLibro(tel, id, lang, kids, dado, cuerpo) {
   const [libro] = await Promise.all([dado || libroDeLaSemana(kids), escribiendo(id)]), en = lang === 'en';
   if (!libro) { console.error('wa: «Quiero mi libro» sin catálogo; le llega a Badir en su app'); return; }
   if (yaAtendido(id)) return;
   marcarAtendido(id);   // si Meta repite el aviso mientras esto sale, no le llega dos veces
-  if (!await mandarUna(tel, armarPagina({ regalo: 'quiero', en, kids }, libro))) { atendidos.delete(id); return; }
+  if (!await mandarUna(tel, armarPagina({ regalo: 'quiero', en, kids, cuerpo }, libro))) { atendidos.delete(id); return; }
   ultimos.set(tel, { t: Date.now(), slug: libro._slug, kids: !!kids, lang, tuvo: ((ultimos.get(tel) || {}).tuvo || []).concat(libro._slug).slice(-20) });
   await cuentaDelMes(1);
   return deFondo(async () => { await espera(MEDIO_MINUTO); if (Date.now() < callado) return; const x = await loQueTambien(tel, libro, !!kids, en); if (x && await mandar(tel, x)) await cuentaDelMes(1); });
+}
+
+// ─────────────── «Hola» y «¿cuánto cuesta?» (C1100) ───────────────
+
+// Quien llega por primera vez casi nunca escribe «Quiero mi libro»: escribe «hola» o «precio», y se quedaba esperando a Badir. Al «hola» se le abre un libro, que es la manera más corta de decir
+// qué es Triggui (una vez al día); a quien pregunta cuánto cuesta se le dicen los tres planes, con las palabras de triggui.com y un botón. Solo si escribió eso y nada más: lo demás le llega a
+// Badir en su app, como siempre. Los precios son los de fuente/textos.mjs (la prueba los compara).
+const HOLA = { es: '¡Hola! Te abrí un libro.', en: 'Hi! I opened a book for you.' };
+const LOS_PLANES = {
+  es: ['Los planes de Triggui 📚\n\n• Básico, $129 MXN al mes: un libro cada lunes en tu correo.\n\n• Completo, $149 MXN al mes: dos libros a la semana en tu correo, lunes y jueves. Y cada lunes, por WhatsApp, otro libro ya abierto.\n\n• Anual, $1,490 MXN al año: todo lo de Completo. Pagas 10 meses y recibes 12.\n\nEmpieza con 28 días gratis en tu correo, sin datos de pago. Después, el que prefieras.', 'Ver los planes', 'https://triggui.com/?utm_source=whatsapp&utm_medium=planes#planes'],
+  en: ["Triggui's plans 📚\n\n• Basic, $129 MXN a month: one book every Monday in your email.\n\n• Complete, $149 MXN a month: two books a week in your email, Monday and Thursday. And every Monday, on WhatsApp, another book, already open.\n\n• Yearly, $1,490 MXN a year: everything in Complete. Pay for 10 months, get 12.\n\nStart with 28 days free in your email, no payment details. Then pick the one you like.", 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes']
+};
+const soloLetras = (texto) => String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+const SALUDOS = '(?:hola+|holi+|ola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|saludos)', GREETINGS = '(?:hi+|hello+|hey+|good (?:morning|afternoon|evening))';
+const DICE_HOLA = { es: [new RegExp('^' + SALUDOS + '(?: (?:' + SALUDOS + '|como estas|como estan|triggui))*$'),
+    new RegExp('^(?:' + SALUDOS + ' )*(?:(?:quiero|quisiera|me das|me dan|me pasas|mandame|dame|necesito|busco) )?(?:mas )?(?:info|informes|informacion)(?: (?:de triggui|sobre triggui))?(?: (?:por favor|porfa|gracias))?$'),
+    new RegExp('^(?:' + SALUDOS + ' )*(?:que es (?:esto|triggui)|de que se trata(?: esto| triggui)?|como funciona(?: esto| triggui)?)$')],
+  en: [new RegExp('^' + GREETINGS + '(?: (?:there|triggui))?$'), new RegExp('^(?:' + GREETINGS + ' )?(?:what is (?:this|triggui)|how does (?:this|it|triggui) work|more info|tell me more)(?: please)?$')] };
+const DICE_CUANTO = { es: [new RegExp('^(?:' + SALUDOS + ' )*(?:(?:y )?cuanto (?:cuesta|cuestan|vale|valen|sale|cobran|es)(?: (?:triggui|el plan|los planes|la suscripcion))?(?: (?:al mes|mensual))?|(?:que |cual es el |cuales son los |los |el )?(?:precio|precios|costo|costos|planes)(?: (?:tiene|tienen))?(?: (?:de triggui|triggui))?|suscripcion|suscribirme|(?:quiero|quisiera|me quiero|como|como puedo) (?:suscribirme|suscribir|me suscribo|pagar|pago|un plan|el plan (?:basico|completo|anual)))(?: (?:por favor|porfa|gracias))?$')],
+  en: [new RegExp('^(?:' + GREETINGS + ' )?(?:how much(?: (?:is|does) (?:it|this|triggui))?(?: cost)?|price|prices|pricing|plans|the plans|what are the (?:plans|prices)|subscribe|(?:i want to|how do i|how can i) (?:subscribe|pay|sign up))(?: please)?$')] };
+const enQueIdioma = (dice, t) => ['es', 'en'].find((l) => dice[l].some((x) => x.test(t))) || '';
+/** Escribió solo un saludo, o «info», o «¿qué es Triggui?»: 'es', 'en' o ''. */
+export const saluda = (texto) => enQueIdioma(DICE_HOLA, soloLetras(texto));
+/** Preguntó cuánto cuesta, o cómo se suscribe, y nada más: 'es', 'en' o ''. */
+export const preguntaCuanto = (texto) => enQueIdioma(DICE_CUANTO, soloLetras(texto));
+async function decirPlanes(tel, id, lang) {
+  if (pidioDeMas(tel + '|planes') || yaAtendido(id)) return;
+  marcarAtendido(id); await escribiendo(id); const [cuerpo, boton, url] = LOS_PLANES[lang];
+  if (!await mandarUna(tel, [conLiga('', cuerpo, boton, url), conTexto(cuerpo + '\n\n' + url, false)])) { atendidos.delete(id); return; }
+  await cuentaDelMes(1);
 }
 
 // ─────────────── lo que también trae su libro (C1094) ───────────────

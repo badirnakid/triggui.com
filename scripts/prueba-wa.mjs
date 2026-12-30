@@ -264,7 +264,7 @@ await prueba('«BAJA» y «STOP»: la baja en la hoja y su confirmación', async
   assert.strictEqual(aMeta()[0].interactive.body.text, 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛');
   assert.deepStrictEqual(botonesDe(aMeta()[0]), [['tga|volver|en', '↩️ It was a mistake']]);
   limpiar();
-  for (const t of ['baja por favor', 'hola', 'no', 'Bajaaa']) await post(texto(t));
+  for (const t of ['baja por favor', 'hola Badir', 'no', 'Bajaaa']) await post(texto(t));
   assert.strictEqual(llamadas.length, 0);
   assert.strictEqual(wa.palabraDeBaja('Dar de baja'), 'baja');
   assert.strictEqual(wa.palabraDeBaja('BÁJA'), 'baja');
@@ -579,8 +579,34 @@ await prueba('C849, las frases que la piden y las que no', async () => {
   // los comandos del chat, con su diagonal
   for (const [f, lang, kids] of [['/libro', 'es', false], ['/Libro ', 'es', false], ['/cuento', 'es', true], ['/book', 'en', false], ['/story', 'en', true]]) assert.deepStrictEqual(wa.pideSuLibro(f), { lang, kids }, f);
   assert.strictEqual(wa.palabraDeAjustes('/ajustes'), 'es'); assert.ok(wa.palabraDeBaja('/baja')); for (const f of ['/libro roto', '/libros', 'cuento']) assert.strictEqual(wa.pideSuLibro(f), null, f);
-  await post(texto('¿cuánto cuesta?'));
+  await post(texto('¿cuánto cuesta el libro de Rafa?'));
   assert.strictEqual(aMeta().length, 0, 'una frase distinta le llega a Badir');
+});
+
+// C1100 · «Hola» y «¿cuánto cuesta?»: quien llega por primera vez no se queda esperando.
+await prueba('C1100, las frases que saludan, las que preguntan cuánto cuesta y las que son para Badir', async () => {
+  for (const f of ['Hola', 'hola!', 'Holaaa 👋', '¡Hola! ¿Qué tal?', 'Buenas tardes', 'hola buenas noches', 'Hola Triggui', 'info', 'Hola, quiero más información por favor', 'Me das informes', '¿Qué es Triggui?', 'Hola, ¿qué es esto?', '¿Cómo funciona?']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['es', ''], f);
+  for (const f of ['Hi', 'Hello there!', 'hey', 'Good morning', 'What is Triggui?', 'Hi, what is this?', 'How does it work?']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['en', ''], f);
+  for (const f of ['Precio', 'precios?', '¿Cuánto cuesta?', 'Hola, ¿cuánto cuesta?', 'Buenas tardes, qué precio tiene', 'cuanto sale al mes', '¿Cuánto cuesta Triggui?', 'Planes', 'los planes', '¿Cuáles son los planes?', 'Quiero suscribirme', '¿Cómo me suscribo?', '¿cómo pago?', 'quiero el plan completo', 'costo por favor']) assert.deepStrictEqual([wa.preguntaCuanto(f), wa.saluda(f)], ['es', ''], f);
+  for (const f of ['Price', 'How much?', 'How much does it cost?', 'Hi, how much is it?', 'plans please', 'How do I subscribe?']) assert.deepStrictEqual([wa.preguntaCuanto(f), wa.saluda(f)], ['en', ''], f);
+  for (const f of ['Hola Badir', 'Hola, soy Ana', 'hola tengo un problema con mi pago', 'ya pagué', 'no me llegó el libro', 'gracias', 'ok', '👍', '', '¿cuánto cuesta el libro de Rafa?', 'quiero pagar con OXXO', 'cancelar mi plan', 'mi plan', 'cuánto cuesta el envío', 'información de mi cuenta', 'como estas', 'price of the book', 'hi it is Ana', 'no quiero suscribirme', 'cambiar de plan']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['', ''], f);
+  for (const f of ['Hola, quiero mi libro!', 'video', 'otro', 'ajustes', 'baja', 'kids', 'BAJA por favor']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['', ''], f + ': ya tiene su respuesta');
+});
+await prueba('C1100, al «hola» se le abre un libro, una vez al día; con «Quiero mi libro» le toca el suyo', async () => {
+  catalogoA = [LIBRO_S]; await post(texto('Hola')); let m = aMeta(); const i = m[0].interactive; assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.body.text, '¡Hola! Te abrí un libro.'); assert.strictEqual(i.action.parameters.display_text, 'Pasa la página'); assert.strictEqual(i.footer.text, '28 días gratis en tu correo: triggui.com');
+  const van = m.length; await post(texto('hola')); await post(texto('Buenas tardes')); assert.strictEqual(aMeta().length, van, 'a su segundo saludo del día no se le repite'); await post(texto('Quiero mi libro')); assert.ok(aMeta().length > van, 'si lo pide, sí'); assert.strictEqual(aMeta()[van].interactive.body.text, 'Te abrí un libro.');
+  limpiar(); catalogoA = [LIBRO_S]; await post(texto('Hello!')); assert.strictEqual(aMeta()[0].interactive.body.text, 'Hi! I opened a book for you.');
+  limpiar(); catalogoA = []; await post(texto('Hola')); assert.strictEqual(aMeta().length, 0, 'sin catálogo no contesta: le llega a Badir');
+});
+await prueba('C1100, a «¿cuánto cuesta?» se le dicen los tres planes, con los precios y las palabras de triggui.com, y un botón', async () => {
+  const { PLANES } = await import('../fuente/textos.mjs'), fuente = fs.readFileSync(new URL('../fuente/textos.mjs', import.meta.url), 'utf8');
+  for (const [pide, boton, lleva, dice] of [['¿Cuánto cuesta?', 'Ver los planes', 'https://triggui.com/?utm_source=whatsapp&utm_medium=planes#planes', ['Un libro cada lunes en tu correo', 'Dos libros a la semana en tu correo, lunes y jueves', 'Cada lunes, por WhatsApp, otro libro ya abierto', 'Todo lo de Completo', '28 días gratis', 'sin datos de pago']],
+    ['How much is it?', 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes', ['One book every Monday in your email', 'Two books a week in your email, Monday and Thursday', 'Every Monday, on WhatsApp, another book, already open', 'Everything in Complete']]]) {
+    limpiar(); await post(texto(pide)); const m = aMeta(); assert.strictEqual(m.length, 1, 'un solo mensaje'); const i = m[0].interactive; assert.strictEqual(i.type, 'cta_url'); assert.ok(i.body.text.length <= 1024 && boton.length <= 20); assert.deepStrictEqual(i.action.parameters, { display_text: boton, url: lleva });
+    for (const p of PLANES) assert.ok(i.body.text.includes(p.precio + ' MXN'), 'el precio de ' + p.id); assert.strictEqual((i.body.text.match(/\$/g) || []).length, PLANES.length, 'ningún otro precio');
+    for (const d of dice) { assert.ok(i.body.text.toLowerCase().includes(d.toLowerCase()), d); assert.ok(fuente.toLowerCase().includes(d.toLowerCase()), 'así lo dice triggui.com: ' + d); } assert.ok(!/[—–]/.test(i.body.text)); }
+  limpiar(); for (let k = 0; k < 5; k++) await post(texto('precio')); assert.strictEqual(aMeta().length, 3, 'hasta tres al día');
+  limpiar(); metaNo = (x) => x.type === 'interactive'; await post(texto('precio')); assert.ok(aMeta().pop().text.body.endsWith('#planes'), 'si Meta no acepta el botón, la liga va escrita');
 });
 
 await prueba('C849, sin catálogo no contesta (le llega a Badir); Meta repite el aviso: se contesta una vez', async () => {
