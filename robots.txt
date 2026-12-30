@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /api/hoja
 
 Disallow: /agregar
 Disallow: /detonar
