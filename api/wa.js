@@ -40,6 +40,7 @@
 //  12. Su video y su melodía se vuelven a pedir por aquí (C1094, encargo de Badir del 29 de diciembre de 2026, 08:23: «ya ni en whatsapp se puede pedir»): medio minuto después de «Quiero mi libro» llegan en
 //      botones, junto con «Otro libro» (hasta tres al día). También con la palabra sola: «video», «melodía», «otro». Y en la semana que le toca (paPieza_, en el Apps Script), la plantilla del lunes trae el suyo.
 //  13. «Hola» y «¿cuánto cuesta?» (C1100): a quien solo saluda, o pregunta qué es Triggui, se le abre un libro; a quien pregunta el precio, los tres planes y un botón.
+//  14. Quien llega de un anuncio (C1107, encargo de Badir del 30 de diciembre de 2026, 00:05): se le contesta siempre, haya escrito lo que haya escrito, y se le abre el mismo libro del anuncio.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -183,9 +184,11 @@ export async function atenderMensaje(m) {
     if (pieza) return contestarPalabra(tel, id, pieza);
     const cuanto = preguntaCuanto(m.text.body);
     if (cuanto) return decirPlanes(tel, id, cuanto);
-    const hola = saluda(m.text.body);
-    if (hola && Date.now() - ((ultimos.get(tel) || {}).t || 0) > UN_DIA && !pidioDeMas(tel)) return contestarSuLibro(tel, id, hola, false, null, HOLA[hola]);
+    const hola = saluda(m.text.body) || vieneDeAnuncio(m);
+    if (hola && Date.now() - ((ultimos.get(tel) || {}).t || 0) > UN_DIA && !pidioDeMas(tel)) return contestarSuLibro(tel, id, hola, false, m.referral ? await libroDelAnuncio(m.referral) : null, HOLA[hola]);
   }
+  // De un anuncio también se puede llegar con una foto, un audio o una carita: igual se le abre su libro.
+  if (m.type !== 'text' && vieneDeAnuncio(m) && Date.now() - ((ultimos.get(tel) || {}).t || 0) > UN_DIA && !pidioDeMas(tel)) return contestarSuLibro(tel, id, 'es', false, await libroDelAnuncio(m.referral), HOLA.es);
 }
 
 // ─────────────── la foto de un libro ───────────────
@@ -314,22 +317,38 @@ async function contestarSuLibro(tel, id, lang, kids, dado, cuerpo) {
 // Quien llega por primera vez casi nunca escribe «Quiero mi libro»: escribe «hola» o «precio», y se quedaba esperando a Badir. Al «hola» se le abre un libro, que es la manera más corta de decir
 // qué es Triggui (una vez al día); a quien pregunta cuánto cuesta se le dicen los tres planes, con las palabras de triggui.com y un botón. Solo si escribió eso y nada más: lo demás le llega a
 // Badir en su app, como siempre. Los precios son los de fuente/textos.mjs (la prueba los compara).
-const HOLA = { es: '¡Hola! Te abrí un libro.', en: 'Hi! I opened a book for you.' };
+// Lo primero que lee dice qué es Triggui y qué tiene enfrente, para que no lo tenga que adivinar (Badir, 30 de diciembre de 2026, 00:06: «todo debe ser claro entendible»).
+const HOLA = { es: '¡Hola! Triggui te da un pedacito de un libro en treinta segundos. Este ya está abierto.', en: 'Hi! Triggui gives you a little piece of a book in thirty seconds. This one is already open.' };
 const LOS_PLANES = {
   es: ['Los planes de Triggui 📚\n\n• Básico, $129 MXN al mes: un libro cada lunes en tu correo.\n\n• Completo, $149 MXN al mes: dos libros a la semana en tu correo, lunes y jueves. Y cada lunes, por WhatsApp, otro libro ya abierto.\n\n• Anual, $1,490 MXN al año: todo lo de Completo. Pagas 10 meses y recibes 12.\n\nEmpieza con 28 días gratis en tu correo, sin datos de pago. Después, el que prefieras.', 'Ver los planes', 'https://triggui.com/?utm_source=whatsapp&utm_medium=planes#planes'],
   en: ["Triggui's plans 📚\n\n• Basic, $129 MXN a month: one book every Monday in your email.\n\n• Complete, $149 MXN a month: two books a week in your email, Monday and Thursday. And every Monday, on WhatsApp, another book, already open.\n\n• Yearly, $1,490 MXN a year: everything in Complete. Pay for 10 months, get 12.\n\nStart with 28 days free in your email, no payment details. Then pick the one you like.", 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes']
 };
 const soloLetras = (texto) => String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const SALUDOS = '(?:hola+|holi+|ola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|saludos)', GREETINGS = '(?:hi+|hello+|hey+|good (?:morning|afternoon|evening))';
+const PIDE = '(?:quiero|quisiera|me das|me dan|me pasas|me pueden dar|me puedes dar|me podrian dar|me podrias dar|puedes darme|pueden darme|podrias darme|podrian darme|mandame|dame|necesito|busco)', DE_ESTO = '(?: (?:de|sobre|acerca de|en) (?:triggui|esto|este anuncio|este video|la app|los libros))?';
 const DICE_HOLA = { es: [new RegExp('^' + SALUDOS + '(?: (?:' + SALUDOS + '|como estas|como estan|triggui))*$'),
-    new RegExp('^(?:' + SALUDOS + ' )*(?:(?:quiero|quisiera|me das|me dan|me pasas|mandame|dame|necesito|busco) )?(?:mas )?(?:info|informes|informacion)(?: (?:de triggui|sobre triggui))?(?: (?:por favor|porfa|gracias))?$'),
+    new RegExp('^(?:' + SALUDOS + ' )*(?:' + PIDE + ' )?(?:mas )?(?:info|informes|informacion|detalles)' + DE_ESTO + '(?: (?:por favor|porfa|gracias))?$'),
+    new RegExp('^(?:' + SALUDOS + ' )*(?:(?:me interesa|me intereso|me llamo la atencion|estoy interesad[oa]|(?:quiero|quisiera|me gustaria) saber mas|cuentame mas|platicame mas)' + DE_ESTO + '|(?:vi|acabo de ver|vengo (?:de|por)|llegue por) (?:su|tu|el|un|este) (?:anuncio|video|reel|publicacion|post)(?: (?:en|de) (?:facebook|instagram|tiktok|youtube|whatsapp))?)(?: (?:por favor|porfa|gracias))?$'),
     new RegExp('^(?:' + SALUDOS + ' )*(?:que es (?:esto|triggui)|de que se trata(?: esto| triggui)?|como funciona(?: esto| triggui)?)$')],
-  en: [new RegExp('^' + GREETINGS + '(?: (?:there|triggui))?$'), new RegExp('^(?:' + GREETINGS + ' )?(?:what is (?:this|triggui)|how does (?:this|it|triggui) work|more info|tell me more)(?: please)?$')] };
+  en: [new RegExp('^' + GREETINGS + '(?: (?:there|triggui))?$'), new RegExp('^(?:' + GREETINGS + ' )?(?:what is (?:this|triggui)|how does (?:this|it|triggui) work|(?:can i (?:get|have) |could i (?:get|have) |i want |i would like )?(?:more )?(?:info|information|details)(?: (?:on|about) (?:this|triggui))?|tell me more(?: about (?:this|triggui))?|i (?:am|m) interested(?: in (?:this|triggui))?)(?: please)?$')] };
 const DICE_CUANTO = { es: [new RegExp('^(?:' + SALUDOS + ' )*(?:(?:y )?cuanto (?:cuesta|cuestan|vale|valen|sale|cobran|es)(?: (?:triggui|el plan|los planes|la suscripcion))?(?: (?:al mes|mensual))?|(?:que |cual es el |cuales son los |los |el )?(?:precio|precios|costo|costos|planes)(?: (?:tiene|tienen))?(?: (?:de triggui|triggui))?|suscripcion|suscribirme|(?:quiero|quisiera|me quiero|como|como puedo) (?:suscribirme|suscribir|me suscribo|pagar|pago|un plan|el plan (?:basico|completo|anual)))(?: (?:por favor|porfa|gracias))?$')],
   en: [new RegExp('^(?:' + GREETINGS + ' )?(?:how much(?: (?:is|does) (?:it|this|triggui))?(?: cost)?|price|prices|pricing|plans|the plans|what are the (?:plans|prices)|subscribe|(?:i want to|how do i|how can i) (?:subscribe|pay|sign up))(?: please)?$')] };
 const enQueIdioma = (dice, t) => ['es', 'en'].find((l) => dice[l].some((x) => x.test(t))) || '';
 /** Escribió solo un saludo, o «info», o «¿qué es Triggui?»: 'es', 'en' o ''. */
-export const saluda = (texto) => enQueIdioma(DICE_HOLA, soloLetras(texto));
+export const saluda = (texto) => (/^[\s👋🙋🖐✋🤚🏻🏼🏽🏾🏿\u200d\ufe0f♂♀]+$/u.test(String(texto || '')) && /[👋🙋🖐✋🤚]/u.test(texto) ? 'es' : enQueIdioma(DICE_HOLA, soloLetras(texto)));
+/** Meta dice de qué anuncio o publicación viene un primer mensaje (`referral`, C1107). A quien llega así se le contesta siempre, haya escrito lo que haya escrito: ya pagamos por que llegara. El idioma, el de su mensaje. */
+export const vieneDeAnuncio = (m) => (/^(ad|post)$/.test(((m || {}).referral || {}).source_type || '') ? (/\b(hi|hello|hey|can|get|more|info on|this|please|the|what|how|book)\b/.test(soloLetras((m.text || {}).body)) && !saludaEn(m, 'es') ? 'en' : 'es') : '');
+const saludaEn = (m, l) => DICE_HOLA[l].some((x) => x.test(soloLetras((m.text || {}).body)));
+/** El libro del anuncio: el que tiene su primera página escrita en el texto o en el título. Así, lo que vio es lo que se le abre. Si no se reconoce, el de esta semana. */
+async function libroDelAnuncio(r) {
+  const dice = ' ' + soloLetras([r.headline, r.body].filter(Boolean).join(' ')) + ' '; if (dice.length < 14) return null;
+  try {
+    const url = APP + 'paginas.json', c = cache.get(url); let j = c && Date.now() - c.t < CACHE_MS ? c.j : null;
+    if (!j) { const x = await fetch(url, { signal: AbortSignal.timeout(4000) }); j = x.ok ? await x.json() : null; if (j) cache.set(url, { t: Date.now(), j }); }
+    const l = Object.entries((j || {}).libros || {}).find(([, x]) => [x.p, x.P].some((p) => { const t = soloLetras(String((p || [])[0] || '')); return t.length > 11 && dice.includes(' ' + t + ' '); }));
+    return l ? await libroPorSlug(l[0], false) : null;
+  } catch { return null; }
+}
 /** Preguntó cuánto cuesta, o cómo se suscribe, y nada más: 'es', 'en' o ''. */
 export const preguntaCuanto = (texto) => enQueIdioma(DICE_CUANTO, soloLetras(texto));
 async function decirPlanes(tel, id, lang) {

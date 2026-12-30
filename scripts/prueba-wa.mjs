@@ -33,7 +33,7 @@ const LIBRO_K = { _slug: 'cuento-de-prueba', titulo: 'Cuento', frases: ['K1', 'K
 // C1030: las puertas de verdad (triggui-app/public/puertas.json) si está el repositorio de la app; si no, una de muestra con la misma forma.
 const RUTA_PUERTAS = path.join(process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app'), 'public', 'puertas.json');
 const PUERTAS = fs.existsSync(RUTA_PUERTAS) ? JSON.parse(fs.readFileSync(RUTA_PUERTAS, 'utf8')) : { puertas: { clima: { pregunta: '¿Qué clima traes por dentro?', toques: ['Nublado', 'Con mucho viento', 'Soleado'], ecos: ['Con nubes se lee más rico.', 'Que el viento te pase la página.', 'Buen día para abrir algo.'] } }, libros: { 1: [['why-we-sleep', 0]], 2: [['esencialismo', 0]], 3: [['grit', 1, 'og2']] }, reserva: { 1: [], 2: [], 3: [] } };
-let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas, catalogoCuentos, lunesResp, catalogoApp = [];
+let llamadas, hayPaginas, faltan, puenteResp, redCaida, catalogoA, puenteLento, metaNo, puertasResp, catalogoPuertas, catalogoCuentos, lunesResp, catalogoApp = [], paginasApp = null;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 globalThis.fetch = async (url, o = {}) => {
   url = String(url);
@@ -42,6 +42,7 @@ globalThis.fetch = async (url, o = {}) => {
   if (url.endsWith('contenido_manual.json')) return json({ libros: catalogoA.concat(catalogoPuertas) });
   if (url === 'https://app.triggui.com/puertas.json') return puertasResp ? json(puertasResp) : new Response('', { status: 404 });
   if (url === 'https://app.triggui.com/lunes/paginas.json') return lunesResp ? json(lunesResp) : new Response('', { status: 404 });
+  if (url === 'https://app.triggui.com/paginas.json') return paginasApp ? json({ libros: paginasApp }) : new Response('', { status: 404 });
   if (url === 'https://app.triggui.com/catalogo.json') return json({ libros: catalogoApp });
   if (url === 'https://app.triggui.com/videos.json') return json({ 'solo-en-la-app': [['abcdefghijk', 'Su pie.', 'Its line.', 'Un video', 'Un canal', 7]] });
   if (url.endsWith('contenido_kids.json')) return json({ libros: [LIBRO_K].concat(catalogoCuentos) });
@@ -77,7 +78,7 @@ const loDemas = () => todoAMeta().filter(esLoDemas);
 const botonesDe = (m) => m.interactive.action.buttons.map((b) => [b.reply.id, b.reply.title]);
 const alPuente = () => llamadas.filter((l) => l.url === ENV.WA_PUENTE_URL).map((l) => Object.fromEntries(new URLSearchParams(l.o.body.toString())));
 function limpiar() {
-  lunesResp = null; catalogoApp = []; wa.olvidarUltimos(); llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
+  lunesResp = null; catalogoApp = []; paginasApp = null; wa.olvidarUltimos(); llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
   catalogoA = [LIBRO_A]; errores.length = 0; wa.limpiarCache(); wa.olvidarAtendidos(); wa.olvidarPedidos(); puertasResp = PUERTAS; catalogoPuertas = []; catalogoCuentos = [];
 }
 
@@ -593,10 +594,27 @@ await prueba('C1100, las frases que saludan, las que preguntan cuánto cuesta y 
   for (const f of ['Hola, quiero mi libro!', 'video', 'otro', 'ajustes', 'baja', 'kids', 'BAJA por favor']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['', ''], f + ': ya tiene su respuesta');
 });
 await prueba('C1100, al «hola» se le abre un libro, una vez al día; con «Quiero mi libro» le toca el suyo', async () => {
-  catalogoA = [LIBRO_S]; await post(texto('Hola')); let m = aMeta(); const i = m[0].interactive; assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.body.text, '¡Hola! Te abrí un libro.'); assert.strictEqual(i.action.parameters.display_text, 'Pasa la página'); assert.strictEqual(i.footer.text, '28 días gratis en tu correo: triggui.com');
+  catalogoA = [LIBRO_S]; await post(texto('Hola')); let m = aMeta(); const i = m[0].interactive; assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.body.text, '¡Hola! Triggui te da un pedacito de un libro en treinta segundos. Este ya está abierto.'); assert.strictEqual(i.action.parameters.display_text, 'Pasa la página'); assert.strictEqual(i.footer.text, '28 días gratis en tu correo: triggui.com');
   const van = m.length; await post(texto('hola')); await post(texto('Buenas tardes')); assert.strictEqual(aMeta().length, van, 'a su segundo saludo del día no se le repite'); await post(texto('Quiero mi libro')); assert.ok(aMeta().length > van, 'si lo pide, sí'); assert.strictEqual(aMeta()[van].interactive.body.text, 'Te abrí un libro.');
-  limpiar(); catalogoA = [LIBRO_S]; await post(texto('Hello!')); assert.strictEqual(aMeta()[0].interactive.body.text, 'Hi! I opened a book for you.');
+  limpiar(); catalogoA = [LIBRO_S]; await post(texto('Hello!')); assert.strictEqual(aMeta()[0].interactive.body.text, 'Hi! Triggui gives you a little piece of a book in thirty seconds. This one is already open.');
   limpiar(); catalogoA = []; await post(texto('Hola')); assert.strictEqual(aMeta().length, 0, 'sin catálogo no contesta: le llega a Badir');
+});
+// C1107 · Quien llega de un anuncio o de un video casi nunca escribe «hola»: escribe lo que la aplicación le pone, o una foto. De doce primeros mensajes comunes, siete se quedaban sin respuesta (30 de diciembre de 2026).
+await prueba('C1107, lo que escribe quien llega de un anuncio o de un video también se contesta', async () => {
+  for (const f of ['Hola, ¿me das más información sobre esto?', '¡Hola! ¿Me pueden dar más información?', 'Me interesa', 'me interesa, gracias', 'Hola, estoy interesada', 'Quiero saber más', 'Quisiera saber más de Triggui por favor', 'Vi su anuncio', 'Hola, vi tu video en Instagram', 'Vengo de TikTok'.replace('de TikTok', 'del video').replace('del', 'de el'), 'Más detalles', '👋', '👋🏽']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['es', ''], f);
+  for (const f of ['Hello! Can I get more info on this?', 'Can I get more info on this?', "I'm interested", 'tell me more about this', 'more information please']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['en', ''], f);
+  for (const f of ['no me interesa', 'ya no me interesa, gracias', 'información de mi cuenta', 'quiero saber más de mi pago', 'vi un error en el video', '👍', '😂', '🙏']) assert.deepStrictEqual([wa.saluda(f), wa.preguntaCuanto(f)], ['', ''], f + ': es para Badir');
+});
+await prueba('C1107, a quien llega de un anuncio se le contesta siempre, y se le abre el mismo libro del anuncio', async () => {
+  const REF = { source_type: 'ad', source_id: '1', source_url: 'https://fb.me/x', headline: 'Triggui', body: 'Hay un gato en una caja. Pasa la página.' }, G = Object.assign({}, LIBRO_S, { _slug: 'el-del-gato', _edicion_numero: 1 }), llega = (x, ref = REF) => aviso({ messages: [{ from: '5215522222222', id: 'wamid.AN' + Math.random(), type: 'text', text: { body: x }, referral: ref }] });
+  const P = { 'el-del-gato': { p: ['Hay un gato en una caja.', 'Dos.'], P: ["There's a cat in a box.", 'Two.'] }, otro: { p: ['Sí.'], P: ['Yes.'] } };
+  for (const [dice, idioma] of [['Hola', 'es'], ['ok', 'es'], ['me gustó mucho la idea del gato', 'es'], ['Hello! Can I get more info on this?', 'en'], ['hi, what is this book', 'en']]) { limpiar(); wa.olvidarCatalogos && wa.olvidarCatalogos(); catalogoA = [LIBRO_S, G]; paginasApp = P; await post(llega(dice)); const m = aMeta(); assert.strictEqual(m.length, 1, dice); const u = m[0].interactive.action.parameters.url; assert.ok(u.includes('libro=el-del-gato') && u.includes('lang=' + idioma) && u.includes('utm_content=quiero'), dice + ': ' + u); }
+  limpiar(); catalogoA = [LIBRO_S, G]; paginasApp = P; await post(aviso({ messages: [{ from: '5215522222222', id: 'wamid.FOTO', type: 'sticker', sticker: { id: '9' }, referral: REF }] })); assert.ok(aMeta()[0].interactive.action.parameters.url.includes('libro=el-del-gato'), 'con una carita también');
+  const van = aMeta().length; await post(llega('hola?')); assert.strictEqual(aMeta().length, van, 'una vez al día');
+  limpiar(); catalogoA = [LIBRO_S, G]; paginasApp = P; await post(llega('ok', { ...REF, body: 'Treinta segundos de un libro.' })); assert.ok(aMeta()[0].interactive.action.parameters.url.includes('libro=' + LIBRO_S._slug), 'si el anuncio no es de un libro, el de la semana');
+  limpiar(); catalogoA = [LIBRO_S, G]; await post(llega('ok')); assert.strictEqual(aMeta().length, 1, 'sin el archivo de las páginas, igual se contesta');
+  limpiar(); catalogoA = [LIBRO_S]; await post(aviso({ messages: [{ from: '5215522222222', id: 'wamid.NO', type: 'text', text: { body: 'ok' }, referral: { source_type: 'otra cosa' } }] })); assert.strictEqual(aMeta().length, 0, 'lo que no es un anuncio, como siempre');
+  for (const x of ['baja', 'cuánto cuesta']) { limpiar(); catalogoA = [LIBRO_S, G]; paginasApp = P; await post(llega(x)); assert.ok(!JSON.stringify(aMeta()).includes('el-del-gato'), x + ': eso tiene su propia respuesta'); }
 });
 await prueba('C1100, a «¿cuánto cuesta?» se le dicen los tres planes, con los precios y las palabras de triggui.com, y un botón', async () => {
   const { PLANES } = await import('../fuente/textos.mjs'), fuente = fs.readFileSync(new URL('../fuente/textos.mjs', import.meta.url), 'utf8');
