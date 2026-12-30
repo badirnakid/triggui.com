@@ -21,7 +21,7 @@ export const REGALO = {
     titulo: 'Trigguift · Un regalo que abre un libro',
     descripcion: 'Una pieza hecha a mano en México y un libro, elegidos para esa persona. Nos cuentas para quién es y lo armamos contigo, por WhatsApp.',
     og_alt: 'Una caja de regalo abierta: salen un alebrije y un libro', chip: 'Trigguift, el regalo de Triggui',
-    h1: 'Un regalo que abre un libro.', sub: 'Una pieza hecha a mano en México y un libro, elegidos para esa persona. Nos cuentas para quién es y lo armamos contigo.',
+    h1: 'Un regalo que abre un libro.', sub: 'Una pieza hecha a mano en México y un libro, elegidos para esa persona. Nos cuentas para quién\u00a0es y lo armamos contigo.',
     cta: 'Quiero hacer un regalo', cta_corto: 'Quiero regalar', wa_texto: 'Quiero hacer un regalo', ideas_a: 'Ver ideas', bajo_cta: 'Por WhatsApp, al 55 3239 4017.',
     nav: [['#ideas', 'Ideas', 'Seis, para empezar'], ['#como', 'Así funciona', 'En tres pasos'], ['/', 'Para ti', 'Triggui para adultos'], ['/kids/', 'Kids', 'Un cuento que abre un libro']],
     abre: 'Abrir el regalo', toca: 'Toca el regalo', otra: 'Toca otra vez y sale otra idea',

@@ -88,6 +88,8 @@
       stroke-dashoffset: 24;
       animation: draw .4s cubic-bezier(.22,1,.36,1) .35s forwards;
     }
+    .logo { display: block; width: 104px; margin: 0 auto 40px; }
+    .logo img { display: block; width: 100%; height: auto; }
     h1 {
       font-family: 'Fraunces', Georgia, serif;
       font-size: clamp(30px, 7vw, 42px);
@@ -99,12 +101,14 @@
       color: #F5F0E8;
     }
     .sub {
+      text-wrap: balance;
       font-size: 15px;
       line-height: 1.55;
       color: rgba(245, 240, 232, 0.78);
       margin: 0 0 28px;
     }
     .sub-small {
+      text-wrap: balance;
       font-size: 14px;
       line-height: 1.6;
       color: rgba(245, 240, 232, 0.72);
@@ -197,6 +201,7 @@
 </head>
 <body>
   <div class="container">
+    <a class="logo" href="https://triggui.com/" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="174" height="48"></a>
 
     <!-- Estado 1: CONFIRMACIÓN (visible por defecto) -->
     <!-- Esto previene que scanners corporativos disparen falsos positivos -->
@@ -206,7 +211,7 @@
           <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
         </svg>
       </div>
-      <h1 data-t="pregunta">¿Dejar de recibir Triggui?</h1>
+      <h1 data-t="pregunta">¿Dejar de&nbsp;recibir Triggui?</h1>
       <p class="sub" data-t="que">Si confirmas, ya no te llegarán nuestros libros por correo.</p>
       <p class="sub-small hidden" id="nota-plan" style="margin-bottom:24px"><span data-t="nota">Esto solo detiene los correos. Tu plan se cancela aparte, en</span> <a href="https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000" data-t="plan">Mi plan</a>.</p>
       <div class="actions">
@@ -240,7 +245,7 @@
           <path d="M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1"/>
         </svg>
       </div>
-      <h1 data-t="viejo">Este enlace ya no sirve</h1>
+      <h1 data-t="viejo">Este enlace ya&nbsp;no&nbsp;sirve</h1>
       <p class="sub" data-t="viejoSub">Lo cambiamos para proteger tu correo. Te mandamos uno nuevo y con él lo confirmas.</p>
       <div class="actions">
         <button class="btn-stay" id="btn-quedarme" type="button" data-t="sigo">Quiero que sigan</button>
@@ -275,7 +280,7 @@
 
     <!-- Estado 7: SIN DATOS (se abrió /entendido sin el enlace de un correo) -->
     <div id="state-sin-datos" class="hidden">
-      <h1 data-t="sinDatos">Para dejar de recibir Triggui</h1>
+      <h1 data-t="sinDatos">Para dejar de&nbsp;recibir Triggui</h1>
       <p class="sub-small" data-t="sinDatosSub">Toca «Dejar de recibir estos correos» al final de cualquiera de ellos.</p>
       <p class="sub-small" style="margin-top:14px"><a href="https://triggui.com">triggui.com</a></p>
     </div>
@@ -286,7 +291,7 @@
           <path d="M5 12.5l4.5 4.5L19 7.5"/>
         </svg>
       </div>
-      <h1>Para dejar de recibir Triggui</h1>
+      <h1>Para dejar de&nbsp;recibir Triggui</h1>
       <p class="sub-small">Tu navegador necesita JavaScript para confirmarlo. También puedes contestar cualquiera de nuestros correos y lo hacemos nosotros.</p>
     </noscript>
   </div>

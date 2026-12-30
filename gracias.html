@@ -90,14 +90,14 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
     <g class="m"><circle cx="91" cy="91" r="21" fill="url(#g)" stroke="#0B0F1A" stroke-width="5"/><path class="p" d="M82 91.500l6.500 6.500 12-13"/></g>
   </svg>
   <h1 data-t="titulo">Listo. Ya estás en Triggui.</h1>
-  <p class="sub" data-t="sub">Tu pago quedó. Esto es lo que sigue:</p>
+  <p class="sub" data-t="sub">Tu pago quedó. Esto es lo&nbsp;que&nbsp;sigue:</p>
   <ol class="pasos">
     <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.500l8 6 8-6"/></svg></span>
-      <div><h2 data-t="correo_t">Ahora, en tu correo</h2><p data-t="correo">Tu bienvenida con la clave de tu Espiral 🌀 y, si es tu primera vez, el libro de esta semana.</p><p class="nota" data-t="correo_n">Si no lo ves en unos minutos, búscalo en Promociones o en Spam.</p></div></li>
+      <div><h2 data-t="correo_t">Ahora, en tu correo</h2><p data-t="correo">Tu bienvenida con la clave de tu Espiral 🌀 y, si es tu primera vez, el libro de esta semana.</p><p class="nota" data-t="correo_n">Si no lo ves en&nbsp;unos&nbsp;minutos, búscalo en&nbsp;Promociones o&nbsp;en&nbsp;Spam.</p></div></li>
     <li id="paso-wa"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.500a7.500 7.500 0 0 1-7.500 7.500H5l1.700-2.600A7.500 7.500 0 1 1 20 11.500z"/><path d="M9.300 11.700l2.100 2.100 3.900-4.200"/></svg></span>
       <div><h2 data-t="wa_t">En tu WhatsApp</h2><p data-t="wa">El libro de la semana también te llega ahí, al teléfono que pusiste al pagar.</p><p class="nota" data-t="wa_n">Guarda el número como «Triggui» y sabrás que somos nosotros.</p></div></li>
     <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6.500C10.300 5.200 7.800 4.700 4 4.900v13.200c3.800-.2 6.300.3 8 1.600 1.700-1.300 4.200-1.800 8-1.600V4.900c-3.800-.2-6.300.3-8 1.600z"/><path d="M12 6.500v13.200"/></svg></span>
-      <div><h2 data-t="ritmo_t">Cada lunes y cada jueves</h2><p data-t="ritmo">Un libro nuevo en tu correo, ya abierto. Y cada lunes, otro en tu WhatsApp.</p></div></li>
+      <div><h2 data-t="ritmo_t">Cada lunes y&nbsp;cada&nbsp;jueves</h2><p data-t="ritmo">Un libro nuevo en tu correo, ya abierto. Y cada lunes, otro en tu WhatsApp.</p></div></li>
   </ol>
   <a class="boton" id="app" href="https://app.triggui.com" data-t="cta">Abrir la app</a>
   <a class="liga" id="espiral" href="https://app.triggui.com/espiral/" data-t="espiral">Conocer mi Espiral</a>
@@ -109,7 +109,7 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
   var T = en ? {
     pestana: 'All set · Triggui',
     titulo: kids ? "All set! You're in Triggui Kids." : "All set. You're in Triggui.",
-    sub: "Your payment went through. Here's what comes next:",
+    sub: "Your payment went through. Here's what\u00a0comes\u00a0next:",
     correo_t: 'Right now, in your inbox',
     correo: kids ? "Your welcome, with the key to your family's Spiral 🌀 and, if this is your first time, this week's story." : "Your welcome, with the key to your Spiral 🌀 and, if this is your first time, this week's book.",
     correo_n: "If you don't see it in a few minutes, check Promotions or Spam.",
@@ -123,14 +123,14 @@ h1{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(30px,7.2vw,
   } : {
     pestana: 'Listo · Triggui',
     titulo: kids ? '¡Listo! Ya están en Triggui Kids.' : 'Listo. Ya estás en Triggui.',
-    sub: 'Tu pago quedó. Esto es lo que sigue:',
+    sub: 'Tu pago quedó. Esto es lo\u00a0que\u00a0sigue:',
     correo_t: 'Ahora, en tu correo',
     correo: kids ? 'Tu bienvenida con la clave de su Espiral 🌀 y, si es su primera vez, el cuento de esta semana.' : 'Tu bienvenida con la clave de tu Espiral 🌀 y, si es tu primera vez, el libro de esta semana.',
-    correo_n: 'Si no lo ves en unos minutos, búscalo en Promociones o en Spam.',
+    correo_n: 'Si no lo ves en\u00a0unos\u00a0minutos, búscalo en\u00a0Promociones o\u00a0en\u00a0Spam.',
     wa_t: 'En tu WhatsApp',
     wa: kids ? 'El cuento de la semana también te llega ahí, al teléfono que pusiste al pagar.' : 'El libro de la semana también te llega ahí, al teléfono que pusiste al pagar.',
     wa_n: 'Guarda el número como «Triggui» y sabrás que somos nosotros.',
-    ritmo_t: wa ? 'Cada lunes y cada jueves' : 'Cada lunes',
+    ritmo_t: wa ? 'Cada lunes y\u00a0cada\u00a0jueves' : 'Cada lunes',
     ritmo: (kids ? 'Un cuento nuevo en tu correo' : 'Un libro nuevo en tu correo') + ', ya abierto' + (wa ? '. Y cada lunes, otro en tu WhatsApp.' : '.'),
     cta: kids ? 'Abrir la app de Kids' : 'Abrir la app', espiral: kids ? 'Conocer nuestra Espiral' : 'Conocer mi Espiral',
     plan: 'Tu forma de pago, tus recibos y cómo cancelar están en', mi_plan: 'Mi plan', ayuda: '¿Algo no te llegó?', ayuda_wa: 'Escríbenos por WhatsApp', hola: 'Hola, acabo de pagar Triggui y necesito ayuda'

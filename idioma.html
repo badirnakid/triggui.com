@@ -88,6 +88,8 @@
       stroke-dashoffset: 24;
       animation: draw .4s cubic-bezier(.22,1,.36,1) .35s forwards;
     }
+    .logo { display: block; width: 104px; margin: 0 auto 40px; }
+    .logo img { display: block; width: 100%; height: auto; }
     h1 {
       font-family: 'Fraunces', Georgia, serif;
       font-size: clamp(30px, 7vw, 42px);
@@ -99,12 +101,14 @@
       color: #F5F0E8;
     }
     .sub {
+      text-wrap: balance;
       font-size: 15px;
       line-height: 1.55;
       color: rgba(245, 240, 232, 0.78);
       margin: 0 0 28px;
     }
     .sub-small {
+      text-wrap: balance;
       font-size: 14px;
       line-height: 1.6;
       color: rgba(245, 240, 232, 0.72);
@@ -197,6 +201,7 @@
 </head>
 <body>
   <div class="container">
+    <a class="logo" href="https://triggui.com/" aria-label="Triggui"><img src="/trigguiletrasblanco.webp" alt="Triggui" width="174" height="48"></a>
 
     <!-- Estado 1: CONFIRMACIÓN (visible por defecto) -->
     <!-- Esto previene que scanners corporativos disparen falsos positivos -->

@@ -27,6 +27,7 @@ for (const p of PAGINAS.concat(PERDIDA)) {
   lugares.set(p, new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])));
   for (const [, h] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(data|javascript|mailto|tel):/.test(h)) continue;
+    if (/\$\{/.test(h)) continue;   // un molde de JavaScript, no una liga
     const u = new URL(limpia(h), p).href;
     if (!ligas.has(u)) ligas.set(u, p);
   }

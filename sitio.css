@@ -14,6 +14,7 @@ body{margin:0;background:var(--noche);color:var(--tinta);font:400 17px/1.6 var(-
 img,svg{display:block;max-width:100%}
 a{color:inherit}
 h1,h2,h3{font-family:var(--cabeza);font-weight:600;letter-spacing:-.018em;line-height:1.06;margin:0;text-wrap:balance}
+t-j{display:inline-block}   /* lo que va junto en un título (fuente/renglon.mjs) */
 h2{font-size:clamp(34px,5vw,58px)}
 p{margin:0;text-wrap:pretty}
 button,input,select{font:inherit;color:inherit}
@@ -194,7 +195,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 @media(max-width:860px){.alta-dos{grid-template-columns:minmax(0,1fr)}}
 
 /* La Espiral */
-.esp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(30px,5vw,80px);align-items:center}
+.esp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(560px,50%));gap:clamp(30px,5vw,80px);align-items:center}
 .esp .liga{display:inline-block;margin-top:26px}
 .esp-p2{margin-top:16px;color:var(--suave);max-width:32em}
 .caracol{position:relative;width:100%;aspect-ratio:1;isolation:isolate}
@@ -211,7 +212,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 
 /* El manifiesto */
 .mani{position:relative;padding:clamp(84px,13vw,172px) 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--l1) 13%,transparent) 46%,transparent)}
-.mani p{font:500 clamp(31px,5vw,62px)/1.14 var(--cabeza);letter-spacing:-.022em;max-width:17em;text-wrap:balance}
+.mani p{font:500 clamp(31px,5vw,62px)/1.14 var(--cabeza);letter-spacing:-.022em;max-width:17em;text-wrap:balance}@media(max-width:640px){.mani p{font-size:clamp(27px,8vw,31px)}}
 .mani p+p{margin-top:.62em;color:var(--suave)}
 .mani p:last-child{max-width:none;margin-top:1.5em;font:600 clamp(18px,1.9vw,22px)/1.45 var(--texto);letter-spacing:0;color:var(--tinta)}
 
@@ -229,9 +230,11 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .plan li::before{content:"";position:absolute;left:3px;top:7px;width:12px;height:6px;border-left:2.2px solid var(--acento);border-bottom:2.2px solid var(--acento);transform:rotate(-45deg)}
 .plan .bt{margin-top:auto;width:100%}
 .plan-si{background:linear-gradient(170deg,color-mix(in srgb,var(--acento) 17%,var(--noche2)),var(--noche2) 62%);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acento) 62%,transparent),0 34px 80px rgba(0,0,0,.34)}
-.planes-pie{margin-top:28px;color:var(--suave);font-size:15.5px}.planes-pie a{color:var(--tinta);font-weight:700;text-underline-offset:4px}
+.planes-pie{margin-top:28px;color:var(--suave);font-size:15.5px}.planes-pie a{color:var(--tinta);font-weight:700;text-underline-offset:4px;white-space:nowrap}
 .planes-pie span{display:block;margin-top:6px}
 @media(max-width:940px){.planes{grid-template-columns:minmax(0,1fr);max-width:520px}.plan-si{order:-1}}
+/* Con la tarjeta angosta, «El más elegido» cabe junto al nombre sin salirse de su margen */
+@media(max-width:350px),(min-width:941px) and (max-width:1070px){.plan{padding-left:22px;padding-right:22px}.plan h3{gap:8px;font-size:26px}.plan h3 span{padding:6px 9px;font-size:11.5px}}
 
 /* La familia y las preguntas */
 .familia{margin-top:26px}
@@ -251,7 +254,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 
 /* El final */
 .fin{padding:clamp(76px,12vw,150px) 0;text-align:center}
-.fin h2{font-size:clamp(38px,6.2vw,78px);max-width:12em;margin:0 auto}
+.fin h2{font-size:clamp(38px,6.2vw,78px);max-width:12em;margin:0 auto}@media(max-width:640px){.fin h2{font-size:clamp(30px,calc((100vw - 40px)/9.8),42px)}}   /* «Esta semana, Triggui», en un renglón */
 .fin .bt{margin-top:34px}
 .fin p{margin-top:20px;color:var(--suave)}.fin p a{color:var(--tinta);font-weight:700;white-space:nowrap;text-underline-offset:4px}
 
@@ -289,7 +292,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 /* ═══ KIDS ═══ La noche de cuento */
 .kids{--noche:#0F1530;--noche2:#1A2247;--acento:#FFC83D;--sobre:#1A1205;--l1:#FFC83D;--l2:#6A5BE0;--l3:#3B52C4;--l4:#FF7AB6;--linea:rgba(245,240,232,.18);--cabeza:'Fredoka','Plus Jakarta Sans',system-ui,sans-serif;background:linear-gradient(180deg,#0B0F1A 0,#141B3A 700px,#1F2A5C 46%,#141B3A 78%,#0B0F1A 100%)}
 .kids h1,.kids h2,.kids h3{letter-spacing:-.008em}
-.kids h1{font-size:clamp(44px,6.8vw,84px);line-height:1.02}
+.kids h1{font-size:clamp(44px,6.8vw,84px);line-height:1.02}@media(max-width:640px){.kids h1{font-size:clamp(34px,calc((100vw - 40px)/8.2),44px)}}   /* «que abre un libro.», en un renglón */
 .kids .bt-p{background:linear-gradient(135deg,#FFC83D,#FF8A5C);color:#1A1205;box-shadow:0 14px 34px rgba(255,138,92,.34)}
 .kids .cielo{height:100%;background:none;-webkit-mask-image:none;mask-image:none}
 .kids .cielo::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.6px 1.6px at 12% 7%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 28% 24%,#ffe7a3 60%,transparent),radial-gradient(1.8px 1.8px at 47% 5%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 63% 15%,#cfe8ff 60%,transparent),radial-gradient(1.6px 1.6px at 81% 9%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 91% 28%,#ffe7a3 60%,transparent),radial-gradient(1.4px 1.4px at 7% 33%,#fff 60%,transparent),radial-gradient(1.3px 1.3px at 38% 36%,#cfe8ff 60%,transparent),radial-gradient(1.5px 1.5px at 72% 34%,#fff 60%,transparent);background-size:100% 1500px;opacity:.75}

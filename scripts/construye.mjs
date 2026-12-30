@@ -5,6 +5,7 @@
  *   fuente/plantilla.mjs  cómo se acomodan
  *   fuente/perdida.mjs    la página de una dirección que no existe (también la de la app: --app ../triggui-app/public/404.html)
  *   fuente/gift.mjs       Trigguift: sus palabras y cómo se acomodan
+ *   fuente/renglon.mjs    los renglones, cortados por sentido
  *   piezas.js             lo que se dibuja con cada libro (la usa también el teléfono de quien abre la página)
  *   libros.json           los libros con que se publicó: la copia de app.triggui.com/vitrina.json (--libros <archivo> la refresca)
  *   muestra.json          doce libros de los que abren los lunes, con sus páginas, para el teléfono: salen de app.triggui.com/paginas.json y lunes/paginas.json (--paginas <carpeta public de triggui-app> los refresca)
@@ -18,6 +19,7 @@ import { pagina, legal, RUTAS } from '../fuente/plantilla.mjs';
 import { perdida } from '../fuente/perdida.mjs';
 import { regalo } from '../fuente/gift.mjs';
 import { muestra } from '../fuente/muestra.mjs';
+import { sentido } from '../fuente/renglon.mjs';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), P = createRequire(import.meta.url)('../piezas.js');
 const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : ''; };
 
@@ -27,7 +29,7 @@ const V = JSON.parse(readFileSync(join(R, 'libros.json'), 'utf8')), M = JSON.par
 const PAGINAS = [['/privacy.html', () => legal('es')], ['/en/privacy.html', () => legal('en')], ['/404.html', () => perdida(V)], [RUTAS.gift.es + 'index.html', () => regalo('es')], [RUTAS.gift.en + 'index.html', () => regalo('en')]];
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) PAGINAS.push([RUTAS[cat][lang] + 'index.html', () => pagina(cat, lang, V[cat], V.generado, P, M)]);
 for (const [pag, hace] of PAGINAS) {
-  const ruta = join(R, pag), html = hace();
+  const ruta = join(R, pag), html = sentido(hace(), /privacy/.test(pag));
   if (process.argv.includes('--revisa')) { if (!existsSync(ruta) || readFileSync(ruta, 'utf8') !== html) distintas.push(pag); continue; }
   mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, html); console.log('🏗️ ' + pag + ' ' + Math.round(html.length / 1024) + ' KB');
 }

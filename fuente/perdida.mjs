@@ -2,8 +2,8 @@
  * could not be found», en inglés y en letra de máquina. Ahora enseña el libro de esta semana y por dónde seguir.
  * Sale dos veces: 404.html de triggui.com y 404.html de la app (triggui-app), con las mismas palabras. La escribe construye.mjs. */
 const T = {
-  es: { t: 'Esta página no está · Triggui', h: 'Esta página no está. El libro sí.', p: 'Quizá la liga cambió o se cortó al copiarla. Mientras, el de esta semana:', de: 'de', a: 'Abrir el libro', k: 'Abrirlo juntos', i: 'Ir a triggui.com', ik: 'Ir a Triggui Kids', port: 'Portada de' },
-  en: { t: 'This page isn\'t here · Triggui', h: 'This page isn\'t here. The book is.', p: 'Maybe the link changed or got cut when it was copied. Meanwhile, this week\'s book:', de: 'by', a: 'Open the book', k: 'Open it together', i: 'Go to triggui.com', ik: 'Go to Triggui Kids', port: 'Cover of' }
+  es: { t: 'Esta página no está · Triggui', h: 'Esta página no\u00a0está.\nEl\u00a0libro\u00a0sí.', p: 'Quizá la liga cambió o se cortó al copiarla. Mientras, el de esta semana:', de: 'de', a: 'Abrir el libro', k: 'Abrirlo juntos', i: 'Ir a triggui.com', ik: 'Ir a Triggui Kids', port: 'Portada de' },
+  en: { t: 'This page isn\'t here · Triggui', h: 'This page isn\'t\u00a0here.\nThe\u00a0book\u00a0is.', p: 'Maybe the link changed or got cut when it was copied. Meanwhile, this week\'s book:', de: 'by', a: 'Open the book', k: 'Open it together', i: 'Go to triggui.com', ik: 'Go to Triggui Kids', port: 'Cover of' }
 };
 const corto = (b) => ({ autor: b.autor, src: b.portada.src, w: b.portada.w, h: b.portada.h, luces: b.luces.slice(0, 2), acento: b.acento, es: { titulo: b.es.titulo, url: b.es.url }, en: { titulo: b.en.titulo, url: b.en.url } });
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -28,7 +28,7 @@ body{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:
 body::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:radial-gradient(60% 46% at 78% 8%,var(--l1),transparent 70%),radial-gradient(56% 50% at 12% 74%,var(--l2),transparent 72%)}
 main{max-width:460px}
 .logo{display:block;width:104px;height:auto;margin:0 auto 40px}
-h1{font:600 clamp(34px,9vw,48px)/1.08 'Fraunces',Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
+h1{font:600 clamp(34px,9vw,48px)/1.08 'Fraunces',Georgia,serif;letter-spacing:-.02em;text-wrap:balance;white-space:pre-line}
 p{margin:16px auto 26px;color:rgba(245,240,232,.76);max-width:34ch;text-wrap:pretty}
 .libro{display:inline-block;color:inherit;text-decoration:none}
 .libro img{display:block;width:150px;height:auto;margin:0 auto 14px;border-radius:8px;box-shadow:0 22px 50px rgba(0,0,0,.5);transition:transform .3s}
