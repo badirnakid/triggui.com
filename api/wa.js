@@ -41,6 +41,8 @@
 //      botones, junto con «Otro libro» (hasta tres al día). También con la palabra sola: «video», «melodía», «otro». Y en la semana que le toca (paPieza_, en el Apps Script), la plantilla del lunes trae el suyo.
 //  13. «Hola» y «¿cuánto cuesta?» (C1100): a quien solo saluda, o pregunta qué es Triggui, se le abre un libro; a quien pregunta el precio, los tres planes y un botón.
 //  14. Quien llega de un anuncio (C1107, encargo de Badir del 30 de diciembre de 2026, 00:05): se le contesta siempre, haya escrito lo que haya escrito, y se le abre el mismo libro del anuncio.
+//  15. Apuntarse con un toque (go de Badir del 30 de diciembre de 2026, 09:14): medio minuto después de abrirle su libro a quien escribió, si todavía no le llega uno cada lunes, se le pregunta; con «Sí, cada lunes» queda
+//      en la hoja 28 días, gratis. El mensaje del lunes le pregunta lo mismo, con «No, gracias» a un lado, a quien está en la lista sin haberlo pedido. Si contesta escribiendo «sí» o «no», también vale.
 // Lo demás que escriban le llega a Badir en su app de WhatsApp Business: aquí no se contesta.
 //
 // Reglas (viven aquí, en el mecanismo):
@@ -123,7 +125,8 @@ export async function POST(request) {
       const v = (cambio && cambio.value) || {};
       const nuestro = String((v.metadata || {}).phone_number_id || '') === env('WA_NUMERO_ID');
       if (cambio && cambio.field === 'messages' && nuestro) {
-        for (const m of (Array.isArray(v.messages) ? v.messages : [])) tareas.push(atenderMensaje(m));
+        const nombres = new Map((Array.isArray(v.contacts) ? v.contacts : []).map((c) => [String((c || {}).wa_id || ''), String(((c || {}).profile || {}).name || '')]));
+        for (const m of (Array.isArray(v.messages) ? v.messages : [])) tareas.push(atenderMensaje(m, nombres.get(String((m || {}).from || '')) || ''));
         for (const s of (Array.isArray(v.statuses) ? v.statuses : [])) tareas.push(anotarEstado(s));
       } else if (cambio && cambio.field === 'user_preferences' && nuestro) {
         for (const u of (Array.isArray(v.user_preferences) ? v.user_preferences : [])) tareas.push(anotarPreferencia(u));
@@ -150,11 +153,12 @@ function yaAtendido(id) {
 function marcarAtendido(id) { if (id) atendidos.set(id, Date.now()); }
 export function olvidarAtendidos() { atendidos.clear(); }
 
-export async function atenderMensaje(m) {
+export async function atenderMensaje(m, nombre) {
   const tel = String((m && m.from) || '').replace(/\D/g, '');
   if (!/^\d{8,15}$/.test(tel)) return;
   const id = String(m.id || '');
   if (yaAtendido(id)) return;
+  if (m.referral && /^(ad|post)$/.test(m.referral.source_type || '')) anotarAnuncio(tel, id, m.referral);
   const carga = m.type === 'button' ? (m.button || {}).payload
     : (m.type === 'interactive' && (m.interactive || {}).type === 'button_reply') ? (m.interactive.button_reply || {}).id : '';
   const visto = carga ? leerCargaDeFoto(carga) : traeLibro(m);
@@ -169,6 +173,8 @@ export async function atenderMensaje(m) {
     if (p) return contestarPieza(tel, id, p, String((m.context || {}).id || ''));
     const a = leerAjuste(carga);
     if (a) return ajustar(tel, id, a);
+    const s = leerSi(carga);
+    if (s) return s.si ? apuntar(tel, id, s, nombre) : darDeBaja(tel, id, s.en ? 'stop' : 'baja', 'No, gracias');
     return;
   }
   if (m.type === 'text' && m.text) {
@@ -184,6 +190,8 @@ export async function atenderMensaje(m) {
     if (pieza) return contestarPalabra(tel, id, pieza);
     const cuanto = preguntaCuanto(m.text.body);
     if (cuanto) return decirPlanes(tel, id, cuanto);
+    const dijo = diceSiONo(m.text.body);
+    if (dijo) { const r = await contestarSiONo(tel, id, dijo, nombre); if (r !== SIN_PREGUNTA) return r; }
     const hola = saluda(m.text.body) || vieneDeAnuncio(m);
     if (hola && Date.now() - ((ultimos.get(tel) || {}).t || 0) > UN_DIA && !pidioDeMas(tel)) return contestarSuLibro(tel, id, hola, false, m.referral ? await libroDelAnuncio(m.referral) : null, HOLA[hola]);
   }
@@ -308,8 +316,8 @@ async function contestarSuLibro(tel, id, lang, kids, dado, cuerpo) {
   marcarAtendido(id);   // si Meta repite el aviso mientras esto sale, no le llega dos veces
   if (!await mandarUna(tel, armarPagina({ regalo: 'quiero', en, kids, cuerpo }, libro))) { atendidos.delete(id); return; }
   ultimos.set(tel, { t: Date.now(), slug: libro._slug, kids: !!kids, lang, tuvo: ((ultimos.get(tel) || {}).tuvo || []).concat(libro._slug).slice(-20) });
-  await cuentaDelMes(1);
-  return deFondo(async () => { await espera(MEDIO_MINUTO); if (Date.now() < callado) return; const x = await loQueTambien(tel, libro, !!kids, en); if (x && await mandar(tel, x)) await cuentaDelMes(1); });
+  await cuentaDelMes(1, tel);
+  return deFondo(async () => { await espera(MEDIO_MINUTO); if (seCalla(tel)) return; const x = await preguntaSiQuiere(tel, !!kids, en) || await loQueTambien(tel, libro, !!kids, en); if (x && await mandar(tel, x)) await cuentaDelMes(1, tel); });
 }
 
 // ─────────────── «Hola» y «¿cuánto cuesta?» (C1100) ───────────────
@@ -355,7 +363,7 @@ async function decirPlanes(tel, id, lang) {
   if (pidioDeMas(tel + '|planes') || yaAtendido(id)) return;
   marcarAtendido(id); await escribiendo(id); const [cuerpo, boton, url] = LOS_PLANES[lang];
   if (!await mandarUna(tel, [conLiga('', cuerpo, boton, url), conTexto(cuerpo + '\n\n' + url, false)])) { atendidos.delete(id); return; }
-  await cuentaDelMes(1);
+  await cuentaDelMes(1, tel);
 }
 
 // ─────────────── lo que también trae su libro (C1094) ───────────────
@@ -386,7 +394,7 @@ export async function loQueTambien(tel, libro, kids, en) {
 }
 /** «Otro libro», con el botón o escrito: hasta tres al día, contando el primero. */
 async function abrirOtro(tel, id, lang, kids, slug) {
-  if (pidioDeMas(tel)) { if (yaAtendido(id) || Date.now() < callado) return; marcarAtendido(id); return void await mandar(tel, conTexto(POR_HOY[lang === 'en' ? 'en' : 'es'])); }
+  if (pidioDeMas(tel)) { if (yaAtendido(id) || seCalla(tel)) return; marcarAtendido(id); return void await mandar(tel, conTexto(POR_HOY[lang === 'en' ? 'en' : 'es'])); }
   return contestarSuLibro(tel, id, lang, kids, await libroPorSlug(slug, kids));
 }
 /** Escribió solo la palabra: «video», «su melodía», «otro libro». { accion, lang, kids }, o null si escribió otra cosa. */
@@ -407,7 +415,8 @@ async function contestarPalabra(tel, id, q) {
   if (!trae(libro)) return;
   return contestarPieza(tel, id, { accion, cat: kids ? 'k' : 'a', slug: libro._slug, lang, m: 0, v: 0, vistas: '', de: 'q' }, '');
 }
-async function cuentaDelMes(n) {
+async function cuentaDelMes(n, tel) {
+  if (noCuesta(tel)) return;
   const cuenta = await puente({ tipo: 'cuenta', n });   // para el tope del mes: solo el número de respuestas, no de quién
   if (cuenta.ok && cuenta.datos.tope) callado = Date.now() + CACHE_MS;
 }
@@ -416,16 +425,87 @@ async function cuentaDelMes(n) {
 const VECES_AL_DIA = 3, UN_DIA = 24 * 60 * 60 * 1000;
 const pedidos = new Map();
 let callado = 0;
-export function olvidarPedidos() { pedidos.clear(); callado = 0; }
-const quedanHoy = (tel) => Date.now() >= callado && (pedidos.get(tel) || []).filter((t) => Date.now() - t < UN_DIA).length < VECES_AL_DIA;
+// Quien llegó de un anuncio: por 72 horas Meta no cobra lo que se le conteste. No cuenta para el tope del mes, ni se le deja de contestar por él. Se recuerda en esta instancia; si no lo recuerda, cuenta como cualquiera.
+const deAnuncio = new Map(), TRES_DIAS = 72 * 60 * 60 * 1000;
+const noCuesta = (tel) => Date.now() - (deAnuncio.get(String(tel || '').split('|')[0]) || 0) < TRES_DIAS;
+const seCalla = (tel) => Date.now() < callado && !noCuesta(tel);
+export function olvidarPedidos() { pedidos.clear(); deAnuncio.clear(); callado = 0; }
+const quedanHoy = (tel) => !seCalla(tel) && (pedidos.get(tel) || []).filter((t) => Date.now() - t < UN_DIA).length < VECES_AL_DIA;
 function pidioDeMas(tel) {
   const ahora = Date.now();
-  if (ahora < callado) return true;
+  if (seCalla(tel)) return true;
   for (const [k, v] of pedidos) if (!v.some((t) => ahora - t < UN_DIA)) pedidos.delete(k);
   const hoy = (pedidos.get(tel) || []).filter((t) => ahora - t < UN_DIA);
   if (hoy.length >= VECES_AL_DIA) return true;
   pedidos.set(tel, hoy.concat(ahora));
   return false;
+}
+
+// ─────────────── apuntarse con un toque (30 de diciembre de 2026) ───────────────
+
+// «tgs|si o no|a o k|es o en|de dónde»: «Sí, cada lunes» y «No, gracias». De dónde: l, el mensaje del lunes (lo arma apCarga_ del Apps Script); c, de aquí, a quien escribió; a, de aquí, a quien llegó de un anuncio.
+export function leerSi(texto) {
+  const m = /^tgs\|(si|no)\|(a|k)\|(es|en)\|(l|c|a)$/.exec(String(texto || ''));
+  return m ? { si: m[1] === 'si', kids: m[2] === 'k', en: m[3] === 'en', de: m[4] } : null;
+}
+const PREGUNTA = { es: ['¿Quieres un libro cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'Sí, cada lunes'], en: ['Would you like a book every Monday, right here? The first 28 days are free.', 'Yes, every Monday'],
+  esk: ['¿Quieren un cuento cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'Sí, cada lunes'], enk: ['Would you like a story every Monday, right here? The first 28 days are free.', 'Yes, every Monday'] };
+/** La pregunta, con «Otro libro» a un lado; o null si la hoja dice que no toca: ya le llega, ya tuvo sus 28 días, dijo que no, o se le preguntó hace menos de una semana. Si la hoja no contesta, tampoco se pregunta. */
+async function preguntaSiQuiere(tel, kids, en) {
+  const q = await puente({ tipo: 'ofrece', tel });
+  if (!q.ok || q.datos.preguntar !== true) return null;
+  const l = en ? 'en' : 'es', v = l + (kids ? 'k' : ''), d = await losDelLunes(), otro = quedanHoy(tel) ? await unoDe(kids ? d.melodia_kids : d.melodia, tel) : '';
+  return conBotones(PREGUNTA[v][0], [[['tgs', 'si', kids ? 'k' : 'a', l, noCuesta(tel) ? 'a' : 'c'].join('|'), PREGUNTA[v][1]], otro && [['tg2', 'tarjeta', kids ? 'k' : 'a', otro, l, 0, 0, '', 'q'].join('|'), OTRO[v]]].filter(Boolean));
+}
+
+/** Tocó «Sí, cada lunes»: queda en la hoja y se le dice hasta cuándo es gratis. */
+async function apuntar(tel, id, s, nombre) {
+  const [r] = await Promise.all([puente({ tipo: 'apunta', tel, wamid: id, nombre, perfil: s.kids ? 'kids' : 'adultos', lang: s.en ? 'en' : 'es', de: s.de }), escribiendo(id)]);
+  return quedaApuntado(tel, id, r, s.en, s.kids);
+}
+async function quedaApuntado(tel, id, r, en, kids) {
+  if (!r.ok && !r.definitivo) return REINTENTAR;   // no se confirma lo que no quedó en la hoja: Meta repite el aviso
+  if (yaAtendido(id)) return;
+  marcarAtendido(id);
+  if (!r.ok && r.error !== 'ya_tuvo') { console.error('wa: un «Sí, cada lunes» que la hoja no pudo anotar (' + r.error + '); le llega a Badir en su app'); return; }
+  const m = r.ok ? conTexto(textoListo(Object.assign({ perfil: kids ? 'kids' : 'adultos' }, r.datos), en)) : yaTuvo(en, kids);
+  if (await mandar(tel, m)) await cuentaDelMes(1, tel);
+}
+/** «Listo. Cada lunes te abro un libro aquí, gratis hasta el 1 de febrero.» A quien ya le llegaba (paga, o Badir lo dejó fijo), sin fecha. */
+export function textoListo(d, en) {
+  const kids = d.perfil === 'kids', fecha = FECHA(d.hasta, en);
+  return en ? 'Done. Every Monday I open a ' + (kids ? 'story' : 'book') + ' for you here' + (fecha ? '. Free until ' + fecha + ', no payment details' : '') + '.\n\nTo change something or stop, write SETTINGS.'
+    : 'Listo. Cada lunes ' + (kids ? 'les abro un cuento' : 'te abro un libro') + ' aquí' + (fecha ? '. Es gratis hasta el ' + fecha + ', sin datos de pago' : '') + '.\n\nPara cambiar algo o dejarlos, escribe AJUSTES.';
+}
+/** Ya tuvo sus 28 días gratis: el plan que los trae, y su botón. Los precios son los de fuente/textos.mjs (la prueba los compara). */
+export function yaTuvo(en, kids) {
+  return en ? conLiga('', 'Your 28 free days are over. With the Complete plan you keep getting ' + (kids ? 'a story' : 'a book') + ' here every Monday, and two a week in your email: $149 MXN a month.', 'See the plans', 'https://triggui.com/en/' + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=sigue#planes')
+    : conLiga('', 'Tus 28 días gratis ya pasaron. Con el plan Completo ' + (kids ? 'les sigue llegando un cuento' : 'te sigue llegando un libro') + ' aquí cada lunes, y dos a la semana en tu correo: $149 MXN al mes.', 'Ver los planes', 'https://triggui.com/' + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=sigue#planes');
+}
+
+const SIN_PREGUNTA = 'sin pregunta';
+/** Contestó escribiendo «sí» o «no», en lugar de tocar el botón: { valor, lang }, o null. Solo la palabra sola; si de verdad se le preguntó lo sabe la hoja. «Ok» no cuenta: puede ser de otra plática. */
+export function diceSiONo(texto) {
+  const t = soloLetras(texto);
+  if (/^(?:si+|si (?:quiero|queremos|por favor|porfa|gracias|claro|me gustaria|me interesa|cada lunes)|(?:si )?(?:quiero|queremos) uno cada lunes|cada lunes|claro(?: que si)?|por supuesto)$/.test(t)) return { valor: 'si', lang: 'es' };
+  if (/^(?:yes|yeah|yep|sure|of course|yes (?:please|i do|we do|every monday)|every monday)$/.test(t)) return { valor: 'si', lang: 'en' };
+  if (/^(?:no|no gracias|no quiero|no queremos|por ahora no|ahorita no|ya no)$/.test(t)) return { valor: 'no', lang: 'es' };
+  return /^(?:nope|no thanks|no thank you|not now)$/.test(t) ? { valor: 'no', lang: 'en' } : null;
+}
+async function contestarSiONo(tel, id, dijo, nombre) {
+  const u = ultimos.get(tel) || {}, en = dijo.valor === 'no' && dijo.lang === 'es' && u.lang === 'en' ? true : dijo.lang === 'en', r = await puente({ tipo: 'respuesta', tel, valor: dijo.valor, wamid: id, nombre, perfil: u.kids ? 'kids' : 'adultos', lang: en ? 'en' : 'es', de: noCuesta(tel) ? 'a' : 'c' });
+  if (!r.ok && r.definitivo && r.error !== 'ya_tuvo') return SIN_PREGUNTA;   // nadie le preguntó: lo que escribió es para Badir
+  if (dijo.valor === 'si' || !r.ok) return quedaApuntado(tel, id, r, en, !!u.kids);
+  if (yaAtendido(id)) return;
+  marcarAtendido(id);
+  const m = Number((r.datos || {}).filas) > 0 ? seFue(en, r.datos) : conTexto(en ? "That's fine. Whenever you want a book, write «I want my book»." : 'Está bien. Cuando quieras un libro, escribe «Quiero mi libro».');
+  if (await mandar(tel, m)) await cuentaDelMes(1, tel);
+}
+
+/** Llegó de un anuncio o de una publicación: en la hoja queda de cuál, y lo que se le conteste no cuenta para el tope. No hace esperar a nadie. */
+function anotarAnuncio(tel, id, r) {
+  if (r.source_type === 'ad') deAnuncio.set(tel, Date.now());
+  deFondo(() => puente({ tipo: 'anuncio', tel, wamid: id, anuncio: r.source_id, titulo: r.headline, clic: r.ctwa_clid }));
 }
 
 // ─────────────── las puertas del lunes (C1030) ───────────────
@@ -597,10 +677,11 @@ async function contestarAjustes(tel, id, lang) {
 
 // Cómo está la persona y solo los botones que le sirven. d: lo que contestó waComoEsta_ del Apps Script.
 export function mensajeAjustes(d) {
+  if (d.tuvo && d.estado === 'nada') return yaTuvo(d.lang === 'en', d.perfil === 'kids');
   const en = d.lang === 'en', kids = d.perfil === 'kids', fecha = FECHA(d.hasta, en);
   const dice = {
-    lunes: en ? 'Every week a book reaches you here' + (kids ? ' to read with your kids' : '') + '. What would you like to change?'
-      : 'Cada semana te llega aquí un libro' + (kids ? ' para leer con tus niños' : '') + '. ¿Qué quieres cambiar?',
+    lunes: en ? 'Every week a book reaches you here' + (kids ? ' to read with your kids' : '') + (fecha ? ', free until ' + fecha : '') + '. What would you like to change?'
+      : 'Cada semana te llega aquí un libro' + (kids ? ' para leer con tus niños' : '') + (fecha ? ', gratis hasta el ' + fecha : '') + '. ¿Qué quieres cambiar?',
     pausa: en ? 'You are on a break until ' + fecha + '. After that, your book of the week comes back on its own.'
       : 'Estás en pausa hasta el ' + fecha + '. Después, tu libro de la semana vuelve solo.',
     prueba: en ? 'Nothing else will reach you on WhatsApp: your free trial continues in your email.' : 'Por WhatsApp ya no te llega nada más: tu prueba sigue en tu correo.'
@@ -639,15 +720,16 @@ async function pausarOVolver(tel, id, a) {
 
 // La baja se aplica en ese momento y la confirmación trae cómo deshacerla: nadie se queda atrapado en un «¿estás seguro?» y
 // nadie se va por accidente. Nunca se confirma sin haberla anotado.
-async function darDeBaja(tel, id, palabra) {
+const seFue = (en, d) => conBotones(en
+  ? 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛' + ((d || {}).correo ? '\n\nYour email stays the same. If you want to stop it too, the link is at the end of any email.' : '')
+  : 'Listo: por WhatsApp ya no te llega nada más. Gracias por leer con Triggui 💛' + ((d || {}).correo ? '\n\nTu correo sigue igual. Si también lo quieres dejar, la liga está al final de cualquier correo.' : ''),
+[ajuste('volver', en, en ? '↩️ It was a mistake' : '↩️ Fue sin querer')]);
+async function darDeBaja(tel, id, palabra, motivo) {
   const en = palabra === 'stop';
-  const r = await puente({ tipo: 'baja', tel, motivo: 'BAJA' });
+  const r = await puente({ tipo: 'baja', tel, motivo: motivo || 'BAJA' });
   if (r.ok) {
     marcarAtendido(id);
-    await mandar(tel, conBotones(en
-      ? 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛' + ((r.datos || {}).correo ? '\n\nYour email stays the same. If you want to stop it too, the link is at the end of any email.' : '')
-      : 'Listo: por WhatsApp ya no te llega nada más. Gracias por leer con Triggui 💛' + ((r.datos || {}).correo ? '\n\nTu correo sigue igual. Si también lo quieres dejar, la liga está al final de cualquier correo.' : ''),
-    [ajuste('volver', en, en ? '↩️ It was a mistake' : '↩️ Fue sin querer')]));
+    await mandar(tel, seFue(en, r.datos));
     return;
   }
   if (!r.definitivo) {

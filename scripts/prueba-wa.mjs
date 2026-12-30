@@ -53,6 +53,7 @@ globalThis.fetch = async (url, o = {}) => {
   }
   if (url === ENV.WA_PUENTE_URL) {
     if (puenteLento) throw new Error('tiempo');
+    if (typeof puenteResp === 'function') { const r = puenteResp(Object.fromEntries(new URLSearchParams(o.body.toString()))); return r === 'html' ? new Response('<html>error</html>', { status: 200 }) : json(r); }
     return puenteResp === 'html' ? new Response('<html>error</html>', { status: 200 }) : json(puenteResp);
   }
   throw new Error('URL inesperada: ' + url);
@@ -77,6 +78,7 @@ const aMeta = () => todoAMeta().filter((m) => m.status !== 'read' && !esLoDemas(
 const loDemas = () => todoAMeta().filter(esLoDemas);
 const botonesDe = (m) => m.interactive.action.buttons.map((b) => [b.reply.id, b.reply.title]);
 const alPuente = () => llamadas.filter((l) => l.url === ENV.WA_PUENTE_URL).map((l) => Object.fromEntries(new URLSearchParams(l.o.body.toString())));
+const limpiarLlamadas = () => { llamadas = []; };
 function limpiar() {
   lunesResp = null; catalogoApp = []; paginasApp = null; wa.olvidarUltimos(); llamadas = []; hayPaginas = true; faltan = new Set(); puenteResp = { ok: true }; redCaida = false; puenteLento = false; metaNo = null;
   catalogoA = [LIBRO_A]; errores.length = 0; wa.limpiarCache(); wa.olvidarAtendidos(); wa.olvidarPedidos(); puertasResp = PUERTAS; catalogoPuertas = []; catalogoCuentos = [];
@@ -265,7 +267,7 @@ await prueba('«BAJA» y «STOP»: la baja en la hoja y su confirmación', async
   assert.strictEqual(aMeta()[0].interactive.body.text, 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛');
   assert.deepStrictEqual(botonesDe(aMeta()[0]), [['tga|volver|en', '↩️ It was a mistake']]);
   limpiar();
-  for (const t of ['baja por favor', 'hola Badir', 'no', 'Bajaaa']) await post(texto(t));
+  for (const t of ['baja por favor', 'hola Badir', 'no me llegó', 'Bajaaa']) await post(texto(t));
   assert.strictEqual(llamadas.length, 0);
   assert.strictEqual(wa.palabraDeBaja('Dar de baja'), 'baja');
   assert.strictEqual(wa.palabraDeBaja('BÁJA'), 'baja');
@@ -526,7 +528,7 @@ await prueba('C1090, «Quiero mi libro»: un solo mensaje, su primera página y 
     limpiar(); catalogoA = [LIBRO_S, LIBRO_A]; await post(texto(pide)); const m = aMeta(), slug = v.kids ? 'cuento-de-prueba' : 'libro-de-la-semana'; assert.strictEqual(m.length, 1, pide); const i = m[0].interactive;
     assert.strictEqual(i.type, 'cta_url'); assert.strictEqual(i.header.image.link, HOJA(slug, 2, (v.en ? '&i=en' : '') + (v.kids ? '&k=1' : ''))); assert.strictEqual(i.body.text, dice); assert.deepStrictEqual(i.footer, { text: pie }); assert.ok([...pie].length <= 60 && [...boton].length <= 20);
     assert.deepStrictEqual(i.action.parameters, { display_text: boton, url: APP_EN(slug, 2, { ...v, de: 'quiero' }) }); assert.ok(!/La semana|The week|Ana Autora/.test(JSON.stringify(m)), 'el título se descubre al final');
-    assert.deepStrictEqual(alPuente(), [1, 2].map(() => ({ action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE, tipo: 'cuenta', n: '1' })), 'solo suma sus dos respuestas del mes, sin decir de quién');
+    const P = { action: 'wa_puente', clave: ENV.WA_PUENTE_CLAVE }; assert.deepStrictEqual(alPuente(), [{ ...P, tipo: 'cuenta', n: '1' }, { ...P, tipo: 'ofrece', tel: '5215511111111' }, { ...P, tipo: 'cuenta', n: '1' }], 'suma sus dos respuestas del mes, sin decir de quién, y pregunta en la hoja si le toca la pregunta');
   }
 });
 await prueba('C1090, si Meta no acepta la imagen, el mismo botón sin ella; si no acepta el botón, la liga escrita', async () => {
@@ -738,6 +740,7 @@ await prueba('el tope: «Quiero mi libro» se contesta tres veces al día por pe
 const APP_DIR = process.env.TRIGGUI_APP || path.join(AQUI, '..', '..', 'triggui-app');   // las dos carpetas, una junto a la otra
 const AS = path.join(APP_DIR, 'apps-script', 'Triggui WhatsApp.js');
 const PU = path.join(APP_DIR, 'apps-script', 'Triggui Puertas.js');   // C1030
+const AP = PU.replace('Triggui Puertas', 'Triggui Apuntados');   // 30 de diciembre de 2026
 if (fs.existsSync(AS)) {
   await prueba('mismo criterio que el Apps Script: melodías, videos, inglés y la carga de cada botón', async () => {
     const ctx = vm.createContext({});
@@ -868,7 +871,7 @@ if (fs.existsSync(AS)) {
 if (fs.existsSync(PU) && fs.existsSync(AS)) {
   await prueba('te abrí un libro: el robot, el lunes y el correo dicen lo mismo, con la misma imagen, y caen en la misma página de la app; en las cuatro versiones', async () => {
     const ctx = vm.createContext({ Utilities: {}, waProp_: () => '', waSinAcentos_: (x) => x, WA_HOJA_ENVIOS: '', TRIGGUI_STYLE_CONFIG: { sans: 'x', cardWidth: 520 }, cajaTonos_: () => ({}), cajaDeTriggui_: (t, x, d) => '<div>' + t + '</div>' + d, _esc: (x) => String(x).replace(/&/g, '&amp;'), Logger: { log() {} },
-      UrlFetchApp: { fetch: (u) => ({ getResponseCode: () => 200, getContentText: () => fs.readFileSync(path.join(path.dirname(RUTA_PUERTAS), u.replace('https://app.triggui.com/', '')), 'utf8') }) } }); vm.runInContext(fs.readFileSync(PU, 'utf8') + ';this.PA_DICE = PA_DICE;', ctx);
+      UrlFetchApp: { fetch: (u) => ({ getResponseCode: () => 200, getContentText: () => fs.readFileSync(path.join(path.dirname(RUTA_PUERTAS), u.replace('https://app.triggui.com/', '')), 'utf8') }) } }); vm.runInContext(fs.readFileSync(PU, 'utf8') + ';this.PA_DICE = PA_DICE;', ctx); vm.runInContext(fs.readFileSync(AP, 'utf8') + ';this.AP_BOTONES = AP_BOTONES;', ctx);
     for (const [v, dice, boton] of VERSIONES) { const slug = v.kids ? 'matilda' : 'grit', [m] = wa.armarPagina({ regalo: 'frase', ...v }, { _slug: slug }), i = m.interactive, d = ctx.paDef_('pagina', v.kids ? 'kids' : 'adultos', v.en ? 'en' : 'es'); assert.deepStrictEqual([d.cuerpo, d.toque], [dice, boton]);
       const c = ctx.paCuerpo_(d, '525511111111', slug, { idioma: { es: 'es_MX', en: 'en_US' } }, '', ''), t = c.template.components; assert.strictEqual(t[0].parameters[0].image.link, i.header.image.link); assert.strictEqual('https://app.triggui.com/' + t[1].parameters[0].text, i.action.parameters.url);
       const e = ctx.paAbre_({ _slug: slug }, v.kids, v.en), q = (u) => ['libro', 'hoja', 'lang'].map((k) => new URL(u).searchParams.get(k)).join(); assert.ok(e.html.includes(i.header.image.link.replace(/&/g, '&amp;')) && e.html.includes('>' + dice + '<') && e.html.includes('>' + boton + '<')); const u = /href="([^"]+)"/.exec(e.html)[1].replace(/&amp;/g, '&'); assert.strictEqual(q(u), q(i.action.parameters.url)); assert.strictEqual(new URL(u).searchParams.get('de'), 'correo'); assert.ok(e.plano.includes(u)); assert.strictEqual(e.vista, dice + ' ' + boton + '.'); assert.ok(e.asunto.length > 10 && !/\*/.test(e.asunto)); }
@@ -890,5 +893,70 @@ if (fs.existsSync(PU) && fs.existsSync(AS)) {
     }
   });
 } else console.log('  · (sin la comparación de las puertas: no encontré ' + PU + ')');
+
+/* ─────────────── apuntarse con un toque (30 de diciembre de 2026) ─────────────── */
+
+const HOJA_DICE = (dice) => (p) => (dice[p.tipo] === undefined ? { ok: true } : typeof dice[p.tipo] === 'function' ? dice[p.tipo](p) : dice[p.tipo]);
+const conNombre = (m, nombre) => aviso({ contacts: [{ wa_id: m.from, profile: { name: nombre } }], messages: [m] });
+const toca = (payload, o = {}) => conNombre({ from: '5215511111111', id: 'wamid.SI' + (++folio), type: 'button', context: { id: 'wamid.T1' }, button: { payload, text: 'x' }, ...o }, 'Zoé 🌻');
+const deTipo = (tipo) => alPuente().filter((p) => p.tipo === tipo);
+const HASTA = { ok: true, hasta: '2027-02-01', ya: false, nuevo: false, perfil: 'adultos', lang: 'es' };
+const PREGUNTAS = [[{}, 'Quiero mi libro', '¿Quieres un libro cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'tgs|si|a|es|c', 'Sí, cada lunes', '📖 Otro libro'], [{ en: true }, 'I want my book', 'Would you like a book every Monday, right here? The first 28 days are free.', 'tgs|si|a|en|c', 'Yes, every Monday', '📖 Another book'],
+  [{ kids: true }, 'Queremos un cuento', '¿Quieren un cuento cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'tgs|si|k|es|c', 'Sí, cada lunes', '📖 Otro cuento'], [{ en: true, kids: true }, 'We want a story', 'Would you like a story every Monday, right here? The first 28 days are free.', 'tgs|si|k|en|c', 'Yes, every Monday', '📖 Another story']];
+
+await prueba('apuntarse: medio minuto después de abrirle su libro se le pregunta si quiere uno cada lunes, con «Otro libro» a un lado; en los dos idiomas y en Kids', async () => {
+  for (const [, pide, dice, carga, si, otro] of PREGUNTAS) {
+    limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A, mas('otro-mas')]; puenteResp = HOJA_DICE({ ofrece: { ok: true, preguntar: true } }); await post(texto(pide)); const m = aMeta(); assert.strictEqual(m.length, 2, pide); assert.strictEqual(loDemas().length, 0, 'en lugar de lo que también trae, no además');
+    assert.strictEqual(m[1].interactive.body.text, dice); const b = botonesDe(m[1]); assert.deepStrictEqual(b[0], [carga, si]); assert.strictEqual(b[1][1], otro); assert.ok(/^tg2\|tarjeta\|[ak]\|[a-z0-9-]+\|(es|en)\|0\|0\|\|q$/.test(b[1][0])); assert.strictEqual(b.length, 2); assert.ok(b.every((x) => [...x[1]].length <= 20)); assert.strictEqual(deTipo('cuenta').length, 2);
+  }
+  for (const r of [{ ok: true, preguntar: false }, { ok: false, error: 'tel' }, 'html']) { limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; puenteResp = HOJA_DICE({ ofrece: r }); await post(texto('Quiero mi libro')); assert.strictEqual(aMeta().length, 1); assert.strictEqual(loDemas().length, 1, 'si no le toca, o la hoja no contesta, lo que también trae su libro'); }
+  limpiar(); catalogoA = [LIBRO_S]; puenteResp = HOJA_DICE({ ofrece: { ok: true, preguntar: true } }); await post(texto('Quiero mi libro')); assert.deepStrictEqual(botonesDe(aMeta()[1]).map((x) => x[0]), ['tgs|si|a|es|c'], 'sin la lista de los lunes, la pregunta sola');
+});
+await prueba('apuntarse: con «Sí, cada lunes» queda en la hoja con su nombre y se le dice hasta cuándo es gratis; en los dos idiomas y en Kids; una sola vez', async () => {
+  for (const [carga, datos, dice, puso] of [['tgs|si|a|es|l', HASTA, 'Listo. Cada lunes te abro un libro aquí. Es gratis hasta el 1 de febrero, sin datos de pago.\n\nPara cambiar algo o dejarlos, escribe AJUSTES.', ['adultos', 'es', 'l']], ['tgs|si|a|en|c', { ...HASTA, lang: 'en' }, 'Done. Every Monday I open a book for you here. Free until February 1, no payment details.\n\nTo change something or stop, write SETTINGS.', ['adultos', 'en', 'c']],
+    ['tgs|si|k|es|a', { ...HASTA, perfil: 'kids' }, 'Listo. Cada lunes les abro un cuento aquí. Es gratis hasta el 1 de febrero, sin datos de pago.\n\nPara cambiar algo o dejarlos, escribe AJUSTES.', ['kids', 'es', 'a']], ['tgs|si|k|en|l', { ...HASTA, perfil: 'kids' }, 'Done. Every Monday I open a story for you here. Free until February 1, no payment details.\n\nTo change something or stop, write SETTINGS.', ['kids', 'en', 'l']],
+    ['tgs|si|a|es|l', { ok: true, hasta: '', ya: true, perfil: 'adultos' }, 'Listo. Cada lunes te abro un libro aquí.\n\nPara cambiar algo o dejarlos, escribe AJUSTES.', ['adultos', 'es', 'l']]]) {
+    limpiar(); puenteResp = HOJA_DICE({ apunta: datos }); const m = toca(carga, { id: 'wamid.UNA' + (++folio) }); await post(m); await post(m); assert.deepStrictEqual(aMeta().map((x) => x.text.body), [dice]); const p = deTipo('apunta'); assert.strictEqual(p.length, 1, 'el mismo aviso, una vez'); assert.deepStrictEqual([p[0].tel, p[0].nombre, p[0].perfil, p[0].lang, p[0].de], ['5215511111111', 'Zoé 🌻', ...puso]); assert.ok(/^wamid\.UNA/.test(p[0].wamid)); assert.strictEqual(deTipo('cuenta').length, 1);
+  }
+  limpiar(); puenteResp = HOJA_DICE({ apunta: HASTA }); await post(aviso({ messages: [{ from: '5215511111111', id: 'wamid.CH', type: 'interactive', context: { id: 'x' }, interactive: { type: 'button_reply', button_reply: { id: 'tgs|si|a|es|c', title: 'x' } } }] })); assert.ok(/^Listo\./.test(aMeta()[0].text.body), 'también con el botón del chat, y sin nombre'); assert.strictEqual(deTipo('apunta')[0].nombre, '');
+  for (const mala of ['tgs|si|a|es', 'tgs|quiza|a|es|l', 'tgs|si|z|es|l', 'tgs|si|a|fr|l', 'tgs|si|a|es|x', 'tgs|si|a|es|l|1']) { assert.strictEqual(wa.leerSi(mala), null); limpiar(); await post(toca(mala)); assert.strictEqual(llamadas.length, 0, mala); }
+});
+await prueba('apuntarse: si la hoja falla no se confirma y Meta repite el aviso; a quien ya tuvo sus 28 días se le dice el plan, con el precio de triggui.com', async () => {
+  for (const falla of [{ result: 'lock_timeout' }, 'html']) { limpiar(); puenteResp = HOJA_DICE({ apunta: falla }); assert.strictEqual((await post(toca('tgs|si|a|es|l'))).status, 500); assert.strictEqual(aMeta().length, 0); }
+  limpiar(); puenteResp = HOJA_DICE({ apunta: { ok: false, error: 'tel' } }); assert.strictEqual((await post(toca('tgs|si|a|es|l'))).status, 200); assert.strictEqual(aMeta().length, 0); assert.ok(/no pudo anotar/.test(errores.join()));
+  const { PLANES } = await import('../fuente/textos.mjs'), completo = PLANES.find((p) => p.id === 'completo').precio + ' MXN';
+  for (const [carga, dice, boton, url] of [['tgs|si|a|es|c', 'Tus 28 días gratis ya pasaron. Con el plan Completo te sigue llegando un libro aquí cada lunes, y dos a la semana en tu correo: ' + completo + ' al mes.', 'Ver los planes', 'https://triggui.com/?'], ['tgs|si|k|es|c', 'Tus 28 días gratis ya pasaron. Con el plan Completo les sigue llegando un cuento aquí cada lunes, y dos a la semana en tu correo: ' + completo + ' al mes.', 'Ver los planes', 'https://triggui.com/kids/?'],
+    ['tgs|si|a|en|c', 'Your 28 free days are over. With the Complete plan you keep getting a book here every Monday, and two a week in your email: ' + completo + ' a month.', 'See the plans', 'https://triggui.com/en/?'], ['tgs|si|k|en|c', 'Your 28 free days are over. With the Complete plan you keep getting a story here every Monday, and two a week in your email: ' + completo + ' a month.', 'See the plans', 'https://triggui.com/en/kids/?']]) {
+    limpiar(); puenteResp = HOJA_DICE({ apunta: { ok: false, error: 'ya_tuvo', lang: 'es' } }); await post(toca(carga)); const i = aMeta()[0].interactive; assert.deepStrictEqual([aMeta().length, i.type, i.body.text, i.action.parameters.display_text], [1, 'cta_url', dice, boton]); assert.ok(i.action.parameters.url.startsWith(url) && i.action.parameters.url.endsWith('#planes'), i.action.parameters.url); }
+});
+await prueba('apuntarse: «No, gracias» lo da de baja en ese momento, se anota que fue eso y se puede deshacer; AJUSTES dice hasta cuándo es gratis y, si ya terminó, el plan', async () => {
+  for (const [carga, dice] of [['tgs|no|a|es|l', 'Listo: por WhatsApp ya no te llega nada más. Gracias por leer con Triggui 💛'], ['tgs|no|k|en|l', 'Done: nothing else will reach you on WhatsApp. Thanks for reading with Triggui 💛']]) { limpiar(); await post(toca(carga)); assert.deepStrictEqual([alPuente()[0].tipo, alPuente()[0].motivo, aMeta()[0].interactive.body.text, botonesDe(aMeta()[0])[0][0].split('|')[1]], ['baja', 'No, gracias', dice, 'volver']); }
+  limpiar(); await post(texto('BAJA')); assert.strictEqual(alPuente()[0].motivo, 'BAJA');
+  const con = (d) => wa.mensajeAjustes({ estado: 'lunes', perfil: 'adultos', lang: 'es', hasta: '2027-02-01', ...d }); assert.strictEqual(con({}).interactive.body.text, 'Cada semana te llega aquí un libro, gratis hasta el 1 de febrero. ¿Qué quieres cambiar?'); assert.strictEqual(con({ lang: 'en', perfil: 'kids' }).interactive.body.text, 'Every week a book reaches you here to read with your kids, free until February 1. What would you like to change?'); assert.strictEqual(con({ hasta: '' }).interactive.body.text, 'Cada semana te llega aquí un libro. ¿Qué quieres cambiar?');
+  assert.ok(/^Tus 28 días gratis ya pasaron\./.test(con({ estado: 'nada', hasta: '', tuvo: true }).interactive.body.text)); assert.ok(/no te llega nada/.test(con({ estado: 'nada', hasta: '' }).text.body));
+});
+await prueba('apuntarse: contestar escribiendo «sí» o «no» vale igual que el botón, si se le preguntó; si no, le llega a Badir; «ok» no es un sí', async () => {
+  for (const f of ['Sí', 'si', 'SÍ!', 'Síii', 'Sí, cada lunes', 'sí quiero', 'Sí por favor 🙌', 'claro que sí', 'Quiero uno cada lunes']) assert.deepStrictEqual(wa.diceSiONo(f), { valor: 'si', lang: 'es' }, f); for (const f of ['Yes', 'yes please!', 'Yes, every Monday', 'sure']) assert.deepStrictEqual(wa.diceSiONo(f), { valor: 'si', lang: 'en' }, f); for (const [f, l] of [['No', 'es'], ['No, gracias', 'es'], ['por ahora no', 'es'], ['No, thanks', 'en'], ['nope', 'en']]) assert.deepStrictEqual(wa.diceSiONo(f), { valor: 'no', lang: l }, f);
+  for (const f of ['ok', 'Ok gracias', 'sí pero en marzo', 'no me llegó', 'no quiero que me cobren', 'si me interesa el libro de Rafa', 'gracias', '👍', '', 'ya te dije que sí']) assert.strictEqual(wa.diceSiONo(f), null, f);
+  puenteResp = HOJA_DICE({ respuesta: { ...HASTA, hice: 'si', nuevo: true } }); await post(conNombre({ from: '5215511111111', id: 'wamid.E1', type: 'text', text: { body: 'Sí' } }, 'Zoé')); assert.ok(/^Listo\. Cada lunes te abro un libro aquí\. Es gratis hasta el 1 de febrero/.test(aMeta()[0].text.body)); const p = deTipo('respuesta')[0]; assert.deepStrictEqual([p.valor, p.nombre, p.wamid, p.de, p.perfil, p.lang], ['si', 'Zoé', 'wamid.E1', 'c', 'adultos', 'es']);
+  limpiar(); puenteResp = HOJA_DICE({ respuesta: { ok: true, hice: 'no', filas: 1, correo: true } }); await post(texto('No, gracias')); assert.ok(/^Listo: por WhatsApp ya no te llega nada más/.test(aMeta()[0].interactive.body.text)); limpiar(); puenteResp = HOJA_DICE({ respuesta: { ok: true, hice: 'no', filas: 0 } }); await post(texto('no')); assert.strictEqual(aMeta()[0].text.body, 'Está bien. Cuando quieras un libro, escribe «Quiero mi libro».', 'no estaba en la lista: no hay de qué darlo de baja');
+  limpiar(); puenteResp = HOJA_DICE({ respuesta: { ok: false, error: 'sin_pregunta' } }); for (const f of ['sí', 'no']) await post(texto(f)); assert.strictEqual(aMeta().length, 0, 'nadie le preguntó'); limpiar(); puenteResp = HOJA_DICE({ respuesta: 'html' }); assert.strictEqual((await post(texto('sí'))).status, 500, 'no se pierde'); assert.strictEqual(aMeta().length, 0);
+  limpiar(); puenteResp = HOJA_DICE({ respuesta: { ok: false, error: 'ya_tuvo' } }); await post(texto('sí')); assert.ok(/^Tus 28 días gratis ya pasaron/.test(aMeta()[0].interactive.body.text));
+  limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; puenteResp = HOJA_DICE({ ofrece: { ok: true, preguntar: true }, respuesta: { ...HASTA, perfil: 'kids', hice: 'si' } }); await post(texto('Queremos un cuento')); await post(texto('sí')); assert.strictEqual(deTipo('respuesta')[0].perfil, 'kids', 'se acuerda de que era un cuento'); assert.ok(/les abro un cuento/.test(aMeta().at(-1).text.body));
+});
+await prueba('apuntarse desde un anuncio: queda de cuál vino, su «sí» lo dice, y lo que se le contesta no cuenta para el tope ni se calla por él (72 horas sin costo)', async () => {
+  const REF = { source_type: 'ad', source_id: '120', headline: 'Triggui', body: 'Treinta segundos de un libro.', ctwa_clid: 'ARAkLk' }, llega = (x, o = {}) => conNombre({ from: '5215533333333', id: 'wamid.AD' + (++folio), type: 'text', text: { body: x }, referral: REF, ...o }, 'Leo');
+  lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; puenteResp = HOJA_DICE({ ofrece: { ok: true, preguntar: true }, apunta: HASTA }); await post(llega('Hola')); const m = aMeta(); assert.strictEqual(m.length, 2); assert.strictEqual(botonesDe(m[1])[0][0], 'tgs|si|a|es|a'); const a = deTipo('anuncio')[0]; assert.deepStrictEqual([a.anuncio, a.titulo, a.clic, a.tel], ['120', 'Triggui', 'ARAkLk', '5215533333333']); assert.strictEqual(deTipo('cuenta').length, 0, 'no cuesta');
+  await post(conNombre({ from: '5215533333333', id: 'wamid.SIA', type: 'interactive', context: { id: 'x' }, interactive: { type: 'button_reply', button_reply: { id: 'tgs|si|a|es|a', title: 'x' } } }, 'Leo')); assert.deepStrictEqual([deTipo('apunta')[0].de, deTipo('cuenta').length], ['a', 0]);
+  limpiar(); lunesResp = LUNES_S; catalogoA = [LIBRO_S, LIBRO_A]; puenteResp = HOJA_DICE({ cuenta: { ok: true, tope: true }, ofrece: { ok: true, preguntar: true } }); await post(texto('Quiero mi libro')); limpiarLlamadas(); await post(texto('Quiero mi libro', 'wamid.X1', '5215544444444')); assert.strictEqual(aMeta().length, 0, 'se llegó al tope: nadie más hasta el día 1'); await post(llega('ok')); assert.strictEqual(aMeta().length, 2, 'a quien llega de un anuncio, sí');
+  limpiar(); catalogoA = [LIBRO_S]; puenteResp = HOJA_DICE({ respuesta: { ok: false, error: 'sin_pregunta' } }); await post(llega('sí')); assert.strictEqual(aMeta()[0].interactive.type, 'cta_url', 'su primer mensaje fue «sí» y nadie le había preguntado: su libro'); await post(texto('sí')); assert.strictEqual(aMeta().length, 1);
+  limpiar(); catalogoA = [LIBRO_S]; await post(llega('hola', { referral: { source_type: 'post', source_id: '9' } })); assert.strictEqual(deTipo('anuncio').length, 1); assert.ok(deTipo('cuenta').length > 0, 'una publicación no trae las 72 horas'); limpiar(); await post(texto('ajustes')); assert.strictEqual(deTipo('anuncio').length, 0);
+});
+if (fs.existsSync(AP) && fs.existsSync(PU)) await prueba('apuntarse: el robot entiende los botones que arma el Apps Script, y los dos dicen lo mismo', async () => {
+  const ctx = vm.createContext({ Utilities: {}, waProp_: () => '', waSinAcentos_: (x) => x, WA_HOJA_ENVIOS: '', Logger: { log() {} } }); vm.runInContext(fs.readFileSync(PU, 'utf8'), ctx); vm.runInContext(fs.readFileSync(AP, 'utf8') + ';this.AP_BOTONES = AP_BOTONES; this.AP_PREGUNTA = AP_PREGUNTA; this.AP_DIAS = AP_DIAS;', ctx);
+  for (const si of [true, false]) for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) assert.deepStrictEqual(wa.leerSi(ctx.apCarga_(si, cat, lang)), { si, kids: cat === 'kids', en: lang === 'en', de: 'l' });
+  for (const [v, , dice, , boton] of PREGUNTAS) { const l = v.en ? 'en' : 'es', q = ctx.AP_PREGUNTA[(v.kids ? 'kids_' : '') + l]; assert.strictEqual(ctx.AP_BOTONES[l][0], boton); assert.ok(q.endsWith(dice.split('? ')[1]), 'los 28 días se dicen igual: ' + q); assert.ok(dice.includes(String(ctx.AP_DIAS)) && q.includes(String(ctx.AP_DIAS))); }
+  assert.strictEqual(ctx.AP_BOTONES.es[1], 'No, gracias', 'el motivo que manda el robot es el que cuenta la hoja');
+});
 
 console.log((process.exitCode ? 'FALLÓ' : 'Todo en verde') + ': ' + pasadas + ' pruebas pasadas.');
