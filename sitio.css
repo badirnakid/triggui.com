@@ -69,6 +69,8 @@ button,input,select{font:inherit;color:inherit}
 .heroe{padding:clamp(38px,6vw,84px) 0 clamp(48px,7vw,96px)}
 .heroe .ancho{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(36px,6vw,88px);align-items:center}
 h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
+/* Fraunces cambia de dibujo con el tamaño (eje opsz) y no todos los motores lo piden solos: sin él, la letra grande sale hasta 26 % más ancha y «para» se queda solo en su renglón */
+@media(max-width:640px){h1{font-variation-settings:'opsz' 46}}@media(min-width:1000px){h1{font-variation-settings:'opsz' 78}}@media(min-width:1260px){h1{font-variation-settings:'opsz' 92}}
 .heroe .sub{max-width:29em;margin-top:clamp(20px,2.4vw,30px);color:var(--suave);font-size:clamp(18px,1.75vw,21.5px);line-height:1.52;text-wrap:balance}
 .heroe .hacer{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(26px,3vw,38px)}
 .bajo{margin-top:16px;color:var(--tenue);font-size:15px}
@@ -144,7 +146,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .tj-hoja{display:block;background:#FAFAF9;color:#46484F;border-radius:18px;padding:24px 24px 18px}
 .tj-hoja::after{content:"";display:block;clear:both}
 .tj-portada{float:right;width:112px;height:auto;margin:0 0 12px 16px;border-radius:4px;box-shadow:0 10px 22px rgba(20,22,30,.24)}
-.tj-hoja h3{font:700 23px/1.18 Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:#16181D;text-wrap:pretty}
+.tj-hoja h3{font:700 23px/1.18 Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:#16181D;text-wrap:balance}
 .tj-hoja .tj-autor{display:inline-block;margin:11px 0 11px;padding:5px 11px;border-radius:12px;background:color-mix(in srgb,var(--resalte) 62%,#fff);color:var(--letra);font:700 13.5px/1.25 var(--texto)}
 .tj-hoja .tj-texto{font:400 16px/1.66 Georgia,'Times New Roman',serif;color:#46484F;text-wrap:wrap}
 .tj-hoja mark{background:var(--resalte);color:#2B2D33;font-weight:700;border-radius:5px;padding:.08em .32em .12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -222,7 +224,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 .plan-precio b{display:block;margin-bottom:6px;font:600 50px/1 var(--cabeza);letter-spacing:-.03em;color:var(--tinta)}
 .plan-ahorro{margin-top:8px;font-size:15px;color:var(--suave)}.plan-ahorro s{color:var(--tenue);margin-right:6px}
 .plan ul{list-style:none;margin:22px 0 28px;padding:0;display:grid;gap:12px}
-.plan li{position:relative;padding-left:28px;color:var(--suave);font-size:16px;line-height:1.45}
+.plan li{position:relative;padding-left:28px;color:var(--suave);font-size:16px;line-height:1.45;text-wrap:balance}
 .plan li b{color:var(--tinta)}
 .plan li::before{content:"";position:absolute;left:3px;top:7px;width:12px;height:6px;border-left:2.2px solid var(--acento);border-bottom:2.2px solid var(--acento);transform:rotate(-45deg)}
 .plan .bt{margin-top:auto;width:100%}
@@ -241,7 +243,7 @@ h1{font-size:clamp(46px,7.3vw,92px);line-height:.98;letter-spacing:-.028em}
 @media(max-width:860px){.familia li{grid-template-columns:minmax(0,1fr)}.familia div{justify-content:flex-start;margin-top:6px}}
 .dudas{max-width:820px;margin:26px 0 0}
 .dudas details{border-top:1px solid var(--linea)}.dudas details:last-child{border-bottom:1px solid var(--linea)}
-.dudas summary{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px 0;cursor:pointer;list-style:none;font:600 clamp(20px,2.1vw,25px)/1.25 var(--cabeza)}
+.dudas summary{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:20px 0;cursor:pointer;list-style:none;font:600 clamp(20px,2.1vw,25px)/1.25 var(--cabeza);text-wrap:balance}
 .dudas summary::-webkit-details-marker{display:none}
 .dudas summary::after{content:"";flex:none;width:11px;height:11px;margin-right:6px;border-right:2px solid var(--acento);border-bottom:2px solid var(--acento);transform:translateY(-3px) rotate(45deg);transition:transform .3s var(--curva)}
 .dudas details[open] summary::after{transform:translateY(3px) rotate(225deg)}
