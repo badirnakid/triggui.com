@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Triggui · Cancelar suscripción</title>
+  <title>¿Dejar de recibir Triggui?</title>
   <meta name="robots" content="noindex,nofollow">
   <!--
     V19.2.5 — TWO-STEP UNSUBSCRIBE CONFIRMATION (NIVEL DIOS CUÁNTICO-QUARK)
@@ -357,7 +357,7 @@
         incompleto: "El enlace está incompleto", contesta: "Contesta cualquier correo de Triggui y lo hacemos nosotros.", noEnlace: "No pudimos mandar el enlace"
       };
       if (EN) {
-        document.documentElement.setAttribute("lang", "en");
+        document.documentElement.setAttribute("lang", "en"); document.title = T.pregunta;
         [].forEach.call(document.querySelectorAll("[data-t]"), function (n) { n.textContent = T[n.getAttribute("data-t")]; });
       }
       if (params.get("m") === "1") $("nota-plan").classList.remove("hidden");
@@ -390,7 +390,7 @@
 
       function irATriggui() {
         // Usuario decidió quedarse: regresa a triggui.com
-        window.location.href = "https://triggui.com";
+        window.location.href = EN ? "https://triggui.com/en/" : "https://triggui.com";
       }
       btnStay.addEventListener("click", irATriggui);
       $("btn-quedarme").addEventListener("click", irATriggui);

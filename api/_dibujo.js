@@ -99,6 +99,43 @@ var LibroDibujo = (function () {
   }
   /** Un color que se lee sobre negro. */
   function claro(h) { var c = rgb(h); for (var i = 0; i < 24 && luz(c) < .38; i++) c = mez(c, BLANCO, .1); return css(c); }
-  return { F: F, HOJAS: HOJAS, azar: azar, rgb: rgb, mez: mez, css: css, luz: luz, suave: suave, tope: tope, parte: parte, tinte: tinte, claro: claro, pinta: pinta };
+  /** Las palabras chicas se quedan con la que sigue: un renglón nunca acaba en «de» ni en «the». */
+  var LIGERA = /^(a|al|con|de|del|e|el|en|la|las|le|les|lo|los|más|me|mi|mis|ni|no|nos|o|para|por|que|se|sí|si|sin|su|sus|te|tu|tus|u|un|una|unas|unos|y|ya|an|and|as|at|but|by|for|from|he|her|his|i|if|in|is|it|its|my|not|of|on|or|our|she|so|that|the|their|they|to|up|was|we|with|you|your)$/i;
+  /** Otras que piden la que sigue («cada noche», «muy bien», «como de niño», «dos patos»), las que juntan («es el mapa») y cómo acaba un verbo: ahí sí se puede cortar antes. */
+  var PIDE = /^(cada|muy|tan|mucho|mucha|muchos|muchas|poco|poca|pocos|pocas|casi|solo|otro|otra|otros|otras|mismo|misma|gran|buen|primer|este|esta|estos|estas|ese|esa|esos|esas|nuestro|nuestra|cuántos|cuántas|cuánto|cuánta|qué|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cien|mil|como|cómo|cuando|donde|dónde|mientras|porque|quien|aunque|hasta|desde|entre|sobre|hacia|durante|contra|each|every|all|very|too|this|these|those|no|other|same|two|three|four|five|six|seven|eight|nine|ten|twenty|hundred|thousand|how|what|when|where|while|who|which|because|until|into|about|over|under|after|before|during|between|through|across|than|like|only|just|can|could|would|should|did|does|had|has|have|been|never|always|still)$/i;
+  var TODO = /^(todo (el|lo|un|este|ese|mi|tu|su)|toda (la|una|esta|esa|mi|tu|su)|todos (los|sus|mis|tus|estos|esos)|todas (las|sus|mis|tus|estas|esas)|uno que|nada más|más (de|que|bien))$/i;
+  var SUELTA = /^(ti|mí|él|ella|ellos|eso|esto|ahí|aquí|ayer|hoy|siempre|nunca|también|tampoco|después|entonces|it|him|them|then|now|today|again)$/i, CUELGA = /^(up|down|off|out|away|back|it|him|them|us)$/i, TRAS = /^(poco|poca|pocos|pocas|mucho|mucha|muchos|muchas|mismo|misma|casi|solo|only|just|still|always|never)$/i;
+  var JUNTA = /^(es|era|eran|fue|son|soy|estoy|está|están|estaba|estaban|ser|hay|is|was|were|are|be|he's|she's|it's|they're|that's|there's|there|i'm|you're|we're|who's)$/i, VERBO = /.{2}(ó|é|aba|aban|ían?|aron|ieron|ando|iendo|[aei]r|arse|erse|irse|ed|ing)$/i, FIN = /[.;:?!…]["»”)]*$/;
+  /** Los que van pegados a la de antes («un pez negro», «palomitas chicas»), y en inglés, «up» e «it» cuando cierran el verbo («woke up», «wrote it»): ahí se corta después, no antes. Igual «que sí» y «que no», cuando cierran la idea. */
+  var VAPEGADO = /^((negr|blanc|roj|amarill|viej|viejit|nuev|pequeñ|chic|chiquit|famos|bonit|hermos|larg|flac|dorad|sencill|cansad|callad|tranquil|gastad|despostillad)[oa]s?|grandes?|enormes?|gris(es)?|azul(es)?|verdes?|elegantes?|feliz|felices|tristes?)[.,:;]?$/i, EMPIEZA = /^(and|but|when|that|if|as|so|because|how|what|where|while|then|or|before|after|until|like|once)$/i;
+  function cierra(a, b, antes) {
+    if (/^(sí|no)$/i.test(a)) return /^que$/i.test(antes || '') && /^(a|con|de|en|para|por|sin|y)$/i.test(b);
+    if (/^her$/i.test(a)) return LIGERA.test(b) || JUNTA.test(b);
+    return !!antes && !/[.,;:]$/.test(antes) && !EMPIEZA.test(antes) && (/^up$/i.test(a) || (/^it$/i.test(a) && ((LIGERA.test(b) && !JUNTA.test(b)) || /^(very|all|back|away|down|out|off)$/i.test(b))));
+  }
+  /** Los renglones de una página, para que se lea de corrido (29 de diciembre de 2026): se corta en la coma antes que a media idea, sin separar dos palabras que van juntas y sin dejar una sola en medio.
+      w, las palabras; mide(texto), lo que ocupa con la letra a su tamaño; ancho, el de la caja; marca, [primera, última] palabra subrayada. Se prueban todos los cortes que caben, y la letra puede bajar
+      hasta una séptima parte si con eso se lee mejor (y un poco más, si de otro modo quedaría mal). Contesta {t: el tamaño, de .7 a 1; r: [[desde, hasta], …]}, o null si no hay manera: una palabra no cabe. */
+  function renglones(w, mide, ancho, marca) {
+    var n = w.length, esp = mide(' '), m = w.map(mide), mejor = null, r = [], an = [], t, corte = w.map(function (a, j) {
+      if (j === n - 1) return 0; var b = w[j + 1], c = FIN.test(a) ? -.35 : /,$/.test(a) ? -.22 : /^más$/i.test(a) && /^nada$/i.test(w[j - 1]) ? .05 : cierra(a, b, w[j - 1]) ? .1 : LIGERA.test(a) ? 2 : /^there$/i.test(a) && JUNTA.test(b) ? .7 : PIDE.test(a) || TODO.test(a + ' ' + b) ? .55 : JUNTA.test(a) ? .34 : CUELGA.test(b) ? .45 : VAPEGADO.test(b) ? .62 : /^her$/i.test(b) ? .18 : SUELTA.test(a) ? .08 : TRAS.test(b) ? .22 : /^(de|del|of)$/i.test(b) ? .14 : LIGERA.test(b) || PIDE.test(b) || TODO.test(b + ' ' + (w[j + 2] || '')) ? 0 : JUNTA.test(b) ? .06 : VERBO.test(b) ? .16 : .38;
+      return c + (marca && j >= marca[0] && j < marca[1] ? .12 : 0);
+    }), dentro = w.map(function (a, j) { return FIN.test(a) ? .75 : /,$/.test(a) ? .2 : /^(pero|cuando|porque|but|when|because)$/i.test(w[j + 1] || '') ? .12 : 0; });
+    function califica() {
+      var k = r.length, M = Math.max.apply(0, an), c = k * .06 + Math.max(0, k - 4) * .05 + (1 - t) * 2.5, i, j, x, solo;
+      for (i = 0; i < k; i++) {
+        x = 1 - an[i] / M; solo = r[i][1] - r[i][0] === 1; for (j = r[i][0]; j < r[i][1] - 1; j++) c += dentro[j];
+        if (i === k - 1) { c += k > 1 ? x * x * .15 + (x > .65 ? .3 : 0) + (solo ? (x > .58 ? .25 : .08) : 0) : 0; continue; }
+        j = r[i][1] - 1; c += corte[j] + x * x * (i ? .5 : .28) + (!i ? (solo && x > .6 ? .12 : 0) : solo ? (corte[j] < 0 ? .16 : x > .38 ? .8 : .08) : x > .5 ? .1 : 0);
+      }
+      if (!mejor || c < mejor.c - 1e-9) mejor = { c: c, t: t, r: r.map(function (q) { return q.slice(); }) };
+    }
+    function sigue(de, W) { for (var j = de, s = -esp; j < n; j++) { s += m[j] + esp; if (s > W || r.length > 6) return; r.push([de, j + 1]); an.push(s); if (j === n - 1) califica(); else sigue(j + 1, W); r.pop(); an.pop(); } }
+    for (t = 1; t > .855 || (t > .7 && (!mejor || mejor.c > 1.8)); t -= .028) sigue(0, ancho / t);
+    return mejor && { t: Math.round(mejor.t * 1000) / 1000, r: mejor.r };
+  }
+  /** Una línea con lo *subrayado* entre asteriscos. t: sin ellos; w: sus palabras; de: en qué letra empieza cada una; a y b: dónde va lo subrayado; marca: en qué palabras cae. */
+  function linea(s) { var x = s.split('*'), t = x.join(''), a = x[0].length, b = a + (x[1] || '').length, w = t.split(' '), de = [], c = 0, marca = null; w.forEach(function (q, i) { de.push(c); if (b > a && c < b && c + q.length > a) marca = [marca ? marca[0] : i, i]; c += q.length + 1; }); return { t: t, w: w, de: de, a: a, b: b, marca: marca }; }
+  return { F: F, LIGERA: LIGERA, renglones: renglones, linea: linea, HOJAS: HOJAS, azar: azar, rgb: rgb, mez: mez, css: css, luz: luz, suave: suave, tope: tope, parte: parte, tinte: tinte, claro: claro, pinta: pinta };
 })();
 export default LibroDibujo;
