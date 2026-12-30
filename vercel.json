@@ -49,6 +49,10 @@
       "destination": "/api/liga?w=1"
     },
     {
+      "source": "/en/whatsapp",
+      "destination": "/api/liga?w=1&i=en"
+    },
+    {
       "source": "/hoja/:b/:p(\\d).jpg",
       "destination": "/api/hoja?b=:b&p=:p"
     },

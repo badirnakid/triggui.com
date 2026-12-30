@@ -40,3 +40,14 @@ export const TITULOS = {
   pizarron: 'Los cuatro cuadros', sushi: 'El cocinero de ochenta años', leche: 'El lechero', abejas: 'La colmena',
   gorriones: 'Los gorriones y el búho'
 };
+// Las mismas 24 para quien habla inglés (Badir, 30 de diciembre de 2026, 17:43): triggui.com/l/cookie abre en inglés el libro de /l/galleta. La palabra, la suya en español y cómo se llama la historia.
+export const INGLES = {
+  swimmer: ['alberca', 'Afraid of the water'], cookie: ['galleta', 'The cookie'], game: ['partido', 'In the middle of the game'],
+  popcorn: ['palomitas', 'The popcorn'], compass: ['brujula', 'The compass'], plane: ['avion', 'The plane'],
+  painting: ['cuadro', 'Three minutes and a painting'], court: ['cancha', 'Sweeping the court'], ducks: ['patos', 'The ducks'],
+  lettering: ['letras', 'The calligraphy class'], sneakers: ['juguetes', 'The worn-out sneakers'], prize: ['nobel', 'Glad to be wrong'],
+  boulder: ['roca', 'The boulder'], chess: ['ajedrez', 'The chess problem'], rocket: ['cohete', 'The rocket'],
+  table: ['mesa', 'The table that did not fit'], screwdriver: ['tornillo', 'The screwdriver'], lobster: ['sandwich', 'The hundred-dollar sandwich'],
+  videos: ['musica', 'The channel nobody wanted'], squares: ['pizarron', 'The four squares'], chef: ['sushi', 'The chef past eighty'],
+  milkman: ['leche', 'The milkman'], bees: ['abejas', 'The beehive'], sparrows: ['gorriones', 'The sparrows and the owl']
+};
