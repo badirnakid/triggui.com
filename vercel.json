@@ -45,6 +45,10 @@
   },
   "rewrites": [
     {
+      "source": "/whatsapp",
+      "destination": "/api/liga?w=1"
+    },
+    {
       "source": "/l/:b/:p",
       "destination": "/api/liga?b=:b&p=:p"
     },

@@ -1,0 +1,31 @@
+// 🗝️ Una palabra por libro, para las ligas que se mandan a mano (C1115): triggui.com/l/roca abre un libro en su primera página. La palabra sale en esa página, así que la liga dice con qué
+// empieza y no cuál es. Son 53, escogidos a mano, con una primera página que se entiende sola. Las cuida scripts/prueba-palabras.mjs contra los libros de triggui-app.
+export const PALABRAS = {
+  roca: 'el-obstaculo-es-el-camino', cuchara: '101-experiencias-de-filosofia-cotidiana',
+  platano: 'sapiens-de-animales-a-dioses', gato: 'el-poder-del-ahora',
+  galleta: 'el-poder-de-los-habitos', mesa: 'simplify-how-the-best-businesses-in-the-world-succeed',
+  mariposas: 'la-vida-secreta-del-cerebro', cohete: 'el-libro-de-elon',
+  veinte: 'how-to-really-use-linkedin', sandwich: 'contagioso',
+  pan: 'the-only-book-you-will-ever-need-on-branding', sandia: 'vendele-a-la-mente-no-a-la-gente',
+  jazz: 'el-secreto-de-la-negociacion-como-improvisar-acuerdos-en-un-mundo-caotico', leche: 'suscritos',
+  abejas: 'el-sistema-clockwork', gorriones: 'superintelligence',
+  imprenta: 'la-ola-que-viene', avion: 'el-efecto-checklist',
+  boton: 'las-leyes-de-la-simplicidad', partido: 'excelencia-interior',
+  alberca: 'beneath-the-surface', cancha: 'rafa',
+  pizarron: 'en-la-cabeza-de-steve-jobs-la-mente-detras-de-apple', letras: 'los-secretos-de-steve-jobs',
+  musica: 'que-buen-consejo', brujula: 'einstein-his-life-and-universe',
+  sushi: 'lecciones-de-liderazgo-creativo', cuento: 'la-lentitud-como-metodo',
+  junta: 'hay-tiempo', alcancia: 'pequeno-cerdo-capitalista-inversiones',
+  frasco: 'que-te-sobre-dinero', dardos: 'a-random-walk-down-wall-street',
+  super: 'el-pensamiento-estrategico', palomitas: 'psychonomics',
+  ajedrez: 'como-la-vida-imita-al-ajedrez', ovejas: 'el-alquimista',
+  cisnes: 'el-cisne-negro', nobel: 'piensalo-otra-vez',
+  cena: 'dialogos-de-platon', llaves: 'parafernalia',
+  taza: 'lovemarks-the-future-beyond-brands', perra: 'conversaciones-de-fisica-con-mi-perro',
+  camion: 'las-casualidades-no-existen', globo: 'diario-emprendedor',
+  mago: 'superpoderes-del-exito-para-gente-normal', te: 'carta-desde-japon',
+  juguetes: 'small-data-las-pequenas-pistas-que-revelan-grandes-tendencias', mercado: 'piensa-como-un-filosofo-griego',
+  tienda: 'el-gato-que-amaba-los-libros', tornillo: 'crea-una-guia-poco-ortodoxa-para-hacer-cosas-que-marquen-la-diferencia',
+  pies: 'el-cuerpo-habla', cuadro: 'visual-intelligence-sharpen-your-perception-change-your-life',
+  patos: 'una-nueva-tierra'
+};
