@@ -31,3 +31,12 @@ export const PALABRAS = {
 };
 // La de quien escribe por primera vez en Instagram o en Facebook (/l/hola): va en la respuesta automática, y en Analytics se cuenta aparte (redes / mensaje).
 export const HOLA = 'el-poder-de-los-habitos';
+// Cómo se llama la historia, en la tarjeta de la liga (LinkedIn la pone debajo del mensaje): las 24 que Badir manda de uno a uno. Nunca dice cuál libro es: se descubre al final.
+export const TITULOS = {
+  alberca: 'El miedo al agua', galleta: 'La galleta', partido: 'A medio partido', palomitas: 'Las palomitas', brujula: 'La brújula',
+  avion: 'El avión', cuadro: 'Tres minutos frente a un cuadro', cancha: 'Barrer la cancha', patos: 'Los patos', letras: 'La clase de caligrafía',
+  juguetes: 'Los tenis gastados', nobel: 'El gusto de equivocarse', roca: 'La roca', ajedrez: 'El problema de ajedrez', cohete: 'El cohete',
+  mesa: 'La mesa que no cabía', tornillo: 'El desarmador', sandwich: 'El sándwich de cien dólares', musica: 'El canal que nadie quería',
+  pizarron: 'Los cuatro cuadros', sushi: 'El cocinero de ochenta años', leche: 'El lechero', abejas: 'La colmena',
+  gorriones: 'Los gorriones y el búho'
+};

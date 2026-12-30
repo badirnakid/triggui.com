@@ -51,8 +51,11 @@ function puntita(g, x, s, fondo, sigue, kids) {
   g.beginPath(); g.moveTo(x - s, 0); g.lineTo(x, s); g.lineTo(x - s, s); g.closePath(); for (const f of [reves, tramo([[0, 'rgba(255,255,255,0)'], [.12, 'rgba(255,255,255,0)'], [.38, 'rgba(255,255,255,.3)'], [.496, 'rgba(0,0,0,.08)'], [1, 'rgba(0,0,0,.08)']])]) { g.fillStyle = f; g.fill(); }
   g.restore();
 }
-/** Una página de su cuento: el color, su dibujito y su línea; a la derecha se asoman las que faltan y su papel, y arriba, su puntita. n, cuál: 0 es la primera. */
-export function cuento(g, W, H, f, k, n, en, kids) {
+/** 📐 La franja de en medio que se ve en todos lados: LinkedIn, en sus mensajes, pinta la imagen de la liga en una caja baja (120 o 170 de alto, a todo lo ancho) y corta arriba y abajo por igual; en la más
+ *  baja queda poco más de la mitad. Lo que importa va ahí (l=1); lo demás, la puntita y el número, se ve donde sale completa. Medido en su hoja de estilo el 30 de diciembre de 2026. */
+export const FRANJA = .5;
+/** Una página de su cuento: el color, su dibujito y su línea; a la derecha se asoman las que faltan y su papel, y arriba, su puntita. n, cuál: 0 es la primera. franja, todo en la de en medio. */
+export function cuento(g, W, H, f, k, n, en, kids, franja = false) {
   const c = colores(f, en), P = en ? f.P : f.p, N = P.length, o = orden(c, k, N), u = W / 330, paso = 3 * u, r = 8 * u, [fondo, tinta] = acomoda(c[o[n]]), l = L.linea(String(P[n]).trim()), limpia = l.t;
   g.fillStyle = kids ? '#000' : '#0d0d10'; g.fillRect(0, 0, W, H);
   const hoja = (x, color, orla = .8) => { g.fillStyle = color; g.beginPath(); g.roundRect(-r, 0, x + r, H, r); g.fill(); if (kids) { g.strokeStyle = '#000'; g.lineWidth = orla * u; g.stroke(); } };
@@ -62,15 +65,15 @@ export function cuento(g, W, H, f, k, n, en, kids) {
   // el dibujito, a la izquierda, y la línea, en lo que queda
   const ze = W * .16, x0 = W * .09, x = x0 + ze * 1.17 + W * .045, ancho = orilla - W * .055 - x, largo = limpia.length, z0 = Math.round(W * (largo <= 26 ? .084 : largo > 70 ? .066 : .07)); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   { g.font = `${Math.round(ze)}px Dibujitos`; g.fillStyle = tinta; const m = g.measureText(f.d[n] || ''); g.fillText(f.d[n] || '', x0, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }
-  const toca = PUNTA * u + 6, choca = (m) => { g.font = `${m.z}px Linea`; return m.r.some((s, i) => H / 2 + (i * 1.2 + .2 - m.r.length * .6) * m.z < toca && x + g.measureText(s).width > orilla - toca); }, chica = Math.round(W * .036); let M = porSentido(g, l, ancho, H * .8, z0, chica, 1.2); if (choca(M)) M = porSentido(g, l, ancho, H - toca * 2, z0, chica, 1.2);   // ninguna línea se mete debajo de la puntita
+  const toca = PUNTA * u + 6, choca = (m) => { g.font = `${m.z}px Linea`; return m.r.some((s, i) => H / 2 + (i * 1.2 + .2 - m.r.length * .6) * m.z < toca && x + g.measureText(s).width > orilla - toca); }, chica = Math.round(W * .036); let M = porSentido(g, l, ancho, H * (franja ? FRANJA : .8), z0, chica, 1.2); if (choca(M)) M = porSentido(g, l, ancho, H - toca * 2, z0, chica, 1.2);   // ninguna línea se mete debajo de la puntita
   const { z, r: R, cabe } = M; g.font = `${z}px Linea`; g.fillStyle = tinta; const y0 = H / 2 - R.length * z * 1.2 / 2; let van = 0; const i0 = l.marca ? l.a : -1, i1 = l.b;
   R.forEach((s, i) => { const y = y0 + i * z * 1.2 + z * .6 + z * .335, a = Math.max(i0, van), b = Math.min(i1, van + s.length); g.fillText(s, x, y); if (i0 >= 0 && b > a) { const xa = x + g.measureText(s.slice(0, a - van)).width; g.fillRect(xa, y + z * .1, g.measureText(s.slice(a - van, b - van).trimEnd()).width, Math.max(3, z * .055)); } van += s.length + 1; });
   { g.font = `${Math.round(W * .036)}px Linea`; const s = String(n + 1); g.fillText(s, orilla - W * .034 - g.measureText(s).width, H - H * .062); }
   return { z, renglones: R, cabe, choca: choca(M) };
 }
 /** El libro cerrado, con el canto pintado, en su cuarto. En el correo va dentro de un recuadro negro (marco): la luz se apaga antes de la orilla y no se ve dónde acaba la imagen. */
-function cerrado(g, W, H, de, kids, marco) {
-  const c = de.map(L.rgb), h = H * .77, m = { W, cx: W / 2, y0: H * .09, h, w0: h / F, w1: h * .98, chispa: H * .07 };
+function cerrado(g, W, H, de, kids, marco, franja) {
+  const c = de.map(L.rgb), h = H * (franja ? .43 : .77), m = { W, cx: W / 2, y0: H * (franja ? .27 : .09), h, w0: h / F, w1: h * .98, chispa: H * (franja ? .04 : .07) };
   if (kids) { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); } else {
     g.fillStyle = '#08080c'; g.fillRect(0, 0, W, H); for (const [x, y, r, i, a] of [[.08, 0, .62, 0, .34], [1.02, .34, .6, 1, .26], [.3, 1.06, .7, 2, .3]]) { const q = g.createRadialGradient(W * x, H * y, 0, W * x, H * y, W * r); q.addColorStop(0, L.css(c[i], a)); q.addColorStop(1, L.css(c[i], 0)); g.fillStyle = q; g.fillRect(0, 0, W, H); }
     const q = g.createRadialGradient(W / 2, H * .46, 0, W / 2, H * .46, W * .42); q.addColorStop(0, L.css(L.mez(c[2], BLANCO, .2), .42)); q.addColorStop(1, L.css(c[2], 0)); g.fillStyle = q; g.fillRect(0, 0, W, H);
@@ -79,9 +82,10 @@ function cerrado(g, W, H, de, kids, marco) {
   L.pinta(g, { c: de, kids }, m, { o: 0, u: .5, v: .5 });
 }
 /** Contesta la imagen en JPEG de un libro (f, su renglón de paginas.json). k: 0, el libro cerrado (4 a 3, para el correo); 1 a 4, su cuento, empezando por el color de esa parte (1.9 a 1, la medida de las
- *  ligas); n, cuál página, desde 1. chat: el cerrado también a 1.9 a 1, porque WhatsApp puede recortar a esa medida la imagen de un mensaje con botones: así el libro sale completo en cualquier teléfono. */
-export async function imagen(f, { k = 0, n = 1, en = false, kids = false, marco = false, chat = false, W = 1200, H = k || chat ? 630 : 900 } = {}) {
+ *  ligas); n, cuál página, desde 1. chat: el cerrado también a 1.9 a 1, porque WhatsApp puede recortar a esa medida la imagen de un mensaje con botones: así el libro sale completo en cualquier teléfono.
+ *  franja: lo que importa, en la franja de en medio, para las ligas que se mandan por LinkedIn. */
+export async function imagen(f, { k = 0, n = 1, en = false, kids = false, marco = false, chat = false, franja = false, W = 1200, H = k || chat ? 630 : 900 } = {}) {
   await letras(); if (!sirve(f)) throw new Error('A este libro le falta algo'); const c = createCanvas(W, H), g = c.getContext('2d');
-  if (k) cuento(g, W, H, f, k - 1, Math.max(0, Math.min(f.p.length, n) - 1), en, kids); else cerrado(g, W, H, colores(f, en), kids, marco);
+  if (k) cuento(g, W, H, f, k - 1, Math.max(0, Math.min(f.p.length, n) - 1), en, kids, franja); else cerrado(g, W, H, colores(f, en), kids, marco, franja);
   return c.encode('jpeg', 90);
 }
