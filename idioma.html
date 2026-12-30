@@ -245,7 +245,7 @@
         </svg>
       </div>
       <h1><span id="viejoTitulo">Este enlace ya no sirve</span></h1>
-      <p class="sub-small"><span id="viejoSub">Lo cambiamos para proteger tu correo. Tu próximo correo de Triggui trae uno nuevo para cambiar el idioma.</span> <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small"><span id="viejoSub">Lo&nbsp;cambiamos para&nbsp;proteger tu&nbsp;correo. Tu&nbsp;próximo correo de&nbsp;Triggui trae uno nuevo para&nbsp;cambiar el&nbsp;idioma.</span> <a href="https://triggui.com">triggui.com</a></p>
     </div>
 
     <!-- Estado 5: NO SE PUDO (se dice, con la opción de intentar otra vez) -->
@@ -256,7 +256,7 @@
         </svg>
       </div>
       <h1><span id="errorTitulo">No pudimos guardar tu idioma</span></h1>
-      <p class="sub"><span id="errorDetalle">Intenta de nuevo en unos minutos.</span></p>
+      <p class="sub"><span id="errorDetalle">Intenta de&nbsp;nuevo en&nbsp;unos&nbsp;minutos.</span></p>
       <div class="actions">
         <button class="btn-stay" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
       </div>
@@ -265,13 +265,13 @@
     <!-- Estado 6: SIN DATOS (se abrió /idioma sin el enlace de un correo) -->
     <div id="state-sin-datos" class="hidden">
       <h1><span id="sinDatosTitulo">Para cambiar tu idioma</span></h1>
-      <p class="sub-small"><span id="sinDatosSub">Toca «Read in English» al final de cualquier correo de Triggui.</span></p>
+      <p class="sub-small"><span id="sinDatosSub">Toca «Read in&nbsp;English» al&nbsp;final de&nbsp;cualquier correo de&nbsp;Triggui.</span></p>
       <p class="sub-small" style="margin-top:14px"><a href="https://triggui.com">triggui.com</a></p>
     </div>
 
     <noscript>
       <h1>Cambiar de idioma</h1>
-      <p class="sub-small">Tu navegador necesita JavaScript para guardar el cambio. Te esperamos en <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small">Tu&nbsp;navegador necesita JavaScript para&nbsp;guardar el&nbsp;cambio. Te&nbsp;esperamos&nbsp;en&nbsp;<a href="https://triggui.com">triggui.com</a></p>
     </noscript>
   </div>
 
@@ -339,35 +339,35 @@
       var L = (params.get("l") === "en") ? "en" : "es";
       var T = (L === "en") ? {
         titulo: "Switch to English?",
-        sub: "From now on Triggui comes to you in English.",
+        sub: "From\u00a0now on\u00a0Triggui comes to\u00a0you\u00a0in\u00a0English.",
         no: "Not now", si: "Yes, switch to English",
         cargando: "Working\u2026", listo: "Done",
-        exito: "This week\u2019s book is on its way in English. You can switch back anytime, at the end of any email.",
-        guardado: "From your next email, Triggui comes to you in English.",
+        exito: "This\u00a0week\u2019s book is\u00a0on\u00a0its\u00a0way in\u00a0English. You\u00a0can switch back anytime, at\u00a0the\u00a0end of\u00a0any\u00a0email.",
+        guardado: "From\u00a0your\u00a0next email, Triggui comes to\u00a0you\u00a0in\u00a0English.",
         viejoTitulo: "This link no longer works",
-        viejoSub: "We changed it to protect your email. Your next Triggui email brings a new one to switch the language.",
+        viejoSub: "We\u00a0changed it\u00a0to\u00a0protect your\u00a0email. Your\u00a0next Triggui email brings a\u00a0new one to\u00a0switch the\u00a0language.",
         errorTitulo: "We couldn't save your language",
-        errorSub: "Try again in a few minutes.",
-        errorRed: "Check your connection and try again.",
+        errorSub: "Try again in\u00a0a\u00a0few\u00a0minutes.",
+        errorRed: "Check your\u00a0connection and\u00a0try\u00a0again.",
         reintentar: "Try again",
         sinDatosTitulo: "To change your language",
-        sinDatosSub: "Tap \u201cLeer en espa\u00f1ol\u201d at the end of any Triggui email.",
+        sinDatosSub: "Tap \u201cLeer en\u00a0espa\u00f1ol\u201d at\u00a0the\u00a0end of\u00a0any Triggui\u00a0email.",
         doc: "en"
       } : {
         titulo: "\u00bfCambiar a espa\u00f1ol?",
-        sub: "Desde ahora Triggui te llega en espa\u00f1ol.",
+        sub: "Desde ahora Triggui te\u00a0llega en\u00a0espa\u00f1ol.",
         no: "Mejor no", si: "S\u00ed, cambiar a espa\u00f1ol",
         cargando: "Procesando\u2026", listo: "Listo",
-        exito: "Tu libro de esta semana va en camino en espa\u00f1ol. Puedes cambiarlo cuando quieras, al final de cualquier correo.",
-        guardado: "Desde tu pr\u00f3ximo correo, Triggui te llega en espa\u00f1ol.",
+        exito: "Tu\u00a0libro de\u00a0esta\u00a0semana va en\u00a0camino en\u00a0espa\u00f1ol. Puedes cambiarlo cuando quieras, al\u00a0final de\u00a0cualquier\u00a0correo.",
+        guardado: "Desde tu\u00a0pr\u00f3ximo correo, Triggui te\u00a0llega en\u00a0espa\u00f1ol.",
         viejoTitulo: "Este enlace ya no sirve",
-        viejoSub: "Lo cambiamos para proteger tu correo. Tu próximo correo de Triggui trae uno nuevo para cambiar el idioma.",
+        viejoSub: "Lo\u00a0cambiamos para\u00a0proteger tu\u00a0correo. Tu\u00a0próximo correo de\u00a0Triggui trae uno nuevo para\u00a0cambiar el\u00a0idioma.",
         errorTitulo: "No pudimos guardar tu idioma",
-        errorSub: "Intenta de nuevo en unos minutos.",
-        errorRed: "Revisa tu conexión e intenta de nuevo.",
+        errorSub: "Intenta de\u00a0nuevo en\u00a0unos\u00a0minutos.",
+        errorRed: "Revisa tu\u00a0conexión e\u00a0intenta de\u00a0nuevo.",
         reintentar: "Intentar de nuevo",
         sinDatosTitulo: "Para cambiar tu idioma",
-        sinDatosSub: "Toca \u00abRead in English\u00bb al final de cualquier correo de Triggui.",
+        sinDatosSub: "Toca \u00abRead in\u00a0English\u00bb al\u00a0final de\u00a0cualquier correo de\u00a0Triggui.",
         doc: "es"
       };
       try {

@@ -5,6 +5,7 @@
  * Las imágenes son ilustraciones nuestras y la página lo dice. */
 import { TEXTOS, WHATSAPP, APP, REDES } from './textos.mjs';
 import { cabecera, pie, RUTAS, EN_LA_APP } from './plantilla.mjs';
+import { pegado } from './renglon.mjs';
 import { readFileSync } from 'node:fs';
 
 const PICADO = readFileSync(new URL('./picado.svg', import.meta.url), 'utf8').trim();   // el papel picado: una bandera con un libro abierto, repetida en dos hilos
@@ -159,7 +160,7 @@ ${IDEAS.map(idea).join('\n')}
 </main>
 ${pie('adultos', lang)}
 <div class="flota" id="flota">${boton('bt-p', G.cta_corto, G.wa_texto, 'gift_flota')}<a class="flota-wa" href="${wa(G.wa_texto)}" target="_blank" rel="noopener" aria-label="${esc(G.cta)}" data-e="gift_flota_whatsapp">${WA}</a></div>
-<script type="application/json" id="g-ideas">${JSON.stringify(Object.fromEntries(IDEAS.map(({ id }) => { const i = G.ideas[id]; return [id, `${G.para}${i.q}: ${minus(i.pieza)}${G.y}${dice(i)}${G.de}${i.autor}.`]; }))).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="g-ideas">${JSON.stringify(Object.fromEntries(IDEAS.map(({ id }) => { const i = G.ideas[id]; return [id, pegado(`${G.para}${i.q}: ${minus(i.pieza)}${G.y}${dice(i)}${G.de}${i.autor}.`)]; }))).replace(/</g, '\\u003c')}</script>
 </body>
 </html>
 `;

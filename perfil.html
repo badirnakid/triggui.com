@@ -237,7 +237,7 @@
         </svg>
       </div>
       <h1><span id="viejoTitulo">Este enlace ya no sirve</span></h1>
-      <p class="sub-small"><span id="viejoSub">Tu próximo correo de Triggui trae uno nuevo para cambiar tu perfil.</span> <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small"><span id="viejoSub">Tu&nbsp;próximo correo de&nbsp;Triggui trae uno nuevo para&nbsp;cambiar tu&nbsp;perfil.</span> <a href="https://triggui.com">triggui.com</a></p>
     </div>
 
     <!-- Estado 5: NO SE PUDO (se dice, con la opción de intentar otra vez) -->
@@ -248,7 +248,7 @@
         </svg>
       </div>
       <h1><span id="errorTitulo">No pudimos guardar tu cambio</span></h1>
-      <p class="sub"><span id="errorDetalle">Intenta de nuevo en unos minutos.</span></p>
+      <p class="sub"><span id="errorDetalle">Intenta de&nbsp;nuevo en&nbsp;unos&nbsp;minutos.</span></p>
       <div class="actions">
         <button class="btn-stay" id="btn-reintentar" type="button"><span id="btnReintentar">Intentar de nuevo</span></button>
       </div>
@@ -257,13 +257,13 @@
     <!-- Estado 6: SIN DATOS (se abrió /perfil sin la liga de un correo) -->
     <div id="state-sin-datos" class="hidden">
       <h1><span id="sinDatosTitulo">Para cambiar tu perfil</span></h1>
-      <p class="sub-small"><span id="sinDatosSub">Toca «Cambiar a Kids» o «Cambiar a adultos» al final de cualquier correo de Triggui.</span></p>
+      <p class="sub-small"><span id="sinDatosSub">Toca «Cambiar a&nbsp;Kids» o&nbsp;«Cambiar a&nbsp;adultos» al&nbsp;final de&nbsp;cualquier&nbsp;correo de&nbsp;Triggui.</span></p>
       <p class="sub-small" style="margin-top:14px"><a href="https://triggui.com">triggui.com</a></p>
     </div>
 
     <noscript>
       <h1>Cambiar de perfil</h1>
-      <p class="sub-small">Tu navegador necesita JavaScript para confirmar el cambio. Te esperamos en <a href="https://triggui.com">triggui.com</a></p>
+      <p class="sub-small">Tu&nbsp;navegador necesita JavaScript para&nbsp;confirmar el&nbsp;cambio. Te&nbsp;esperamos&nbsp;en&nbsp;<a href="https://triggui.com">triggui.com</a></p>
     </noscript>
   </div>
 
@@ -292,37 +292,37 @@
       var K = (P === "kids");
       var T = (L === "en") ? {
         titulo: K ? "Switch to Triggui Kids?" : "Back to Triggui for adults?",
-        sub: K ? "From your next email you\u2019ll get the story of the week, to read aloud with your kids, instead of the book for adults. You can switch back anytime."
-               : "From your next email you\u2019ll get the book of the week again, for you.",
+        sub: K ? "From\u00a0your\u00a0next email you\u2019ll get the\u00a0story of\u00a0the\u00a0week, to\u00a0read aloud with\u00a0your\u00a0kids, instead of\u00a0the\u00a0book for\u00a0adults. You\u00a0can switch back\u00a0anytime."
+               : "From\u00a0your\u00a0next email you\u2019ll get the\u00a0book of\u00a0the\u00a0week again, for\u00a0you.",
         no: "Not now", si: K ? "Yes, switch to Kids" : "Yes, back to adults",
         cargando: "Working\u2026", listo: "Done",
-        exito: K ? "From your next email you get Triggui Kids. To go back, tap \u201cSwitch to adults\u201d at the end of any email."
-                 : "From your next email you get books for you again. For Triggui Kids, tap \u201cSwitch to Kids\u201d at the end of any email.",
+        exito: K ? "From\u00a0your\u00a0next email you\u00a0get Triggui\u00a0Kids. To\u00a0go back, tap \u201cSwitch to\u00a0adults\u201d at\u00a0the\u00a0end of\u00a0any\u00a0email."
+                 : "From\u00a0your\u00a0next email you\u00a0get books for\u00a0you\u00a0again. For\u00a0Triggui\u00a0Kids, tap \u201cSwitch to\u00a0Kids\u201d at\u00a0the\u00a0end of\u00a0any\u00a0email.",
         viejoTitulo: "This link no longer works",
-        viejoSub: "Your next Triggui email brings a new one to change your profile.",
+        viejoSub: "Your\u00a0next Triggui email brings a\u00a0new one to\u00a0change your\u00a0profile.",
         errorTitulo: "We couldn\u2019t save your change",
-        errorSub: "Try again in a few minutes.",
-        errorRed: "Check your connection and try again.",
+        errorSub: "Try again in\u00a0a\u00a0few\u00a0minutes.",
+        errorRed: "Check your\u00a0connection and\u00a0try\u00a0again.",
         reintentar: "Try again",
         sinDatosTitulo: "To change your profile",
-        sinDatosSub: "Tap \u201cSwitch to Kids\u201d or \u201cSwitch to adults\u201d at the end of any Triggui email.",
+        sinDatosSub: "Tap \u201cSwitch to\u00a0Kids\u201d or\u00a0\u201cSwitch to\u00a0adults\u201d at\u00a0the\u00a0end of\u00a0any Triggui\u00a0email.",
         doc: "en"
       } : {
         titulo: K ? "\u00bfCambiar a Triggui Kids?" : "\u00bfVolver a Triggui para adultos?",
-        sub: K ? "Desde tu pr\u00f3ximo correo te llega el cuento de la semana, para leer en voz alta con tus ni\u00f1os, en lugar del libro para adultos. Puedes regresar cuando quieras."
-               : "Desde tu pr\u00f3ximo correo te llega otra vez el libro de la semana, para ti.",
+        sub: K ? "Desde tu\u00a0pr\u00f3ximo correo te\u00a0llega el\u00a0cuento de\u00a0la\u00a0semana, para\u00a0leer en\u00a0voz\u00a0alta con\u00a0tus\u00a0ni\u00f1os, en\u00a0lugar del\u00a0libro para\u00a0adultos. Puedes regresar cuando\u00a0quieras."
+               : "Desde tu\u00a0pr\u00f3ximo correo te\u00a0llega otra\u00a0vez el\u00a0libro de\u00a0la\u00a0semana, para\u00a0ti.",
         no: "Mejor no", si: K ? "S\u00ed, cambiar a Kids" : "S\u00ed, volver a adultos",
         cargando: "Procesando\u2026", listo: "Listo",
-        exito: K ? "Desde tu pr\u00f3ximo correo recibes Triggui Kids. Para regresar, toca \u00abCambiar a adultos\u00bb al final de cualquier correo."
-                 : "Desde tu pr\u00f3ximo correo te llegan libros para ti. Para Triggui Kids, toca \u00abCambiar a Kids\u00bb al final de cualquier correo.",
+        exito: K ? "Desde tu\u00a0pr\u00f3ximo correo recibes Triggui\u00a0Kids. Para\u00a0regresar, toca \u00abCambiar a\u00a0adultos\u00bb al\u00a0final de\u00a0cualquier\u00a0correo."
+                 : "Desde tu\u00a0pr\u00f3ximo correo te\u00a0llegan libros para\u00a0ti. Para\u00a0Triggui\u00a0Kids, toca \u00abCambiar a\u00a0Kids\u00bb al\u00a0final de\u00a0cualquier\u00a0correo.",
         viejoTitulo: "Este enlace ya no sirve",
-        viejoSub: "Tu pr\u00f3ximo correo de Triggui trae uno nuevo para cambiar tu perfil.",
+        viejoSub: "Tu\u00a0pr\u00f3ximo correo de\u00a0Triggui trae uno nuevo para\u00a0cambiar tu\u00a0perfil.",
         errorTitulo: "No pudimos guardar tu cambio",
-        errorSub: "Intenta de nuevo en unos minutos.",
-        errorRed: "Revisa tu conexi\u00f3n e intenta de nuevo.",
+        errorSub: "Intenta de\u00a0nuevo en\u00a0unos\u00a0minutos.",
+        errorRed: "Revisa tu\u00a0conexi\u00f3n e\u00a0intenta de\u00a0nuevo.",
         reintentar: "Intentar de nuevo",
         sinDatosTitulo: "Para cambiar tu perfil",
-        sinDatosSub: "Toca \u00abCambiar a Kids\u00bb o \u00abCambiar a adultos\u00bb al final de cualquier correo de Triggui.",
+        sinDatosSub: "Toca \u00abCambiar a\u00a0Kids\u00bb o\u00a0\u00abCambiar a\u00a0adultos\u00bb al\u00a0final de\u00a0cualquier\u00a0correo de\u00a0Triggui.",
         doc: "es"
       };
       var _p = function (id, txt) { var e = document.getElementById(id); if (e) e.textContent = txt; };

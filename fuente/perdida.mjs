@@ -2,8 +2,8 @@
  * could not be found», en inglés y en letra de máquina. Ahora enseña el libro de esta semana y por dónde seguir.
  * Sale dos veces: 404.html de triggui.com y 404.html de la app (triggui-app), con las mismas palabras. La escribe construye.mjs. */
 const T = {
-  es: { t: 'Esta página no está · Triggui', h: 'Esta página no\u00a0está.\nEl\u00a0libro\u00a0sí.', p: 'Quizá la liga cambió o se cortó al copiarla. Mientras, el de esta semana:', de: 'de', a: 'Abrir el libro', k: 'Abrirlo juntos', i: 'Ir a triggui.com', ik: 'Ir a Triggui Kids', port: 'Portada de' },
-  en: { t: 'This page isn\'t here · Triggui', h: 'This page isn\'t\u00a0here.\nThe\u00a0book\u00a0is.', p: 'Maybe the link changed or got cut when it was copied. Meanwhile, this week\'s book:', de: 'by', a: 'Open the book', k: 'Open it together', i: 'Go to triggui.com', ik: 'Go to Triggui Kids', port: 'Cover of' }
+  es: { t: 'Esta página no está · Triggui', h: 'Esta página no\u00a0está.\nEl\u00a0libro\u00a0sí.', p: 'Quizá la\u00a0liga cambió o\u00a0se\u00a0cortó al\u00a0copiarla. Mientras, el\u00a0de\u00a0esta\u00a0semana:', de: 'de', a: 'Abrir el libro', k: 'Abrirlo juntos', i: 'Ir a triggui.com', ik: 'Ir a Triggui Kids', port: 'Portada de' },
+  en: { t: 'This page isn\'t here · Triggui', h: 'This page isn\'t\u00a0here.\nThe\u00a0book\u00a0is.', p: 'Maybe the\u00a0link changed or\u00a0got\u00a0cut when\u00a0it\u00a0was\u00a0copied. Meanwhile, this\u00a0week\'s\u00a0book:', de: 'by', a: 'Open the book', k: 'Open it together', i: 'Go to triggui.com', ik: 'Go to Triggui Kids', port: 'Cover of' }
 };
 const corto = (b) => ({ autor: b.autor, src: b.portada.src, w: b.portada.w, h: b.portada.h, luces: b.luces.slice(0, 2), acento: b.acento, es: { titulo: b.es.titulo, url: b.es.url }, en: { titulo: b.en.titulo, url: b.en.url } });
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
