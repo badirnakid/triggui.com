@@ -29,3 +29,5 @@ export const PALABRAS = {
   pies: 'el-cuerpo-habla', cuadro: 'visual-intelligence-sharpen-your-perception-change-your-life',
   patos: 'una-nueva-tierra'
 };
+// La de quien escribe por primera vez en Instagram o en Facebook (/l/hola): va en la respuesta automática, y en Analytics se cuenta aparte (redes / mensaje).
+export const HOLA = 'el-poder-de-los-habitos';

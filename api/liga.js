@@ -2,7 +2,7 @@
 // quien la manda; al tocarla, la app cae ahí y pasa la página. No dice cuál libro es: se descubre al final. También /en/l/, /kids/l/ y /en/kids/l/ (vercel.json). No guarda nada ni sabe quién la mandó.
 // Con una palabra en lugar del libro (/l/roca), empieza en la primera página: es la que Badir manda por LinkedIn, y en Analytics se cuenta aparte (linkedin / mensaje).
 // /whatsapp · la puerta al WhatsApp de Triggui (/wa ya es de la sala de envío, y en Vercel el archivo le gana a la ruta), con «Quiero mi libro» ya escrito; al compartirla se ve el libro cerrado, el mismo que manda el robot.
-import { PALABRAS } from './_palabras.js';
+import { PALABRAS, HOLA } from './_palabras.js';
 const DICE = {
   es: ['Te abrí un libro.', 'Pasa la página.', 'Pasar la página'], en: ['I opened a book for you.', 'Turn the page.', 'Turn the page'],
   wa: ['Te abrí un libro.', 'Ábrelo en tu WhatsApp.', 'Abrir WhatsApp'],
@@ -10,9 +10,9 @@ const DICE = {
 };
 const WA = 'https://wa.me/5215532394017?text=' + encodeURIComponent('Quiero mi libro');
 export default function handler(req, res) {
-  const q = req.query || {}, wa = q.w === '1', en = q.i === 'en', kids = q.k === '1', d = String(q.b || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 160), palabra = !en && !kids && Object.hasOwn(PALABRAS, d) ? d : '';
-  const b = palabra ? PALABRAS[palabra] : d, p = Math.max(0, Math.min(4, Math.floor(Number(q.p)) || 0)) || (palabra ? 1 : 0), [titulo, que, abrir] = wa ? DICE.wa : DICE[(en ? 'en' : 'es') + (kids ? '-kids' : '')];
-  const va = wa ? WA : 'https://app.triggui.com' + (kids ? '/kids/' : '/') + (b ? '?libro=' + b + (p ? '&hoja=' + p : '') + '&de=amigo&lang=' + (en ? 'en' : 'es') + (palabra ? '&utm_source=linkedin&utm_medium=mensaje&utm_campaign=' + palabra : '&utm_source=triggui&utm_medium=referral&utm_campaign=hoja') : ''), img = wa ? 'https://triggui.com/api/hoja?b=' + PALABRAS.roca + '&amp;p=0&amp;c=1&amp;v=3' : b ? 'https://triggui.com/api/hoja?b=' + b + '&amp;p=' + (p || 2) + (en ? '&amp;i=en' : '') + (kids ? '&amp;k=1' : '') + '&amp;v=3' : 'https://triggui.com/og/' + (kids ? 'kids' : 'adultos') + (en ? '-en' : '-es') + '.jpg', liga = va.replace(/&/g, '&amp;');
+  const q = req.query || {}, wa = q.w === '1', en = q.i === 'en', kids = q.k === '1', d = String(q.b || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 160), hola = !en && !kids && d === 'hola', palabra = hola || !en && !kids && Object.hasOwn(PALABRAS, d) ? d : '';
+  const b = hola ? HOLA : palabra ? PALABRAS[palabra] : d, p = Math.max(0, Math.min(4, Math.floor(Number(q.p)) || 0)) || (palabra ? 1 : 0), [titulo, que, abrir] = wa ? DICE.wa : DICE[(en ? 'en' : 'es') + (kids ? '-kids' : '')];
+  const va = wa ? WA : 'https://app.triggui.com' + (kids ? '/kids/' : '/') + (b ? '?libro=' + b + (p ? '&hoja=' + p : '') + '&de=amigo&lang=' + (en ? 'en' : 'es') + (palabra ? '&utm_source=' + (hola ? 'redes' : 'linkedin') + '&utm_medium=mensaje&utm_campaign=' + palabra : '&utm_source=triggui&utm_medium=referral&utm_campaign=hoja') : ''), img = wa ? 'https://triggui.com/api/hoja?b=' + PALABRAS.roca + '&amp;p=0&amp;c=1&amp;v=3' : b ? 'https://triggui.com/api/hoja?b=' + b + '&amp;p=' + (p || 2) + (en ? '&amp;i=en' : '') + (kids ? '&amp;k=1' : '') + '&amp;v=3' : 'https://triggui.com/og/' + (kids ? 'kids' : 'adultos') + (en ? '-en' : '-es') + '.jpg', liga = va.replace(/&/g, '&amp;');
   // Su propia dirección, y ningún «refresh»: LinkedIn lo seguía (aun dentro de <noscript>) y enseñaba la tarjeta de la app en lugar de la página del libro (visto en su Post Inspector el 30 de diciembre de 2026).
   const yo = wa ? 'https://triggui.com/whatsapp' : b ? 'https://triggui.com' + (en ? '/en' : '') + (kids ? '/kids' : '') + '/l/' + (palabra || b + (p ? '/' + p : '')) : '';
   res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=86400'); res.setHeader('X-Robots-Tag', 'noindex');
