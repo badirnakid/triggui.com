@@ -49,6 +49,10 @@
       "destination": "/api/liga?w=1"
     },
     {
+      "source": "/hoja/:b/:p(\\d).jpg",
+      "destination": "/api/hoja?b=:b&p=:p"
+    },
+    {
       "source": "/l/:b/:p",
       "destination": "/api/liga?b=:b&p=:p"
     },
