@@ -12,11 +12,11 @@ import { pideSuLibro, armarPagina } from '../api/wa.js'; import { muestra } from
 import vm from 'node:vm';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 let n = 0; const ok = (t) => { n++; console.log('✔ ' + t); };
-const PAG = { 'adultos es': 'index.html', 'adultos en': 'en/index.html', 'kids es': 'kids/index.html', 'kids en': 'en/kids/index.html' }, LEG = { es: 'privacy.html', en: 'en/privacy.html' };
+const PAG = { 'adultos es': 'index.html', 'adultos en': 'en/index.html', 'kids es': 'kids/index.html', 'kids en': 'en/kids/index.html' }, LEG = { es: 'privacy.html', en: 'en/privacy.html' }, LUN = ['firma/index.html', 'en/signature/index.html', 'calendario/index.html', 'en/calendar/index.html'], RUTA = new Set(JSON.parse(readFileSync(join(R, 'vercel.json'), 'utf8')).rewrites.map((x) => x.source));
 const visible = (s) => s.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
 const r = spawnSync('node', [join(R, 'scripts/construye.mjs'), '--revisa'], { encoding: 'utf8' });
-assert.equal(r.status, 0, r.stderr); ok('las ocho páginas son exactamente las que salen de la fuente');
+assert.equal(r.status, 0, r.stderr); ok('las doce páginas son exactamente las que salen de la fuente');
 
 // Las dos lenguas, con las mismas piezas
 const forma = (x) => Array.isArray(x) ? x.map(forma) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, forma(x[k])])) : typeof x;
@@ -24,11 +24,11 @@ for (const c of ['adultos', 'kids']) assert.deepEqual(forma(TEXTOS[c].es), forma
 assert.deepEqual(forma(LEGAL.es), forma(LEGAL.en)); ok('español e inglés traen las mismas piezas, en la portada, en Kids y en el aviso');
 
 // Tu Espiral abre sin clave desde el 29 de diciembre de 2026: ninguna página manda a la puerta de los miembros (/mi/). Kids lleva a la de la familia; las páginas en inglés abren la app en inglés; y el pie no lleva un año que caduque.
-{ const T8 = { 'index.html': 'adultos es', 'en/index.html': 'adultos en', 'kids/index.html': 'kids es', 'en/kids/index.html': 'kids en', 'privacy.html': 'adultos es', 'en/privacy.html': 'adultos en', 'trigguift/index.html': 'adultos es', 'en/trigguift/index.html': 'adultos en' }, SU = { 'adultos es': '', 'adultos en': '?lang=en', 'kids es': '?de=kids', 'kids en': '?de=kids&lang=en' };
+{ const T8 = { 'index.html': 'adultos es', 'en/index.html': 'adultos en', 'kids/index.html': 'kids es', 'en/kids/index.html': 'kids en', 'privacy.html': 'adultos es', 'en/privacy.html': 'adultos en', 'trigguift/index.html': 'adultos es', 'en/trigguift/index.html': 'adultos en', ...Object.fromEntries(LUN.map((f) => [f, 'adultos ' + (f.startsWith('en/') ? 'en' : 'es')])) }, SU = { 'adultos es': '', 'adultos en': '?lang=en', 'kids es': '?de=kids', 'kids en': '?de=kids&lang=en' };
   for (const [f, q] of Object.entries(T8)) { const s = lee(f), T = TEXTOS[q.split(' ')[0]][q.split(' ')[1]], suyas = [...s.matchAll(/href="(https:\/\/app\.triggui\.com\/espiral\/[^"]*)"/g)].map((m) => m[1].replace(/&amp;/g, '&')); assert.ok(suyas.length >= 2 && suyas.every((u) => u === 'https://app.triggui.com/espiral/' + SU[q]), f + ': su Espiral, ' + suyas.join(' ')); assert.ok(s.includes('>' + T.espiral_a + '<small>' + T.espiral_menu + '</small></a>'), f + ': el menú dice qué hay en su Espiral');
     if (/ en$/.test(q)) assert.deepEqual([...s.replace(/<a class="volver"[^>]*>/g, '').matchAll(/href="https:\/\/app\.triggui\.com\/(?:kids\/?)?"/g)].map((m) => m[0]), [], f + ': la app se abre en inglés'); }   // «Volver», dentro de la app, regresa a como estaba
   for (const f of [...Object.keys(T8), '404.html', 'gracias.html', 'perfil.html', 'idioma.html', 'entendido.html']) { const s = lee(f); assert.ok(!/app\.triggui\.com\/mi\b|clave de miembro<|member key</.test(s), f + ' manda a la puerta de la clave'); assert.ok(!/© ?20\d\d/.test(s), f + ': el año caduca'); }
-  assert.ok(/<meta name="robots" content="noindex/.test(lee('in.html')), 'la herramienta interna no sale en Google'); ok('Tu Espiral, sin clave desde las ocho páginas y la de gracias; en inglés, todo sigue en inglés; y ningún año que caduque'); }
+  assert.ok(/<meta name="robots" content="noindex/.test(lee('in.html')), 'la herramienta interna no sale en Google'); ok('Tu Espiral, sin clave desde las doce páginas y la de gracias; en inglés, todo sigue en inglés; y ningún año que caduque'); }
 
 for (const [quien, f] of Object.entries(PAG)) {
   const [cat, lang] = quien.split(' '), s = lee(f), T = TEXTOS[cat][lang], marca = cat + '-' + lang;
@@ -51,9 +51,9 @@ ok('las cuatro: un título, tres planes con su precio, su liga y su marca, el al
 
 // Toda liga de casa lleva a algo que existe
 const ids = (s) => new Set([...s.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1])), archivo = (p) => (p.endsWith('/') ? p.slice(1) + 'index.html' : p.slice(1) + '.html');
-for (const f of [...Object.values(PAG), ...Object.values(LEG)]) for (const m of lee(f).matchAll(/href="((?:https:\/\/triggui\.com)?(?:\/|#)[^"]*)"/g)) {
+for (const f of [...Object.values(PAG), ...Object.values(LEG), ...LUN]) for (const m of lee(f).matchAll(/href="((?:https:\/\/triggui\.com)?(?:\/|#)[^"]*)"/g)) {
   const [p, h] = m[1].replace('https://triggui.com', '').split('#'), dest = p === '' ? f : /\.\w+$/.test(p) ? p.slice(1) : archivo(p);
-  assert.ok(existsSync(join(R, dest)), `${f}: ${m[1]} no existe`); if (h) assert.ok(ids(lee(dest)).has(h), `${f}: ${m[1]} no cae en ningún lado`);
+  assert.ok(existsSync(join(R, dest)) || RUTA.has(p), `${f}: ${m[1]} no existe`); if (h) assert.ok(ids(lee(dest)).has(h), `${f}: ${m[1]} no cae en ningún lado`);
 }
 ok('cada liga de casa lleva a una página, y a un lugar de ella, que existe');
 
@@ -64,8 +64,8 @@ const sinLibros = (h) => h.replace(/<div class="riel" id="riel">[\s\S]*?<\/secti
 // 28 de diciembre de 2026, dos decisiones de Badir: ni duda ni exagera (12:30), y ninguna condición, reclamo o prisa (12:49). «Si no, dejamos de escribirte» se queda: contesta qué pasa al terminar la prueba, que es lo que la persona pregunta. En los avisos legales, lo mismo. La misma regla: scripts/prueba-wa.mjs y triggui-app/scripts/test-voz.mjs.
 const DUDA = /\bno s[eé] si (te|les|lo|la|esto|est[aá]s)\b|\bno (quiero|queremos|quisiera) (ser|molestar|abrumar|insistir|quitarte)\b|\bperd[oó]n(a|ar|en)? (por|que|la)\b|\bdisculpa|\blamentamos\b|\blo sentimos\b|\bojal[aá] (te|les)\b|\besper(o|amos) que (te|les) (guste|sirva)|\b(te|los) extra[ñn]a(mos|ba)|\bsigues ah[ií]\b|\bno te vayas\b|\bqu[eé] (pena|l[aá]stima)\b|\bdejo de escribirte\b|\bno te molesto\b|\bcan't tell if\b|\bnot sure if\b|\bdon't want to (be|bother)\b|\bsorry\b|\bapologi[sz]e|\bhope you (like|enjoy)\b|\bmiss you\b|\bsad to see you\b|\bincre[ií]bles?\b|\bespectacular|\brevolucionari[oa]|\bcambiar[aá] tu vida|\bte va a cambiar la vida|\bgarantizad[oa]|\bamazing\b|\bincredible\b|\blife-changing\b|\bchange your life\b/i,
   PRESION = /\bsi no (me |nos |lo |la )?(contest|respond|toc[ao]|elig|abre|abren|dices|dicen)|\bno (me |nos |lo |la )?(has|han) (contestado|abierto|tocado|le[ií]do|respondido)|\bllevas (\S+ ){0,3}sin\b|\bhace (\S+ ){0,3}que no\b|(?<![\wáéíóúñ])[uú]ltim[ao] (oportunidad|aviso|llamada)|\bno te (lo |la |los |las )?(vayas a )?(pierdas|perder)\b|\bvas a perder\b|\bdate prisa\b|\bap[uú]rate\b|\bs[oó]lo por hoy\b|\bantes de que (se acabe|sea tarde)|\bde lo contrario\b|\btienes que (contestar|responder|elegir|decidir)|\bif you don'?t (answer|reply|respond|tap|choose)|\byou haven'?t (answered|opened|replied|read|tapped)|\blast (chance|call)\b|\bfinal notice\b|\bdon'?t miss\b|\bhurry up\b|\bonly today\b|\bbefore it'?s too late|\bor else\b/i;
-for (const f of [...Object.values(PAG), ...Object.values(LEG), '404.html', 'gracias.html']) { const v = visible(sinLibros(lee(f))), m = DUDA.exec(v) || (!Object.values(LEG).includes(f) && PRESION.exec(v)); assert.ok(!m, `${f}: duda, exagera o presiona: «${m && v.slice(Math.max(0, m.index - 40), m.index + 50)}»`); }
-for (const [quien, f] of Object.entries(PAG)) { const v = visible(sinLibros(lee(f))), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && v.slice(Math.max(0, m.index - 30), m.index + 40)}»`); assert.ok(!CIUDAD.test(v), f + ': nombra una ciudad'); }
+for (const f of [...Object.values(PAG), ...Object.values(LEG), ...LUN, '404.html', 'gracias.html']) { const v = visible(sinLibros(lee(f))), m = DUDA.exec(v) || (!Object.values(LEG).includes(f) && PRESION.exec(v)); assert.ok(!m, `${f}: duda, exagera o presiona: «${m && v.slice(Math.max(0, m.index - 40), m.index + 50)}»`); }
+for (const f of [...Object.values(PAG), ...LUN]) { const v = visible(sinLibros(lee(f))), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && v.slice(Math.max(0, m.index - 30), m.index + 40)}»`); assert.ok(!CIUDAD.test(v), f + ': nombra una ciudad'); }
 for (const f of Object.values(LEG)) { const v = visible(lee(f)).replace(/info@trestme\.com/g, ''), m = NUNCA.exec(v); assert.ok(!m, `${f}: dice «${m && m[0]}»`); assert.equal((v.match(/Puebla/g) || []).length, 1, f + ': el domicilio de quien responde, una vez'); }
 ok('ninguna palabra que ya no se usa, ninguna que dude, exagere o presione, ninguna raya larga y ninguna ciudad (solo el domicilio que pide la ley, en el aviso)');
 

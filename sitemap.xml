@@ -5,7 +5,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -14,7 +14,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -23,7 +23,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/kids/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/kids/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/kids/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -32,7 +32,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/kids/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/kids/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/kids/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -41,7 +41,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/trigguift/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/trigguift/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/trigguift/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -50,16 +50,52 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/trigguift/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/trigguift/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/trigguift/" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://triggui.com/calendario/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/calendario/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/calendar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/calendario/" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://triggui.com/en/calendar/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/calendario/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/calendar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/calendario/" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://triggui.com/firma/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/firma/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/signature/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/firma/" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://triggui.com/en/signature/</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/firma/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/signature/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/firma/" />
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
   </url>
   <url>
     <loc>https://triggui.com/privacy</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/privacy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/privacy" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/privacy" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
@@ -68,7 +104,7 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://triggui.com/privacy" />
     <xhtml:link rel="alternate" hreflang="en" href="https://triggui.com/en/privacy" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://triggui.com/privacy" />
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

@@ -45,6 +45,30 @@
   },
   "rewrites": [
     {
+      "source": "/lunes.ics",
+      "destination": "/api/calendario"
+    },
+    {
+      "source": "/en/lunes.ics",
+      "destination": "/api/calendario?i=en"
+    },
+    {
+      "source": "/lunes",
+      "destination": "/api/liga?s=1"
+    },
+    {
+      "source": "/lunes/:f",
+      "destination": "/api/liga?s=1&f=:f"
+    },
+    {
+      "source": "/en/lunes",
+      "destination": "/api/liga?s=1&i=en"
+    },
+    {
+      "source": "/en/lunes/:f",
+      "destination": "/api/liga?s=1&f=:f&i=en"
+    },
+    {
       "source": "/whatsapp",
       "destination": "/api/liga?w=1"
     },

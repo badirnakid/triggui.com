@@ -5,7 +5,7 @@
 // Si el libro ya no está en el catálogo, la imagen de su página; si tampoco tiene, o si algo falla, la de siempre: nunca un hueco.
 import { imagen } from './_hoja.js';
 const DE = { a: 'https://app.triggui.com/paginas.json', k: 'https://app.triggui.com/paginas-kids.json' }, guardados = {};
-async function paginas(q) {
+export async function paginas(q) {
   const g = guardados[q]; if (g && Date.now() - g.t < 6e5) return g.l;
   try { const r = await fetch(DE[q], { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('páginas ' + r.status); const l = (await r.json()).libros; if (!l || !Object.keys(l).length) throw new Error('sin páginas'); guardados[q] = { t: Date.now(), l }; return l; } catch (e) { if (g) return g.l; throw e; }
 }

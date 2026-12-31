@@ -30,7 +30,7 @@ const comun = {
     ahorro: '<s>$1,788</s> Ahorras $298', stripe: 'El pago es en la página segura de Stripe, a nombre de Trestme, la empresa de Triggui. Cancelas cuando quieras en <a href="' + MI_PLAN + '">Mi plan</a>.',
     basico: 'Básico', completo: 'Completo', anual: 'Anual', elegir: 'Elegir ',
     preguntas_h: 'Preguntas', iphone: 'iPhone', android: 'Android', navegador: 'En el navegador',
-    pie: { triggui: 'Triggui', libros: 'Los libros', cuentos: 'Los cuentos', planes: 'Planes', espiral: 'Tu Espiral', kids: 'Triggui Kids', adultos: 'Triggui para ti', gift: 'Trigguift', cuenta: 'Tu cuenta', mi_plan: 'Mi plan', app: 'La app',
+    pie: { triggui: 'Triggui', libros: 'Los libros', cuentos: 'Los cuentos', planes: 'Planes', espiral: 'Tu Espiral', kids: 'Triggui Kids', adultos: 'Triggui para ti', gift: 'Trigguift', cuenta: 'Tu cuenta', mi_plan: 'Mi plan', app: 'La app', calendario: 'En tu calendario', firma: 'En tu firma de correo',
       contacto: 'Contacto', privacidad: 'Privacidad', terminos: 'Términos', casa: 'Triggui es de', y: 'como' }
   },
   en: {
@@ -41,7 +41,7 @@ const comun = {
     ahorro: '<s>$1,788</s> You save $298', stripe: 'You pay on Stripe\'s secure page, to Trestme, the company behind Triggui. Cancel whenever you like in <a href="' + MI_PLAN + '">My plan</a>.',
     basico: 'Basic', completo: 'Complete', anual: 'Annual', elegir: 'Choose ',
     preguntas_h: 'Questions', iphone: 'iPhone', android: 'Android', navegador: 'In your browser',
-    pie: { triggui: 'Triggui', libros: 'The books', cuentos: 'The stories', planes: 'Plans', espiral: 'Your Spiral', kids: 'Triggui Kids', adultos: 'Triggui for you', gift: 'Trigguift', cuenta: 'Your account', mi_plan: 'My plan', app: 'The app',
+    pie: { triggui: 'Triggui', libros: 'The books', cuentos: 'The stories', planes: 'Plans', espiral: 'Your Spiral', kids: 'Triggui Kids', adultos: 'Triggui for you', gift: 'Trigguift', cuenta: 'Your account', mi_plan: 'My plan', app: 'The app', calendario: 'In your calendar', firma: 'In your email signature',
       contacto: 'Contact', privacidad: 'Privacy', terminos: 'Terms', casa: 'Triggui is made by', y: 'like' }
   }
 };

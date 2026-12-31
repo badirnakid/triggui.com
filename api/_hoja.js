@@ -55,9 +55,9 @@ function puntita(g, x, s, fondo, sigue, kids) {
  *  baja queda poco más de la mitad. Lo que importa va ahí (l=1); lo demás, la puntita y el número, se ve donde sale completa. Medido en su hoja de estilo el 30 de diciembre de 2026. */
 export const FRANJA = .5;
 /** Una página de su cuento: el color, su dibujito y su línea; a la derecha se asoman las que faltan y su papel, y arriba, su puntita. n, cuál: 0 es la primera. franja, todo en la de en medio. */
-export function cuento(g, W, H, f, k, n, en, kids, franja = false) {
+export function cuento(g, W, H, f, k, n, en, kids, franja = false, blanca = false) {
   const c = colores(f, en), P = en ? f.P : f.p, N = P.length, o = orden(c, k, N), u = W / 330, paso = 3 * u, r = 8 * u, [fondo, tinta] = acomoda(c[o[n]]), l = L.linea(String(P[n]).trim()), limpia = l.t;
-  g.fillStyle = kids ? '#000' : '#0d0d10'; g.fillRect(0, 0, W, H);
+  g.fillStyle = blanca ? '#fff' : kids ? '#000' : '#0d0d10'; g.fillRect(0, 0, W, H);
   const hoja = (x, color, orla = .8) => { g.fillStyle = color; g.beginPath(); g.roundRect(-r, 0, x + r, H, r); g.fill(); if (kids) { g.strokeStyle = '#000'; g.lineWidth = orla * u; g.stroke(); } };
   hoja(W, L.css(papelDe(f, en, kids))); for (let i = N - 1; i > n; i--) hoja(W - (N - i) * paso, acomoda(c[o[i]])[0]); const orilla = W - (N - n) * paso; hoja(orilla, fondo, 1.6);
   if (!kids) { const q = g.createLinearGradient(0, 0, orilla, 0); for (const [p, x] of [[0, 'rgba(0,0,0,.32)'], [.032, 'rgba(0,0,0,.12)'], [.07, 'rgba(0,0,0,.03)'], [.1, 'rgba(255,255,255,.12)'], [.17, 'rgba(255,255,255,0)']]) q.addColorStop(p, x); g.fillStyle = q; g.fillRect(0, 0, orilla - r, H); }
@@ -83,9 +83,9 @@ function cerrado(g, W, H, de, kids, marco, franja) {
 }
 /** Contesta la imagen en JPEG de un libro (f, su renglón de paginas.json). k: 0, el libro cerrado (4 a 3, para el correo); 1 a 4, su cuento, empezando por el color de esa parte (1.9 a 1, la medida de las
  *  ligas); n, cuál página, desde 1. chat: el cerrado también a 1.9 a 1, porque WhatsApp puede recortar a esa medida la imagen de un mensaje con botones: así el libro sale completo en cualquier teléfono.
- *  franja: lo que importa, en la franja de en medio, para las ligas que se mandan por LinkedIn. */
-export async function imagen(f, { k = 0, n = 1, en = false, kids = false, marco = false, chat = false, franja = false, W = 1200, H = k || chat ? 630 : 900 } = {}) {
+ *  franja: lo que importa, en la franja de en medio, para las ligas que se mandan por LinkedIn. blanca: las esquinas del libro, en blanco, para que se vea suelto en un correo (la firma). */
+export async function imagen(f, { k = 0, n = 1, en = false, kids = false, marco = false, chat = false, franja = false, blanca = false, W = 1200, H = k || chat ? 630 : 900 } = {}) {
   await letras(); if (!sirve(f)) throw new Error('A este libro le falta algo'); const c = createCanvas(W, H), g = c.getContext('2d');
-  if (k) cuento(g, W, H, f, k - 1, Math.max(0, Math.min(f.p.length, n) - 1), en, kids, franja); else cerrado(g, W, H, colores(f, en), kids, marco, franja);
+  if (k) cuento(g, W, H, f, k - 1, Math.max(0, Math.min(f.p.length, n) - 1), en, kids, franja, blanca); else cerrado(g, W, H, colores(f, en), kids, marco, franja);
   return c.encode('jpeg', 90);
 }
