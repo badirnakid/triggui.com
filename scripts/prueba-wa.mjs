@@ -995,4 +995,11 @@ if (fs.existsSync(AP) && fs.existsSync(PU)) await prueba('apuntarse: el robot en
   assert.strictEqual(ctx.AP_BOTONES.es[1], 'No, gracias', 'el motivo que manda el robot es el que cuenta la hoja');
 });
 
+await prueba('/api/salud, para el vigía: solo fechas y nombres de funciones; con una pregunta distinta o si el cartero no contesta, nada', async () => {
+  const { GET } = await import('../api/salud.js'), pide = async (mas = '') => { const r = await GET(new Request('https://triggui.com/api/salud' + mas)); return { s: r.status, c: r.headers.get('cache-control'), j: await r.json() }; };
+  puenteResp = { ok: true, correo: '2026-12-28', whatsapp: '2026-12-28', activadores: ['waEnviarLunes', 'enviarTrigguiLunes', 'enviarTrigguiLunes', '<b>', 5], personas: 49, tel: '5215511111111' }; let r = await pide(); assert.deepStrictEqual(r.j, { ok: true, correo: '2026-12-28', whatsapp: '2026-12-28', activadores: ['enviarTrigguiLunes', 'waEnviarLunes'] }); assert.ok(r.s === 200 && /s-maxage=600/.test(r.c)); assert.strictEqual(alPuente()[0].tipo, 'salud');
+  limpiarLlamadas(); r = await pide('?v=1'); assert.deepStrictEqual([r.s, r.j, llamadas.length], [400, { ok: false }, 0], 'no se puede saltar lo guardado para cansar al cartero');
+  for (const mala of ['html', { ok: false, error: 'clave' }]) { puenteResp = mala; r = await pide(); assert.deepStrictEqual([r.s, r.j, r.c], [503, { ok: false }, 'no-store']); } puenteResp = { ok: true, correo: 'ayer' }; assert.deepStrictEqual((await pide()).j, { ok: true, correo: '', whatsapp: '', activadores: [] });
+});
+
 console.log((process.exitCode ? 'FALLÓ' : 'Todo en verde') + ': ' + pasadas + ' pruebas pasadas.');

@@ -1,0 +1,11 @@
+// 🦉 /api/salud · para el vigía de cada mañana (triggui-app, scripts/vigia.py; 30 de diciembre de 2026): qué día salieron el último correo y el último WhatsApp del lunes, y qué tiene programado el cartero (Apps Script,
+// waSalud_). Solo fechas y nombres de funciones: ni personas, ni cuántas son. La respuesta dura diez minutos en la orilla y no acepta preguntas distintas: nadie puede cansar al cartero pidiéndosela a cada rato.
+import { puente, listo } from './wa.js';
+const fecha = (x) => (/^\d{4}-\d{2}-\d{2}$/.test(String(x || '')) ? String(x) : '');
+export async function GET(request) {
+  const dice = (cuerpo, status, guarda) => new Response(JSON.stringify(cuerpo), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': guarda ? 'public, max-age=0, s-maxage=600' : 'no-store', 'X-Robots-Tag': 'noindex' } });
+  if (new URL(request.url).search) return dice({ ok: false }, 400, true);
+  const r = listo() ? await puente({ tipo: 'salud' }) : { ok: false }, d = r.datos || {};
+  if (!r.ok) return dice({ ok: false }, 503, false);
+  return dice({ ok: true, correo: fecha(d.correo), whatsapp: fecha(d.whatsapp), activadores: [...new Set((Array.isArray(d.activadores) ? d.activadores : []).filter((x) => /^[A-Za-z]{3,40}$/.test(String(x))))].sort() }, 200, true);
+}
