@@ -28,7 +28,7 @@ for (const p of PAGINAS.concat(PERDIDA)) {
   for (const [, h] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (/^(data|javascript|mailto|tel):/.test(h)) continue;
     if (/\$\{/.test(h)) continue;   // un molde de JavaScript, no una liga
-    const u = new URL(limpia(h), p).href;
+    const u = new URL(limpia(h).replace(/^webcal:/, 'https:'), p).href;   // webcal: es la misma dirección, dicha para que la abra el calendario del teléfono
     if (!ligas.has(u)) ligas.set(u, p);
   }
 }
