@@ -63,6 +63,7 @@
 
 import { createHmac, timingSafeEqual } from 'crypto';
 import { traeLibro, bajaFoto, contestaFoto, leerCargaDeFoto, contestaToque } from './_foto.js';
+import { esEEUU } from './_eeuu.js';
 
 export const config = { maxDuration: 60 };   // leer una foto y preguntar en las tiendas toma de 5 a 15 segundos
 
@@ -331,6 +332,8 @@ const LOS_PLANES = {
   es: ['Los planes de Triggui 📚\n\n• Básico, $129 MXN al mes: un libro cada lunes en tu correo.\n\n• Completo, $149 MXN al mes: dos libros a la semana en tu correo, lunes y jueves. Y cada lunes, por WhatsApp, otro libro ya abierto.\n\n• Anual, $1,490 MXN al año: todo lo de Completo. Pagas 10 meses y recibes 12.\n\nEmpieza con 28 días gratis en tu correo, sin datos de pago. Después, el que prefieras.', 'Ver los planes', 'https://triggui.com/?utm_source=whatsapp&utm_medium=planes#planes'],
   en: ["Triggui's plans 📚\n\n• Basic, $129 MXN a month (about US$7): one book every Monday in your email.\n\n• Complete, $149 MXN a month (about US$8): two books a week in your email, Monday and Thursday. And every Monday, on WhatsApp, another book, already open.\n\n• Yearly, $1,490 MXN a year (about US$77): everything in Complete. Pay for 10 months, get 12.\n\nStart with 28 days free in your email, no payment details. Then pick the one you like. You pay in your own currency.", 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes']
 };
+/** A un número de Estados Unidos no se le ofrece lo que Meta no entrega ahí. */
+const SIN_LUNES_AQUI = { es: ' Y cada lunes, por WhatsApp, otro libro ya abierto.', en: ' And every Monday, on WhatsApp, another book, already open.' };
 const soloLetras = (texto) => String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const SALUDOS = '(?:hola+|holi+|ola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|saludos)', GREETINGS = '(?:hi+|hello+|hey+|good (?:morning|afternoon|evening))';
 const PIDE = '(?:quiero|quisiera|me das|me dan|me pasas|me pueden dar|me puedes dar|me podrian dar|me podrias dar|puedes darme|pueden darme|podrias darme|podrian darme|mandame|dame|necesito|busco)', DE_ESTO = '(?: (?:de|sobre|acerca de|en) (?:triggui|esto|este anuncio|este video|la app|los libros))?';
@@ -361,7 +364,7 @@ async function libroDelAnuncio(r) {
 export const preguntaCuanto = (texto) => enQueIdioma(DICE_CUANTO, soloLetras(texto));
 async function decirPlanes(tel, id, lang) {
   if (pidioDeMas(tel + '|planes') || yaAtendido(id)) return;
-  marcarAtendido(id); await escribiendo(id); const [cuerpo, boton, url] = LOS_PLANES[lang];
+  marcarAtendido(id); await escribiendo(id); const [completo, boton, url] = LOS_PLANES[lang], cuerpo = esEEUU(tel) ? completo.replace(SIN_LUNES_AQUI[lang], '') : completo;
   if (!await mandarUna(tel, [conLiga('', cuerpo, boton, url), conTexto(cuerpo + '\n\n' + url, false)])) { atendidos.delete(id); return; }
   await cuentaDelMes(1, tel);
 }
@@ -450,10 +453,17 @@ export function leerSi(texto) {
 }
 const PREGUNTA = { es: ['¿Quieres un libro cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'Sí, cada lunes'], en: ['Would you like a book every Monday, right here? The first 28 days are free.', 'Yes, every Monday'],
   esk: ['¿Quieren un cuento cada lunes, aquí mismo? Los primeros 28 días son gratis.', 'Sí, cada lunes'], enk: ['Would you like a story every Monday, right here? The first 28 days are free.', 'Yes, every Monday'] };
+/** La misma pregunta para un número de Estados Unidos, donde Meta no entrega el mensaje del lunes: por correo, con su botón al formulario. */
+export function porCorreo(kids, en) {
+  const [t, b] = en ? ['Would you like a ' + (kids ? 'story' : 'book') + ' every Monday? In the US it comes by email. The first 28 days are free.', kids ? 'Send it to us' : 'Send it to me']
+    : [(kids ? '¿Quieren un cuento' : '¿Quieres un libro') + ' cada lunes? En Estados Unidos ' + (kids ? 'les' : 'te') + ' llega por correo. Los primeros 28 días son gratis.', kids ? 'Que nos llegue' : 'Que me llegue'];
+  return conLiga('', t, b, 'https://triggui.com/' + (en ? 'en/' : '') + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=correo#form');
+}
 /** La pregunta, con «Otro libro» a un lado; o null si la hoja dice que no toca: ya le llega, ya tuvo sus 28 días, dijo que no, o se le preguntó hace menos de una semana. Si la hoja no contesta, tampoco se pregunta. */
 async function preguntaSiQuiere(tel, kids, en) {
   const q = await puente({ tipo: 'ofrece', tel });
   if (!q.ok || q.datos.preguntar !== true) return null;
+  if (q.datos.eeuu || esEEUU(tel)) return porCorreo(kids, en);
   const l = en ? 'en' : 'es', v = l + (kids ? 'k' : ''), d = await losDelLunes(), otro = quedanHoy(tel) ? await unoDe(kids ? d.melodia_kids : d.melodia, tel) : '';
   return conBotones(PREGUNTA[v][0], [[['tgs', 'si', kids ? 'k' : 'a', l, noCuesta(tel) ? 'a' : 'c'].join('|'), PREGUNTA[v][1]], otro && [['tg2', 'tarjeta', kids ? 'k' : 'a', otro, l, 0, 0, '', 'q'].join('|'), OTRO[v]]].filter(Boolean));
 }
@@ -467,6 +477,7 @@ async function quedaApuntado(tel, id, r, en, kids) {
   if (!r.ok && !r.definitivo) return REINTENTAR;   // no se confirma lo que no quedó en la hoja: Meta repite el aviso
   if (yaAtendido(id)) return;
   marcarAtendido(id);
+  if (r.error === 'eeuu') { if (await mandar(tel, porCorreo(kids, en))) await cuentaDelMes(1, tel); return; }
   if (!r.ok && r.error !== 'ya_tuvo') { console.error('wa: un «Sí, cada lunes» que la hoja no pudo anotar (' + r.error + '); le llega a Badir en su app'); return; }
   const m = r.ok ? conTexto(textoListo(Object.assign({ perfil: kids ? 'kids' : 'adultos' }, r.datos), en)) : yaTuvo(en, kids);
   if (await mandar(tel, m)) await cuentaDelMes(1, tel);

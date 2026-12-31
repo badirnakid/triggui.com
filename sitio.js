@@ -117,6 +117,8 @@
   var DIGITOS = { '52': [10], '1': [10], '34': [9], '54': [10, 11], '57': [10], '51': [9], '56': [9], '593': [9], '58': [10], '506': [8],
     '507': [8], '503': [8], '502': [8], '504': [8], '505': [8], '591': [8], '595': [9], '598': [8], '55': [10, 11], '44': [10],
     '49': [10, 11], '33': [9], '39': [9, 10], '351': [9] };
+  // Los +1 que no son de Estados Unidos (Canadá y las islas): a un número de allá, Meta no le entrega el mensaje del lunes, y se le dice que todo le llega por correo. La misma lista de api/_eeuu.js.
+  var MAS_UNO = '204 226 236 249 250 257 263 289 306 343 354 365 367 368 382 403 416 418 428 431 437 438 450 460 468 474 506 514 519 548 579 581 584 587 600 604 613 622 639 647 672 683 705 709 742 753 778 780 782 807 819 825 867 873 879 902 905 942 242 246 264 268 284 345 441 473 649 658 664 721 758 767 784 787 809 829 849 868 869 876 939'.split(' ');
   var A = {
     es: {
       enviando: 'Un momento…', preparando: { adultos: 'Preparando tu libro…', kids: 'Preparando su cuento…' }, falta: { nombre: '¿Cómo te llamas?', correo: 'Falta tu correo' }, correoMal: 'Revisa tu correo', tel: 'Tu número lleva {d} dígitos',
@@ -132,7 +134,7 @@
         semana: 'El de esta semana ya les llegó. El próximo va el lunes a {c}.', lunes: 'Les sigue llegando a {c}.',
         cambio: 'Listo{n}: ahora te llega Kids', cambioMas: 'Desde hoy te llegan los cuentos de Kids en lugar de los libros de adultos. El primero va a {c}.'
       },
-      soloWa: 'El de esta semana ya va a tu WhatsApp.', busca: 'Si no lo ves en un minuto, búscalo en Promociones o en Spam.'
+      eeuu: { adultos: 'En Estados Unidos, todo te llega por correo.', kids: 'En Estados Unidos, todo les llega por correo.' }, soloWa: 'El de esta semana ya va a tu WhatsApp.', busca: 'Si no lo ves en un minuto, búscalo en Promociones o en Spam.'
     },
     en: {
       enviando: 'One moment…', preparando: { adultos: 'Getting your book ready…', kids: 'Getting their story ready…' }, falta: { nombre: 'What is your name?', correo: 'Your email is missing' }, correoMal: 'Check your email', tel: 'Your number needs {d} digits',
@@ -148,7 +150,7 @@
         semana: 'You already got the one for this week. The next one goes out on Monday to {c}.', lunes: 'It keeps coming to {c}.',
         cambio: 'Done{n}: now you get Kids', cambioMas: 'From today you get the Kids stories instead of the books for adults. The first one is on its way to {c}.'
       },
-      soloWa: 'The one for this week is on its way to your WhatsApp.', busca: 'If you do not see it in a minute, look in Promotions or Spam.'
+      eeuu: { adultos: 'In the US, everything comes by email.', kids: 'In the US, everything comes by email.' }, soloWa: 'The one for this week is on its way to your WhatsApp.', busca: 'If you do not see it in a minute, look in Promotions or Spam.'
     }
   };
 
@@ -175,6 +177,10 @@
     function di(txt) { estado.textContent = txt || ''; estado.hidden = !txt; }
     function vuelve(ms) { clearTimeout(regreso); regreso = setTimeout(function () { boton(original); btn.disabled = false; ocupado = false; }, ms); }
     function mal(txt, campo) { boton(txt, 'mal'); if (campo) { campo.setAttribute('aria-invalid', 'true'); try { campo.focus(); } catch (x) {} } vuelve(2600); }
+    var nota = d.getElementById(tel.getAttribute('aria-describedby') || ''), dice = nota ? nota.textContent : '';
+    var deAlla = function () { var x = nacional(tel.value, lada()); return lada() === '1' && x.length > 2 && MAS_UNO.indexOf(x.slice(0, 3)) === -1; };
+    var anota = function () { var x = deAlla() ? t.eeuu[perfil] : dice; if (nota && nota.textContent !== x) nota.textContent = x; };
+    tel.addEventListener('input', anota); pais.addEventListener('change', anota);
     f.addEventListener('input', function (ev) { ev.target.removeAttribute('aria-invalid'); });
     tel.addEventListener('blur', function () { if (tel.value) tel.value = nacional(tel.value, lada()); });
     pais.addEventListener('change', function () { tel.placeholder = lada() === '52' ? '55 1234 5678' : t.tel.replace('{d}', cuantos(DIGITOS[lada()] || [10])); });
@@ -192,7 +198,7 @@
       ocupado = true; btn.disabled = true; boton(t.enviando);
       // Quien pone su número pide que su primer libro le llegue también por WhatsApp: lo dice el renglón de abajo del campo.
       var corte = nombre.indexOf(' '), cuerpo = new URLSearchParams({ first_name: corte > 0 ? nombre.slice(0, corte) : nombre, last_name: corte > 0 ? nombre.slice(corte + 1) : '', email: correo, phone: num ? '+' + lada() + num : '',
-        source: perfil === 'kids' ? 'triggui_kids_form' : 'triggui_god_v18k_form', perfil: perfil, lang: ingles ? 'en' : 'es', wa_ok: num ? '1' : '',
+        source: perfil === 'kids' ? 'triggui_kids_form' : 'triggui_god_v18k_form', perfil: perfil, lang: ingles ? 'en' : 'es', wa_ok: num && !deAlla() ? '1' : '',
         website: e('trampa').value, t0: String(abierta), dt: String(Date.now() - abierta),
         utm_source: u('utm_source') || 'direct', utm_medium: u('utm_medium') || 'none', utm_campaign: u('utm_campaign') || (perfil === 'kids' ? 'none' : 'organic') });
       var r = null, sigue = setTimeout(function () { boton(t.preparando[perfil]); }, 4000);

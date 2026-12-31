@@ -65,6 +65,15 @@ const boton = 'form[data-alta] button[type="submit"]', dato = function (n) { ret
     await E.c.close(); ok(ruta + ": da de alta en " + perfil + " (" + lang + ") con su WhatsApp, y dice «" + texto.slice(0, 60) + "…»");
   }
 
+  // A un número de Estados Unidos, Meta no le entrega el mensaje del lunes: se le dice que todo le llega por correo, y no se pide su WhatsApp. Canadá y las islas, que también son +1, como siempre.
+  for (const [ruta, perfil, lang] of PAGINAS) {
+    const E = await abre(ruta, [{ result: "new", first_name: "Ana", correo: true, wa: false, perfil: perfil }]), nota = function () { return E.p.textContent("#a-wa"); }, siempre = await nota(), ALLA = lang === "en" ? "In the US, everything comes by email." : perfil === "kids" ? "En Estados Unidos, todo les llega por correo." : "En Estados Unidos, todo te llega por correo.";
+    await llena(E.p, { tel: "512", pais: "+1" }); assert.strictEqual(await nota(), ALLA, ruta); await E.p.fill(dato("tel"), "4165550101"); assert.strictEqual(await nota(), siempre, ruta + ": Toronto, como siempre");
+    await E.p.fill(dato("tel"), "+1 (512) 555-0101"); assert.strictEqual(await nota(), ALLA); await E.p.selectOption(dato("pais"), "+52"); assert.strictEqual(await nota(), siempre, ruta + ": si cambia de país, regresa"); await E.p.selectOption(dato("pais"), "+1"); await E.p.fill(dato("tel"), "512 555 0101");
+    await envia(E.p); const texto = await estado(E.p), q = E.cuerpos[0]; assert.deepStrictEqual([q.get("phone"), q.get("wa_ok")], ["+15125550101", ""], ruta); assert.ok(!/WhatsApp/.test(texto), texto); assert.deepStrictEqual(E.errores, []); await E.c.close();
+  }
+  ok("un número de Estados Unidos: por correo, y lo dice; Canadá, como siempre");
+
   // Lo que contesta, según lo que pasó. En ningún caso de falla dice «Listo», y los datos se quedan puestos.
   const DICE = [
     ["sin número no promete WhatsApp", { result: "new", first_name: "Ana", correo: true, wa: false }, /^Listo, Ana/, /^Tu primer libro va a ana@ejemplo\.com\. Si no lo ves/, true],
