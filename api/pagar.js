@@ -10,6 +10,9 @@
 //   POST { plan: 'basico'|'completo'|'anual', de: 'adultos-es'|'adultos-en'|'kids-es'|'kids-en', color: '#RRGGBB' }
 //     → 200 { url: 'https://checkout.stripe.com/…' }   ·   cualquier otra cosa → sin url
 //
+//   GET /seguir, /en/seguir, /kids/seguir y /en/kids/seguir → 303 a la página de pago del Completo: «Quiero seguir», el botón del último lunes gratis de WhatsApp (plantilla triggui_ultimo_lunes) y del robot.
+//     Si Stripe no contesta, a los planes. (Go de Badir del 30 de diciembre de 2026, 22:16.)
+//
 // Quien paga desde otro país ve el precio en su moneda (Adaptive Pricing, igual que en la liga de pago, que siempre lo trae): aquí se
 // pide en cada sesión, y no se depende de cómo esté el interruptor de la cuenta. A Trestme le llegan los mismos pesos; la conversión
 // la paga quien compra, y /api/stripe sigue leyendo el monto en pesos (el evento trae la moneda del precio). Si un día Stripe no lo
@@ -24,6 +27,7 @@
 const SITIO = 'https://triggui.com';
 const VERSION = '2025-09-30.clover';   // la primera con branding_settings; no depende de la versión de la cuenta
 const ESPERA_MS = 2500;                // sitio.js espera 3 segundos: esta función se rinde antes
+const ESPERA_SEGUIR_MS = 6000;         // en /seguir nadie espera detrás: la página en blanco es del navegador
 const POR_MINUTO = 12;                 // por persona y por servidor: alcanza para cambiar de opinión, no para abusar
 
 // Los mismos precios de las tres ligas de pago (leídos en Stripe el 22 de diciembre de 2026).
@@ -65,7 +69,7 @@ export function deMas(quien, ahora = Date.now()) {
 }
 
 // Los datos de la sesión, tal como los pide Stripe. null si el plan o la página no existen.
-export function sesion({ plan, de, color } = {}) {
+export function sesion({ plan, de, color, origen = 'triggui.com' } = {}) {
   const p = Object.hasOwn(PRECIOS, String(plan)) ? PRECIOS[plan] : null, pagina = Object.hasOwn(PAGINA, String(de)) ? PAGINA[de] : null;
   if (!p || !pagina) return null;
   const [perfil, idioma] = de.split('-'), m = MARCA[perfil], boton = /^#[0-9a-f]{6}$/i.test(String(color || '')) ? color : m.boton;
@@ -79,29 +83,43 @@ export function sesion({ plan, de, color } = {}) {
     'branding_settings[background_color]': m.fondo, 'branding_settings[button_color]': boton,
     'branding_settings[border_style]': 'pill', 'branding_settings[font_family]': m.letra,
     'custom_text[submit][message]': (((perfil === 'kids' && NOTA[idioma].kids) || {})[plan] || NOTA[idioma][plan] || '') + NOTA[idioma].todos,
-    'subscription_data[metadata][perfil]': perfil, 'subscription_data[metadata][idioma]': idioma, 'subscription_data[metadata][origen]': 'triggui.com'
+    'subscription_data[metadata][perfil]': perfil, 'subscription_data[metadata][idioma]': idioma, 'subscription_data[metadata][origen]': origen
   });
   if (p.telefono) b.set('phone_number_collection[enabled]', 'true');
   return b;
 }
 
-export async function GET() { return json({ error: 'Se pide con POST.' }, 405); }
+/** La dirección de la página de pago que abre Stripe, o '' si no contestó o contestó otra cosa. */
+async function abreEnStripe(cuerpo, espera) {
+  try {
+    const plazo = AbortSignal.timeout(espera), abre = async () => { const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', body: cuerpo, signal: plazo,
+      headers: { Authorization: 'Bearer ' + env('STRIPE_PAGO_CLAVE'), 'Stripe-Version': VERSION } }); return [r, await r.json().catch(() => ({}))]; };
+    let [r, j] = await abre();
+    if (!r.ok && /^adaptive_pricing/.test(String((j.error || {}).param || ''))) { console.error('pagar: Stripe no aceptó la moneda de cada país; se abre en pesos'); cuerpo.delete('adaptive_pricing[enabled]'); [r, j] = await abre(); }
+    if (r.ok && /^https:\/\/checkout\.stripe\.com\//.test(String(j.url || ''))) return j.url;
+    const e = j.error || {};   // qué dijo Stripe, sin su texto: ahí a veces viene parte de la clave
+    console.error('pagar: Stripe contestó ' + r.status + ' ' + [e.type, e.code, e.param].filter(Boolean).join(' · '));
+  } catch (e) { console.error('pagar: Stripe no contestó a tiempo (' + (e && e.name) + ')'); }
+  return '';
+}
+const quien = (request) => String(request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'nadie';
+
+export async function GET(request) {
+  const u = new URL((request || {}).url || SITIO), q = u.searchParams;
+  if (q.get('seguir') !== '1' && !/\/seguir\/?$/.test(u.pathname)) return json({ error: 'Se pide con POST.' }, 405);
+  // vercel.json dice cuál es; si solo llegara la dirección que tocó la persona, también se entiende
+  const de = (q.get('k') === '1' || /\/kids\//.test(u.pathname) ? 'kids' : 'adultos') + '-' + (q.get('i') === 'en' || /^\/en\//.test(u.pathname) ? 'en' : 'es');
+  const va = (claveLista() && !deMas(quien(request)) && await abreEnStripe(sesion({ plan: 'completo', de, origen: 'whatsapp' }), ESPERA_SEGUIR_MS)) || SITIO + PAGINA[de] + '?utm_source=whatsapp&utm_medium=seguir#planes';
+  return new Response(null, { status: 303, headers: { Location: va, 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+}
 
 export async function POST(request) {
   if (!claveLista()) return json({ error: 'apagada' }, 503);
   if (!deCasa(request.headers.get('origin'))) return json({ error: 'origen' }, 403);
-  if (deMas(String(request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'nadie')) return json({ error: 'espera' }, 429);
+  if (deMas(quien(request))) return json({ error: 'espera' }, 429);
   let pedido; try { pedido = JSON.parse((await request.text()).slice(0, 500)); } catch { pedido = null; }
-  const cuerpo = pedido && typeof pedido === 'object' ? sesion(pedido) : null;
+  const cuerpo = pedido && typeof pedido === 'object' ? sesion({ plan: pedido.plan, de: pedido.de, color: pedido.color }) : null;
   if (!cuerpo) return json({ error: 'plan' }, 400);
-  try {
-    const plazo = AbortSignal.timeout(ESPERA_MS), abre = async () => { const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', body: cuerpo, signal: plazo,
-      headers: { Authorization: 'Bearer ' + env('STRIPE_PAGO_CLAVE'), 'Stripe-Version': VERSION } }); return [r, await r.json().catch(() => ({}))]; };
-    let [r, j] = await abre();
-    if (!r.ok && /^adaptive_pricing/.test(String((j.error || {}).param || ''))) { console.error('pagar: Stripe no aceptó la moneda de cada país; se abre en pesos'); cuerpo.delete('adaptive_pricing[enabled]'); [r, j] = await abre(); }
-    if (r.ok && /^https:\/\/checkout\.stripe\.com\//.test(String(j.url || ''))) return json({ url: j.url }, 200);
-    const e = j.error || {};   // qué dijo Stripe, sin su texto: ahí a veces viene parte de la clave
-    console.error('pagar: Stripe contestó ' + r.status + ' ' + [e.type, e.code, e.param].filter(Boolean).join(' · '));
-  } catch (e) { console.error('pagar: Stripe no contestó a tiempo (' + (e && e.name) + ')'); }
-  return json({ error: 'stripe' }, 502);
+  const url = await abreEnStripe(cuerpo, ESPERA_MS);
+  return url ? json({ url }, 200) : json({ error: 'stripe' }, 502);
 }

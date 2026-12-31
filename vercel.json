@@ -77,6 +77,30 @@
       "destination": "/api/liga?w=1&i=en"
     },
     {
+      "source": "/si",
+      "destination": "/api/liga?w=1&si=1"
+    },
+    {
+      "source": "/yes",
+      "destination": "/api/liga?w=1&si=1&i=en"
+    },
+    {
+      "source": "/seguir",
+      "destination": "/api/pagar?seguir=1"
+    },
+    {
+      "source": "/en/seguir",
+      "destination": "/api/pagar?seguir=1&i=en"
+    },
+    {
+      "source": "/kids/seguir",
+      "destination": "/api/pagar?seguir=1&k=1"
+    },
+    {
+      "source": "/en/kids/seguir",
+      "destination": "/api/pagar?seguir=1&i=en&k=1"
+    },
+    {
       "source": "/hoja/:b/:p(\\d).jpg",
       "destination": "/api/hoja?b=:b&p=:p"
     },

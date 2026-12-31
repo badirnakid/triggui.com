@@ -1,5 +1,5 @@
 // 🗝️ Una palabra por libro, para las ligas que se mandan a mano (C1115): triggui.com/l/roca abre un libro en su primera página. La palabra sale en esa página, así que la liga dice con qué
-// empieza y no cuál es. Son 53, escogidos a mano, con una primera página que se entiende sola. Las cuida scripts/prueba-palabras.mjs contra los libros de triggui-app.
+// empieza y no cuál es. Son 59, escogidos a mano, con una primera página que se entiende sola. Las cuida scripts/prueba-palabras.mjs contra los libros de triggui-app.
 export const PALABRAS = {
   roca: 'el-obstaculo-es-el-camino', cuchara: '101-experiencias-de-filosofia-cotidiana',
   platano: 'sapiens-de-animales-a-dioses', gato: 'el-poder-del-ahora',
@@ -27,7 +27,10 @@ export const PALABRAS = {
   juguetes: 'small-data-las-pequenas-pistas-que-revelan-grandes-tendencias', mercado: 'piensa-como-un-filosofo-griego',
   tienda: 'el-gato-que-amaba-los-libros', tornillo: 'crea-una-guia-poco-ortodoxa-para-hacer-cosas-que-marquen-la-diferencia',
   pies: 'el-cuerpo-habla', cuadro: 'visual-intelligence-sharpen-your-perception-change-your-life',
-  patos: 'una-nueva-tierra'
+  patos: 'una-nueva-tierra', lancha: 'don-t-believe-everything-you-think',
+  cerro: 'too-soon-old-to-late-smart', sabana: 'tiende-tu-cama',
+  cangrejo: 'adaptarse-a-la-marea', desayuno: 'the-1-dad-book-be-the-best-dad-you-can-be-in-1-hour',
+  libreta: 'principios'
 };
 // La de quien escribe por primera vez en Instagram o en Facebook (/l/hola): va en la respuesta automática, y en Analytics se cuenta aparte (redes / mensaje).
 export const HOLA = 'el-poder-de-los-habitos';
