@@ -10,6 +10,11 @@
 //   POST { plan: 'basico'|'completo'|'anual', de: 'adultos-es'|'adultos-en'|'kids-es'|'kids-en', color: '#RRGGBB' }
 //     → 200 { url: 'https://checkout.stripe.com/…' }   ·   cualquier otra cosa → sin url
 //
+// Quien paga desde otro país ve el precio en su moneda (Adaptive Pricing, igual que en la liga de pago, que siempre lo trae): aquí se
+// pide en cada sesión, y no se depende de cómo esté el interruptor de la cuenta. A Trestme le llegan los mismos pesos; la conversión
+// la paga quien compra, y /api/stripe sigue leyendo el monto en pesos (el evento trae la moneda del precio). Si un día Stripe no lo
+// acepta, la sesión se abre en pesos, en el mismo intento. (Go de Badir del 30 de diciembre de 2026, 17:59.)
+//
 // Si algo falla o tarda, sitio.js se va a la liga de pago de siempre: nadie se queda sin pagar por esta función.
 //
 // Variable en Vercel: STRIPE_PAGO_CLAVE, una clave de Stripe con un solo permiso, escribir sesiones de pago (Checkout Sessions).
@@ -65,7 +70,7 @@ export function sesion({ plan, de, color } = {}) {
   if (!p || !pagina) return null;
   const [perfil, idioma] = de.split('-'), m = MARCA[perfil], boton = /^#[0-9a-f]{6}$/i.test(String(color || '')) ? color : m.boton;
   const b = new URLSearchParams({
-    mode: 'subscription', 'line_items[0][price]': p.precio, 'line_items[0][quantity]': '1',
+    mode: 'subscription', 'line_items[0][price]': p.precio, 'line_items[0][quantity]': '1', 'adaptive_pricing[enabled]': 'true',
     client_reference_id: de, locale: idioma === 'en' ? 'en' : 'es-419',
     success_url: `${SITIO}/gracias?plan=${p.valor}&s={CHECKOUT_SESSION_ID}&utm_content=${de}`, cancel_url: `${SITIO}${pagina}#planes`,
     'branding_settings[display_name]': perfil === 'kids' ? 'Triggui Kids' : 'Triggui',
@@ -90,9 +95,10 @@ export async function POST(request) {
   const cuerpo = pedido && typeof pedido === 'object' ? sesion(pedido) : null;
   if (!cuerpo) return json({ error: 'plan' }, 400);
   try {
-    const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', body: cuerpo, signal: AbortSignal.timeout(ESPERA_MS),
-      headers: { Authorization: 'Bearer ' + env('STRIPE_PAGO_CLAVE'), 'Stripe-Version': VERSION } });
-    const j = await r.json().catch(() => ({}));
+    const plazo = AbortSignal.timeout(ESPERA_MS), abre = async () => { const r = await fetch('https://api.stripe.com/v1/checkout/sessions', { method: 'POST', body: cuerpo, signal: plazo,
+      headers: { Authorization: 'Bearer ' + env('STRIPE_PAGO_CLAVE'), 'Stripe-Version': VERSION } }); return [r, await r.json().catch(() => ({}))]; };
+    let [r, j] = await abre();
+    if (!r.ok && /^adaptive_pricing/.test(String((j.error || {}).param || ''))) { console.error('pagar: Stripe no aceptó la moneda de cada país; se abre en pesos'); cuerpo.delete('adaptive_pricing[enabled]'); [r, j] = await abre(); }
     if (r.ok && /^https:\/\/checkout\.stripe\.com\//.test(String(j.url || ''))) return json({ url: j.url }, 200);
     const e = j.error || {};   // qué dijo Stripe, sin su texto: ahí a veces viene parte de la clave
     console.error('pagar: Stripe contestó ' + r.status + ' ' + [e.type, e.code, e.param].filter(Boolean).join(' · '));

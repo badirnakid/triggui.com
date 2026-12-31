@@ -329,7 +329,7 @@ async function contestarSuLibro(tel, id, lang, kids, dado, cuerpo) {
 const HOLA = { es: '¡Hola! Triggui te da un pedacito de un libro en treinta segundos. Este ya está abierto.', en: 'Hi! Triggui gives you a little piece of a book in thirty seconds. This one is already open.' };
 const LOS_PLANES = {
   es: ['Los planes de Triggui 📚\n\n• Básico, $129 MXN al mes: un libro cada lunes en tu correo.\n\n• Completo, $149 MXN al mes: dos libros a la semana en tu correo, lunes y jueves. Y cada lunes, por WhatsApp, otro libro ya abierto.\n\n• Anual, $1,490 MXN al año: todo lo de Completo. Pagas 10 meses y recibes 12.\n\nEmpieza con 28 días gratis en tu correo, sin datos de pago. Después, el que prefieras.', 'Ver los planes', 'https://triggui.com/?utm_source=whatsapp&utm_medium=planes#planes'],
-  en: ["Triggui's plans 📚\n\n• Basic, $129 MXN a month: one book every Monday in your email.\n\n• Complete, $149 MXN a month: two books a week in your email, Monday and Thursday. And every Monday, on WhatsApp, another book, already open.\n\n• Yearly, $1,490 MXN a year: everything in Complete. Pay for 10 months, get 12.\n\nStart with 28 days free in your email, no payment details. Then pick the one you like.", 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes']
+  en: ["Triggui's plans 📚\n\n• Basic, $129 MXN a month (about US$7): one book every Monday in your email.\n\n• Complete, $149 MXN a month (about US$8): two books a week in your email, Monday and Thursday. And every Monday, on WhatsApp, another book, already open.\n\n• Yearly, $1,490 MXN a year (about US$77): everything in Complete. Pay for 10 months, get 12.\n\nStart with 28 days free in your email, no payment details. Then pick the one you like. You pay in your own currency.", 'See the plans', 'https://triggui.com/en/?utm_source=whatsapp&utm_medium=planes#planes']
 };
 const soloLetras = (texto) => String(texto || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const SALUDOS = '(?:hola+|holi+|ola|buenas|buen dia|buenos dias|buenas tardes|buenas noches|que tal|saludos)', GREETINGS = '(?:hi+|hello+|hey+|good (?:morning|afternoon|evening))';
@@ -479,7 +479,7 @@ export function textoListo(d, en) {
 }
 /** Ya tuvo sus 28 días gratis: el plan que los trae, y su botón. Los precios son los de fuente/textos.mjs (la prueba los compara). */
 export function yaTuvo(en, kids) {
-  return en ? conLiga('', 'Your 28 free days are over. With the Complete plan you keep getting ' + (kids ? 'a story' : 'a book') + ' here every Monday, and two a week in your email: $149 MXN a month.', 'See the plans', 'https://triggui.com/en/' + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=sigue#planes')
+  return en ? conLiga('', 'Your 28 free days are over. With the Complete plan you keep getting ' + (kids ? 'a story' : 'a book') + ' here every Monday, and two a week in your email: $149 MXN a month (about US$8).', 'See the plans', 'https://triggui.com/en/' + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=sigue#planes')
     : conLiga('', 'Tus 28 días gratis ya pasaron. Con el plan Completo ' + (kids ? 'les sigue llegando un cuento' : 'te sigue llegando un libro') + ' aquí cada lunes, y dos a la semana en tu correo: $149 MXN al mes.', 'Ver los planes', 'https://triggui.com/' + (kids ? 'kids/' : '') + '?utm_source=whatsapp&utm_medium=sigue#planes');
 }
 

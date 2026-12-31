@@ -38,6 +38,7 @@ for (const [quien, f] of Object.entries(PAG)) {
   assert.deepEqual([...planes.matchAll(/<p class="plan-precio"><b>(\$[\d,]+)<\/b>/g)].map((m) => m[1]), ['$129', '$149', '$1,490'], f + ': los tres precios');
   assert.deepEqual([...planes.matchAll(/href="(https:\/\/buy\.stripe\.com\/\w+)\?client_reference_id=([a-z-]+)&amp;utm_content=([a-z-]+)&amp;locale=([\w-]+)"/g)].map((m) => m.slice(1)), PLANES.map((p) => [p.liga, marca, marca, lang === 'en' ? 'en' : 'es-419']), f + ': cada plan con su liga de pago, marcada dos veces y en su idioma');
   assert.deepEqual([...planes.matchAll(/data-plan="(\w+)" data-valor="(\d+)"/g)].map((m) => [m[1], Number(m[2])]), PLANES.map((p) => [p.evento + (cat === 'kids' ? '_kids' : ''), p.valor]), f + ': lo que se le cuenta a Analytics');
+  assert.deepEqual([...planes.matchAll(/<\/b>([^<]+)<\/p>/g)].map((m) => m[1].replace(/\u00a0/g, ' ')), PLANES.map((p) => (p.id === 'anual' ? T.anio : T.mes) + (lang === 'en' ? ', about US$' + p.usd : '')), f + ': en inglés, con su equivalente en dólares'); assert.equal(/You pay in your own currency\./.test(s.replace(/\u00a0/g, ' ')), lang === 'en', f + ': y que paga en su moneda');
   assert.ok(s.includes(MI_PLAN), f + ': dónde se cancela');
   for (const c of ['trampa', 'nombre', 'correo', 'pais', 'tel']) assert.ok(s.includes(`data-c="${c}"`), f + ': falta el campo ' + c);
   assert.ok(new RegExp(`<form class="alta" id="alta" data-alta="${cat}"`).test(s) && /class="alta-estado" role="status"/.test(s), f + ': el alta');

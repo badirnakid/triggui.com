@@ -18,7 +18,7 @@ for (const plan of Object.keys(PRECIOS)) for (const de of DE) {
   assert.strictEqual(PRECIOS[plan].valor, String(deLaPagina.valor), cual + ': el valor de la página');
   assert.ok(planDe(deLaPagina.valor * 100, 'mxn'), cual + ': /api/stripe conoce ese monto');
   assert.deepStrictEqual(marcaDe(s.client_reference_id), { perfil, idioma }, cual + ': /api/stripe sabe quién paga');
-  assert.strictEqual(s.mode, 'subscription'); assert.strictEqual(s['line_items[0][price]'], PRECIOS[plan].precio); assert.strictEqual(s['line_items[0][quantity]'], '1');
+  assert.strictEqual(s.mode, 'subscription'); assert.strictEqual(s['adaptive_pricing[enabled]'], 'true', cual + ': desde otro país, en su moneda'); assert.strictEqual(s['line_items[0][price]'], PRECIOS[plan].precio); assert.strictEqual(s['line_items[0][quantity]'], '1');
   assert.strictEqual(s['phone_number_collection[enabled]'], plan === 'basico' ? undefined : 'true', cual + ': el teléfono, solo si su plan trae WhatsApp');
   assert.strictEqual(s.success_url, `https://triggui.com/gracias?plan=${deLaPagina.valor}&s={CHECKOUT_SESSION_ID}&utm_content=${de}`);
   assert.strictEqual(s.cancel_url, 'https://triggui.com' + { 'adultos-es': '/', 'adultos-en': '/en/', 'kids-es': '/kids/', 'kids-en': '/en/kids/' }[de] + '#planes');
@@ -49,6 +49,10 @@ assert.ok(deCasa('https://www.triggui.com') && deCasa('https://triggui-git-pagar
 for (const falla of [stripe(400, { error: { type: 'invalid_request_error', code: 'x', param: 'branding_settings', message: 'Invalid API Key provided: ' + CLAVE } }), stripe(200, { url: 'https://malo.com/' }), stripe(200, {}), () => new Response('no es json', { status: 500 }), () => { throw new DOMException('tarde', 'TimeoutError'); }]) {
   contesta = falla; r = await pide({ plan: 'anual', de: 'adultos-en' }, { ip: '4.4.4.4' }); assert.strictEqual(r.status, 502); assert.deepStrictEqual(await r.json(), { error: 'stripe' }); }
 assert.ok(dicho.length >= 5 && !dicho.join(' ').includes(CLAVE) && !/Invalid API/.test(dicho.join(' ')), 'el registro no trae la clave ni el texto de Stripe');
+{ // si Stripe no acepta la moneda de cada país, la misma vuelta abre la sesión en pesos; otro error no se reintenta
+  llamadas = []; let v = 0; contesta = () => (v++ ? stripe(200, { url: 'https://checkout.stripe.com/c/pay/cs_live_y' }) : stripe(400, { error: { type: 'invalid_request_error', param: 'adaptive_pricing[enabled]' } }))(); r = await pide({ plan: 'completo', de: 'adultos-en' }, { ip: '6.6.6.6' });
+  assert.strictEqual(r.status, 200); assert.strictEqual((await r.json()).url, 'https://checkout.stripe.com/c/pay/cs_live_y'); const cuerpos = llamadas.map((x) => Object.fromEntries(new URLSearchParams(x[1].body))); assert.strictEqual(cuerpos.length, 2); assert.strictEqual(cuerpos[1]['adaptive_pricing[enabled]'], undefined); assert.strictEqual(cuerpos[1].client_reference_id, 'adultos-en'); assert.strictEqual(llamadas[0][1].signal, llamadas[1][1].signal, 'las dos vueltas caben en el mismo plazo');
+  llamadas = []; contesta = stripe(400, { error: { type: 'invalid_request_error', param: 'line_items' } }); r = await pide({ plan: 'completo', de: 'adultos-en' }, { ip: '6.6.6.6' }); assert.strictEqual(r.status, 502); assert.strictEqual(llamadas.length, 1); }
 contesta = stripe(200, { url: 'https://checkout.stripe.com/c/pay/cs_live_x' }); const estados = []; for (let i = 0; i < 14; i++) estados.push((await pide({ plan: 'basico', de: 'adultos-es' }, { ip: '5.5.5.5' })).status);
 assert.deepStrictEqual([...new Set(estados)], [200, 429]); assert.strictEqual(estados.filter((x) => x === 200).length, 12);
 globalThis.fetch = deVerdad; console.error = callado;

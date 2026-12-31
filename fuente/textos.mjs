@@ -14,10 +14,11 @@ export const REDES = ['https://www.instagram.com/triggui/', 'https://www.faceboo
 export const PAGO_PROPIO = true;
 
 /* El plan lo decide el importe (Stripe y el Apps Script); aquí solo se dicen su nombre, su precio y su liga. */
+/* usd: lo que ve en dólares quien paga desde Estados Unidos, redondeado; Stripe le enseña su moneda y el número exacto (30 de diciembre de 2026: 6.69, 7.73 y 77.3). Si el peso se mueve más de 5 %, se revisa. */
 export const PLANES = [
-  { id: 'basico', evento: 'mensual_basico', valor: 129, precio: '$129', liga: 'https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007' },
-  { id: 'completo', evento: 'mensual', valor: 149, precio: '$149', liga: 'https://buy.stripe.com/8x2dRb4Zw6YkcuIbzf24003' },
-  { id: 'anual', evento: 'anual', valor: 1490, precio: '$1,490', liga: 'https://buy.stripe.com/00w7sN2Ro96s0M0fPv24004' }
+  { id: 'basico', evento: 'mensual_basico', valor: 129, precio: '$129', usd: 7, liga: 'https://buy.stripe.com/7sYeVfgIebeAbqEdHn24007' },
+  { id: 'completo', evento: 'mensual', valor: 149, precio: '$149', usd: 8, liga: 'https://buy.stripe.com/8x2dRb4Zw6YkcuIbzf24003' },
+  { id: 'anual', evento: 'anual', valor: 1490, precio: '$1,490', usd: 77, liga: 'https://buy.stripe.com/00w7sN2Ro96s0M0fPv24004' }
 ];
 
 const comun = {
@@ -36,7 +37,7 @@ const comun = {
     menu: 'Open menu', cierra: 'Close menu', idioma: 'Language',
     nombre: 'Your name', correo: 'Your email', pais: 'Country', tel: 'Your WhatsApp (optional)', trampa: 'Leave empty',
     letra: 'Free for 28 days, no payment details. By sending it you accept the <a href="/en/privacy">privacy notice</a>.',
-    planes_h: 'Choose your plan', planes_p: 'Start with 28 days free. Then, whichever you prefer.', mas: 'Most chosen', mes: 'MXN a month', anio: 'MXN a year',
+    planes_h: 'Choose your plan', planes_p: 'Start with 28 days free. Then, whichever you prefer. You pay in your own currency.', mas: 'Most chosen', mes: 'MXN a month', anio: 'MXN a year',
     ahorro: '<s>$1,788</s> You save $298', stripe: 'You pay on Stripe\'s secure page, to Trestme, the company behind Triggui. Cancel whenever you like in <a href="' + MI_PLAN + '">My plan</a>.',
     basico: 'Basic', completo: 'Complete', anual: 'Annual', elegir: 'Choose ',
     preguntas_h: 'Questions', iphone: 'iPhone', android: 'Android', navegador: 'In your browser',
