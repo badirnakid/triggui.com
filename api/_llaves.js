@@ -17,19 +17,12 @@ export const deGitHub = (llave, ahora = Date.now()) => noSabe(async () => {
   const t = Date.parse(String(r.headers.get('github-authentication-token-expiration') || '').replace(' UTC', 'Z').replace(' ', 'T')); return Number.isNaN(t) || t - ahora > DIAS;
 });
 const meta = (ruta) => trae(`https://graph.facebook.com/${version()}/${ruta}`, { headers: { Authorization: 'Bearer ' + env('WA_TOKEN') } });
-/** Meta dice si la llave vale, cuándo vence (0: nunca) y para qué cuenta de WhatsApp es. */
-const ficha = async () => { const r = await meta('debug_token?input_token=' + encodeURIComponent(env('WA_TOKEN'))); return { v: dice(r.status), d: r.ok ? (await r.json()).data || {} : {} }; };
-export const deWhatsApp = (ahora = Date.now(), f = ficha) => noSabe(async () => {
+/** Meta dice si la llave vale y cuándo vence (0: nunca). */
+export const deWhatsApp = (ahora = Date.now()) => noSabe(async () => {
   if (!env('WA_TOKEN')) return false;
-  const { v, d } = await f(); if (v !== true) return v; if (d.is_valid !== true) return false;
+  const r = await meta('debug_token?input_token=' + encodeURIComponent(env('WA_TOKEN'))), v = dice(r.status); if (v !== true) return v;
+  const d = (await r.json()).data || {}; if (d.is_valid !== true) return false;
   return [d.expires_at, d.data_access_expires_at].every((s) => !s || s * 1000 - ahora > DIAS);
-});
-/** Los mensajes que Meta no tiene aprobados, con su idioma y cómo van («PENDING», «REJECTED», «PAUSED»…): sin ellos, el lunes sale el de siempre. Nada si no se pudo saber. */
-export const plantillas = (f = ficha) => noSabe(async () => {
-  if (!env('WA_TOKEN')) return null;
-  const c = ((await f()).d.granular_scopes || []).find((s) => s && s.scope === 'whatsapp_business_management' && Array.isArray(s.target_ids) && s.target_ids.length); if (!c) return null;
-  const r = await meta(encodeURIComponent(c.target_ids[0]) + '/message_templates?fields=name,language,status&limit=250'); if (!r.ok) return null;
-  return ((await r.json()).data || []).filter((t) => t && t.status !== 'APPROVED').map((t) => [t.name, t.language, t.status].map((x) => String(x || '').replace(/[^\w]/g, '').slice(0, 60)).join(' ')).sort().slice(0, 40);
 });
 /** El número de Triggui: conectado y sin calidad roja. */
 export const delNumero = () => noSabe(async () => {
@@ -38,7 +31,6 @@ export const delNumero = () => noSabe(async () => {
   const d = await r.json(); return (!d.status || d.status === 'CONNECTED') && d.quality_rating !== 'RED';
 });
 export async function llaves() {
-  const una = env('WA_TOKEN') ? ficha() : null, f = () => una; if (una) una.catch(() => {});   // se pregunta una sola vez
-  const [c, g, a, w, n, p] = await Promise.all([deClaude(), deGitHub(env('GITHUB_TOKEN')), deGitHub(env('GITHUB_TOKEN_ACTIONS') || env('GITHUB_TOKEN')), deWhatsApp(Date.now(), f), delNumero(), plantillas(f)]);
-  return { llaves: { claude: c, github: g, acciones: a, whatsapp: w, numero: n }, plantillas: p };
+  const [claude, github, acciones, whatsapp, numero] = await Promise.all([deClaude(), deGitHub(env('GITHUB_TOKEN')), deGitHub(env('GITHUB_TOKEN_ACTIONS') || env('GITHUB_TOKEN')), deWhatsApp(), delNumero()]);
+  return { claude, github, acciones, whatsapp, numero };
 }
