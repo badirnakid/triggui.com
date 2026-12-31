@@ -19,8 +19,8 @@
 // de entrada y 0.50 de salida).
 // ════════════════════════════════════════════════════════════════════════
 
-const IA_URL = 'https://api.anthropic.com/v1/messages';
-const IA_VERSION = '2023-06-01';
+import { claude } from './_claude.js';
+
 const IA_MODELO = 'claude-haiku-5-5';
 const IA_TIMEOUT_MS = 8000;
 // El tope de salida no se cobra: con 200, como antes, una respuesta podía cortarse,
@@ -84,25 +84,16 @@ export async function identificaConIA(titulo, autor, apiKey) {
 
   try {
     const startTime = Date.now();
-    const res = await fetch(IA_URL, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': IA_VERSION
-      },
-      body: JSON.stringify({
-        model: IA_MODELO,
-        max_tokens: IA_MAX_TOKENS,
-        system: SYSTEM_PROMPT,
-        messages: [
-          { role: 'user', content: `Título: "${titulo}"\nAutor: "${autor}"` }
-        ],
-        output_config: { format: { type: 'json_schema', schema: IA_SCHEMA } },
-        thinking: { type: 'disabled' }
-      }),
-      signal: controller.signal
-    });
+    const res = await claude({
+      model: IA_MODELO,
+      max_tokens: IA_MAX_TOKENS,
+      system: SYSTEM_PROMPT,
+      messages: [
+        { role: 'user', content: `Título: "${titulo}"\nAutor: "${autor}"` }
+      ],
+      output_config: { format: { type: 'json_schema', schema: IA_SCHEMA } },
+      thinking: { type: 'disabled' }
+    }, apiKey, controller.signal);
     clearTimeout(timeoutId);
 
     if (!res.ok) {

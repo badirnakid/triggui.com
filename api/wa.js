@@ -80,7 +80,7 @@ const cache = new Map();
 const espera = (ms) => new Promise((r) => setTimeout(r, Number(process.env.WA_ESPERA_MS || ms)));
 
 const env = (k) => String(process.env[k] || '').trim();
-const version = () => (/^v\d{2}\.\d$/.test(env('WA_VERSION')) ? env('WA_VERSION') : 'v26.0');
+export const version = () => (/^v\d{2}\.\d$/.test(env('WA_VERSION')) ? env('WA_VERSION') : 'v26.0');
 
 function respuesta(texto, status) {
   return new Response(texto, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });

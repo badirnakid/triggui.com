@@ -19,9 +19,9 @@
 // Llaves, ya en Vercel: WA_TOKEN (baja la foto), ANTHROPIC_API_KEY (la lee) y GITHUB_TOKEN (escribe en la lista).
 // ═══════════════════════════════════════════════════════════
 import { verifyBookExternal } from './_verify-book.js';
+import { claude } from './_claude.js';
 import { crearLector, revisarLibro, coincideTitulo, tituloIgual, coincideAutor, normalizar } from './_tiendas.js';
 
-const IA = 'https://api.anthropic.com/v1/messages';
 const GITHUB = 'https://api.github.com/repos/badirnakid/triggui-app/contents/';
 const COMPRAS = 'https://app.triggui.com/compras.json', CATALOGOS = ['https://app.triggui.com/catalogo.json', 'https://app.triggui.com/catalogo-kids.json'];
 const LISTAS = { a: 'lista-adultos.txt', k: 'lista-kids.txt' };
@@ -61,7 +61,7 @@ async function lee(modelo, foto, nota, llave) {
   const rapido = modelo === 'claude-haiku-5-5', cuerpo = { model: modelo, max_tokens: rapido ? 1500 : 6000, system: INSTRUCCIONES, messages: [{ role: 'user', content: partes }],
     output_config: Object.assign({ format: { type: 'json_schema', schema: ESQUEMA } }, rapido ? {} : { effort: 'low' }) };
   if (rapido) cuerpo.thinking = { type: 'disabled' };   // Sonnet 5.6 siempre piensa antes: ahí el campo no va
-  const r = await fetch(IA, { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': llave, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(rapido ? 12000 : 25000) });
+  const r = await claude(cuerpo, llave, AbortSignal.timeout(rapido ? 12000 : 25000));
   if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text().catch(() => '')).slice(0, 160));
   const j = await r.json();
   if (['refusal', 'max_tokens', 'model_context_window_exceeded'].includes(j.stop_reason)) throw new Error(j.stop_reason);
