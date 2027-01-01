@@ -7,7 +7,7 @@ export const WHATSAPP = { liga: 'https://wa.me/5215532394017', es: '55 3239 4017
 export const MI_PLAN = 'https://billing.stripe.com/p/login/fZueVf0Jg5UgeCQ8n324000';
 export const APP = { web: 'https://app.triggui.com/', kids: 'https://app.triggui.com/kids/', iphone: 'https://apps.apple.com/mx/app/triggui/id6752839016', android: 'https://play.google.com/store/apps/details?id=com.triggui.app', espiral: 'https://app.triggui.com/espiral/' };   // abre sin clave: los libros de ese teléfono. La de la familia lleva «?de=kids» (suEspiral, en plantilla.mjs)
 /* Los lugares oficiales de Triggui, para que Google sepa cuáles son los suyos. */
-export const REDES = ['https://www.instagram.com/triggui/', 'https://www.facebook.com/Triggui/', 'https://www.linkedin.com/company/triggui/', 'https://whatsapp.com/channel/0029VaNfxwD8V0toevWrb00y', APP.iphone, APP.android];
+export const REDES = ['https://www.instagram.com/triggui/', 'https://www.facebook.com/Triggui/', 'https://www.linkedin.com/company/triggui/', 'https://www.tiktok.com/@triggui.com', 'https://www.youtube.com/@triggui', 'https://x.com/triggui_', 'https://whatsapp.com/channel/0029VaNfxwD8V0toevWrb00y', APP.iphone, APP.android];
 
 /* 💳 La página de pago con la marca de Triggui (/api/pagar). Prendida el 22 de diciembre de 2026, con la clave que puso Badir en Vercel
  * (STRIPE_PAGO_CLAVE). Si la función falla o tarda, el botón se va a la liga de pago de siempre; con false, los botones ni le preguntan. */
