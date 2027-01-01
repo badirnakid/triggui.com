@@ -355,7 +355,7 @@
     if (a.getAttribute('aria-busy') === 'true') return;
     var liga = a.href, de = '', color = '', corta = new AbortController(), reloj = w.setTimeout(function () { corta.abort(); }, 3000), ido = false;
     function ve(url) { if (ido) return; ido = true; w.clearTimeout(reloj); w.location.href = url; }
-    try { de = new URL(liga).searchParams.get('client_reference_id') || ''; color = w.getComputedStyle(a).getPropertyValue('--acento').trim(); } catch (e) { /* sale con el color de la casa */ }
+    try { de = new URL(liga).searchParams.get('client_reference_id') || ''; color = w.getComputedStyle(a).getPropertyValue('--boton').trim(); } catch (e) { /* sale con el de la casa, que es el mismo */ }
     a.setAttribute('aria-busy', 'true');
     w.fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: a.getAttribute('data-pagar'), de: de, color: color }), signal: corta.signal })
       .then(function (r) { return r.ok ? r.json() : {}; })

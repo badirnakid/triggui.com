@@ -85,9 +85,9 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
     await p.evaluate((si) => { window.dataLayer = window.dataLayer || []; document.querySelectorAll('a[data-plan]').forEach((a) => { const id = /buy\.stripe\.com\/7s/.test(a.href) ? 'basico' : /buy\.stripe\.com\/8x/.test(a.href) ? 'completo' : 'anual'; if (si) a.setAttribute('data-pagar', id); else a.removeAttribute('data-pagar'); }); }, prendida);
     const a = p.locator('a[data-plan]').nth(['basico', 'completo', 'anual'].indexOf(plan)), liga = await a.getAttribute('href'), t0 = Date.now();
     await a.click(); await p.waitForURL(/stripe\.com/, { timeout: 8000 }); const r = { url: p.url(), liga, pedidos, ms: Date.now() - t0 }; await p.close(); return r; };
-  let x = await prueba('/kids/', 'completo', 'bien'); assert.strictEqual(x.url, 'https://checkout.stripe.com/c/pay/cs_live_1'); assert.strictEqual(x.pedidos.length, 1); assert.strictEqual(x.pedidos[0].plan, 'completo'); assert.strictEqual(x.pedidos[0].de, 'kids-es'); assert.match(x.pedidos[0].color, /^#[0-9a-f]{6}$/i);
+  let x = await prueba('/kids/', 'completo', 'bien'); assert.strictEqual(x.url, 'https://checkout.stripe.com/c/pay/cs_live_1'); assert.strictEqual(x.pedidos.length, 1); assert.strictEqual(x.pedidos[0].plan, 'completo'); assert.strictEqual(x.pedidos[0].de, 'kids-es'); assert.strictEqual(x.pedidos[0].color.toUpperCase(), '#FFFFFF');
   x = await prueba('/en/', 'anual', 'bien'); assert.strictEqual(x.pedidos[0].de, 'adultos-en'); assert.strictEqual(x.pedidos[0].plan, 'anual');
-  ok(`${motor}: un toque abre la página de pago de Triggui, con el plan, el perfil, el idioma y el color de la página`);
+  ok(`${motor}: un toque abre la página de pago de Triggui, con el plan, el perfil, el idioma y el botón blanco de la casa`);
   for (const modo of ['apagada', 'cae', 'raro', 'tarda']) { x = await prueba('/', 'basico', modo); assert.strictEqual(x.url, x.liga, modo + ': se va por la liga de siempre'); assert.ok(x.ms < 5000, modo + ' ' + x.ms); }
   ok(`${motor}: si la función está apagada, se cae, contesta algo raro o tarda, el pago sigue por la liga de siempre`);
   x = await prueba('/', 'completo', 'bien', false); assert.strictEqual(x.url, x.liga); assert.strictEqual(x.pedidos.length, 0);
