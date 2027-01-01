@@ -28,7 +28,7 @@ for (const plan of Object.keys(PRECIOS)) for (const de of DE) {
   const nota = s['custom_text[submit][message]']; assert.ok(/Trestme/.test(nota) && nota.length < 1200, cual + ': dice a nombre de quién sale el cobro'); assert.ok(!/[—–]|\btarjeta\b/.test(nota), cual);
   assert.strictEqual(/[áéíóúñ«]/.test(nota), idioma === 'es', cual + ': en su idioma'); if (idioma === 'en') assert.strictEqual(/STOP/.test(nota), plan !== 'basico', cual + ': cómo dejar el WhatsApp');
 }
-for (const malo of ['', 'rojo', '#12345', '#1234567', 'url(x)', null]) assert.strictEqual(sesion({ plan: 'completo', de: 'kids-es', color: malo }).get('branding_settings[button_color]'), '#FFC83D');
+for (const malo of ['', 'rojo', '#12345', '#1234567', 'url(x)', null]) assert.strictEqual(sesion({ plan: 'completo', de: 'kids-es', color: malo }).get('branding_settings[button_color]'), '#FFFFFF');
 for (const [plan, de] of [['999', 'kids-es'], ['completo', 'kids-fr'], ['__proto__', 'kids-es'], ['completo', 'toString'], [undefined, undefined]]) assert.strictEqual(sesion({ plan, de }), null);
 ok('los 3 planes, en Kids y adultos y en los dos idiomas: el mismo precio, la misma marca y la misma página de gracias que la liga');
 

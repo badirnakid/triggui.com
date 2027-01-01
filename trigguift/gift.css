@@ -3,13 +3,12 @@
 @font-face{font-family:'Sansita';font-style:normal;font-weight:800;font-display:swap;src:url(/letra/sansita.woff2) format('woff2')}
 html{background:#1B0711}
 .gift{--noche:#1B0711;--noche2:#3B0A20;--tinta:#FFF1DC;--suave:rgba(255,241,220,.84);--tenue:rgba(255,241,220,.7);--linea:rgba(255,241,220,.22);--acento:#FFB21F;--sobre:#2A0714;--l1:#FFB21F;--l2:#FF4F93;--l3:#8C1539;--l4:#2BBFAD;
-  --cabeza:'Sansita','Plus Jakarta Sans',system-ui,sans-serif;--g-tinta:#2A0714;--g-papel:#FFF1DC;
+  --cabeza:'Sansita','Plus Jakarta Sans','Tinta',system-ui,sans-serif;--g-tinta:#2A0714;--g-papel:#FFF1DC;
   background:radial-gradient(760px 560px at 74% 430px,rgba(255,79,147,.36),transparent 72%),linear-gradient(180deg,#1B0711 0,#4A0C26 240px,#8C1539 860px,#7E1335 1800px,#5F0F2E 62%,#3B0A20 88%,#1B0711 100%)}
 .gift main{overflow:hidden;overflow:clip}
 .gift h1,.gift h2,.gift h3{font-weight:800;letter-spacing:-.012em}
 .gift h1{font-size:clamp(48px,7.1vw,92px);line-height:.96}@media(max-width:640px){.gift h1{font-size:clamp(34px,calc((100vw - 40px)/8.2),48px)}}
 .gift h2{line-height:1.02}
-.gift .bt-p{box-shadow:0 14px 34px rgba(0,0,0,.34),inset 0 -3px 0 rgba(120,50,0,.26)}
 .gift .bt-s{background:rgba(255,241,220,.08);box-shadow:inset 0 0 0 1.5px rgba(255,241,220,.36)}
 .gift .chip{background:rgba(255,178,31,.14);box-shadow:inset 0 0 0 1.5px rgba(255,178,31,.46);color:#FFE2AA}
 .gift .dudas summary,.gift .pasos b{font-weight:800}

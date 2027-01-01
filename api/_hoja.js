@@ -1,6 +1,7 @@
 // 📖 _hoja.js · las imágenes de «Te abrí un libro» (C1090; antes, «Abre tu libro», C1059): el libro cerrado y las páginas con que se cuenta, dibujadas en el momento con lo que dice
 // app.triggui.com/paginas.json, el mismo archivo de la app. Las usan la liga que alguien le manda a un amigo (api/liga.js), el WhatsApp y el correo. El libro cerrado lo dibuja api/_dibujo.js, el mismo
-// dibujo de la app (scripts/trae-dibujo.mjs lo copia de triggui-app); la página, con las medidas de scripts/libro/libro.css (.lt-estampa).
+// dibujo de la app (scripts/trae-dibujo.mjs lo copia de triggui-app); la página, con las medidas de scripts/libro/libro.css (.lt-estampa). Los dibujitos van impresos con la tinta de su página, como en la app
+// (C1140; api/_letras/tinta.ttf es Noto Emoji de una sola tinta, peso 400, licencia abierta SIL OFL 1.1).
 import { createCanvas, GlobalFonts, Path2D } from '@napi-rs/canvas';
 import path from 'node:path';
 import L from './_dibujo.js';
@@ -10,7 +11,7 @@ let listas = null;
 /** Las letras, una sola vez. */
 async function letras() {
   if (!listas) listas = (async () => {
-    for (const [f, n] of [['playfair-500.ttf', 'Linea'], ['emoji.ttf', 'Dibujitos']]) if (!GlobalFonts.has(n) && !GlobalFonts.registerFromPath(path.join(AQUI, f), n)) throw new Error('No cargó la letra ' + f);
+    for (const [f, n] of [['playfair-500.ttf', 'Linea'], ['tinta.ttf', 'Dibujitos']]) if (!GlobalFonts.has(n) && !GlobalFonts.registerFromPath(path.join(AQUI, f), n)) throw new Error('No cargó la letra ' + f);
     return true;
   })().catch((e) => { listas = null; throw e; });
   return listas;
@@ -64,7 +65,7 @@ export function cuento(g, W, H, f, k, n, en, kids, franja = false, blanca = fals
   puntita(g, orilla, PUNTA * u, fondo, n + 1 < N ? acomoda(c[o[n + 1]])[0] : L.css(papelDe(f, en, kids)), kids);
   // el dibujito, a la izquierda, y la línea, en lo que queda
   const ze = W * .16, x0 = W * .09, x = x0 + ze * 1.17 + W * .045, ancho = orilla - W * .055 - x, largo = limpia.length, z0 = Math.round(W * (largo <= 26 ? .084 : largo > 70 ? .066 : .07)); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  { g.font = `${Math.round(ze)}px Dibujitos`; g.fillStyle = tinta; const m = g.measureText(f.d[n] || ''); g.fillText(f.d[n] || '', x0, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }
+  { const d = String(f.d[n] || '').replace(/\uFE0F/g, ''); g.font = `${Math.round(ze * 1.06)}px Dibujitos`; g.fillStyle = tinta; const m = g.measureText(d); g.fillText(d, x0 - ze * .05, H / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2); }
   const toca = PUNTA * u + 6, choca = (m) => { g.font = `${m.z}px Linea`; return m.r.some((s, i) => H / 2 + (i * 1.2 + .2 - m.r.length * .6) * m.z < toca && x + g.measureText(s).width > orilla - toca); }, chica = Math.round(W * .036); let M = porSentido(g, l, ancho, H * (franja ? FRANJA : .8), z0, chica, 1.2); if (choca(M)) M = porSentido(g, l, ancho, H - toca * 2, z0, chica, 1.2);   // ninguna línea se mete debajo de la puntita
   const { z, r: R, cabe } = M; g.font = `${z}px Linea`; g.fillStyle = tinta; const y0 = H / 2 - R.length * z * 1.2 / 2; let van = 0; const i0 = l.marca ? l.a : -1, i1 = l.b;
   R.forEach((s, i) => { const y = y0 + i * z * 1.2 + z * .6 + z * .335, a = Math.max(i0, van), b = Math.min(i1, van + s.length); g.fillText(s, x, y); if (i0 >= 0 && b > a) { const xa = x + g.measureText(s.slice(0, a - van)).width; g.fillRect(xa, y + z * .1, g.measureText(s.slice(a - van, b - van).trimEnd()).width, Math.max(3, z * .055)); } van += s.length + 1; });

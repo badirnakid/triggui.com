@@ -8,6 +8,7 @@
  *   fuente/lunes.mjs      la firma de correo y el calendario: la historia de cada lunes
  *   fuente/renglon.mjs    los renglones, cortados por sentido
  *   piezas.js             lo que se dibuja con cada libro (la usa también el teléfono de quien abre la página)
+ *   scripts/tinta.py      los dibujitos en una sola tinta: se corre cuando una página o muestra.json traen uno nuevo (lo avisa prueba-sitio.mjs)
  *   libros.json           los libros con que se publicó: la copia de app.triggui.com/vitrina.json (--libros <archivo> la refresca)
  *   muestra.json          doce libros de los que abren los lunes, con sus páginas, para el teléfono: salen de app.triggui.com/paginas.json y lunes/paginas.json (--paginas <carpeta public de triggui-app> los refresca)
  * Uso: node scripts/construye.mjs [--libros ../triggui-app/public/vitrina.json] [--paginas ../triggui-app/public] [--revisa]
@@ -32,7 +33,7 @@ const PAGINAS = [['/privacy.html', () => legal('es')], ['/en/privacy.html', () =
   ...['es', 'en'].flatMap((l) => [[LUNES.firma[l] + 'index.html', () => paginaFirma(l)], [LUNES.calendario[l] + 'index.html', () => paginaCalendario(l)]])];
 for (const cat of ['adultos', 'kids']) for (const lang of ['es', 'en']) PAGINAS.push([RUTAS[cat][lang] + 'index.html', () => pagina(cat, lang, V[cat], V.generado, P, M)]);
 for (const [pag, hace] of PAGINAS) {
-  const ruta = join(R, pag), html = sentido(hace(), /privacy/.test(pag));
+  const ruta = join(R, pag), html = sentido(hace(), /privacy/.test(pag)).replace(/\uFE0F/g, '');   // sin esa marca, el dibujito sale con la tinta de la casa (letra/tinta.woff2) y no con el emoji de cada teléfono
   if (process.argv.includes('--revisa')) { if (!existsSync(ruta) || readFileSync(ruta, 'utf8') !== html) distintas.push(pag); continue; }
   mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, html); console.log('🏗️ ' + pag + ' ' + Math.round(html.length / 1024) + ' KB');
 }

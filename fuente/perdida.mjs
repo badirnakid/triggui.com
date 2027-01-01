@@ -37,7 +37,7 @@ p{margin:16px auto 26px;color:rgba(245,240,232,.76);max-width:34ch;text-wrap:pre
 .libro span{color:rgba(245,240,232,.66);font-size:15px}
 .ligas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:26px}
 .ligas a{min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:99px;font-weight:700;font-size:16px;text-decoration:none;color:#F5F0E8;border:1px solid rgba(245,240,232,.24)}
-.ligas a:first-child{background:var(--ac);border-color:transparent;color:#0B0F1A}
+.ligas a:first-child{background:#fff;border-color:transparent;color:#0B0B0D}
 a:focus-visible{outline:3px solid var(--ac);outline-offset:4px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){.libro img{transition:none}}
 </style>

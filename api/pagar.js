@@ -37,9 +37,9 @@ export const PRECIOS = {
   anual: { precio: 'price_1SoCNTRqE14zWMWPtVU709aS', valor: '1490', telefono: true }
 };
 const PAGINA = { 'adultos-es': '/', 'adultos-en': '/en/', 'kids-es': '/kids/', 'kids-en': '/en/kids/' };
-const MARCA = {   // la noche del sitio, y en Kids la suya; la letra es la más parecida de las que ofrece Stripe
-  adultos: { fondo: '#0B0F1A', boton: '#E8A838', letra: 'be_vietnam_pro' },
-  kids: { fondo: '#141B3A', boton: '#FFC83D', letra: 'nunito' }
+const MARCA = {   // la noche del sitio, y en Kids la suya; el botón, blanco, el mismo del sitio y de la app; la letra es la más parecida de las que ofrece Stripe
+  adultos: { fondo: '#0B0F1A', boton: '#FFFFFF', letra: 'be_vietnam_pro' },
+  kids: { fondo: '#141B3A', boton: '#FFFFFF', letra: 'nunito' }
 };
 // Lo que se lee junto al botón. En inglés dice también lo que llega: el producto de Stripe solo está en español, y si allá cambia lo que dice, aquí también.
 const NOTA = {
