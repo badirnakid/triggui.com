@@ -23,12 +23,12 @@ for (const plan of Object.keys(PRECIOS)) for (const de of DE) {
   assert.strictEqual(s.success_url, `https://triggui.com/gracias?plan=${deLaPagina.valor}&s={CHECKOUT_SESSION_ID}&utm_content=${de}`);
   assert.strictEqual(s.cancel_url, 'https://triggui.com' + { 'adultos-es': '/', 'adultos-en': '/en/', 'kids-es': '/kids/', 'kids-en': '/en/kids/' }[de] + '#planes');
   assert.strictEqual(s.locale, idioma === 'en' ? 'en' : 'es-419'); assert.strictEqual(s['branding_settings[display_name]'], perfil === 'kids' ? 'Triggui Kids' : 'Triggui');
-  assert.strictEqual(s['branding_settings[button_color]'], '#A1B2C3');
+  assert.strictEqual(s['branding_settings[button_color]'], '#0B0B0D', cual + ': la columna donde se paga es blanca, así que el botón va en negro');
   for (const i of ['logo', 'icon']) { const f = new URL(s[`branding_settings[${i}][url]`]); assert.strictEqual(f.origin, 'https://triggui.com'); const bytes = fs.statSync(path.join(RAIZ, f.pathname)).size; assert.ok(bytes > 1000 && bytes < 512 * 1024, i + ' pesa ' + bytes); }
   const nota = s['custom_text[submit][message]']; assert.ok(/Trestme/.test(nota) && nota.length < 1200, cual + ': dice a nombre de quién sale el cobro'); assert.ok(!/[—–]|\btarjeta\b/.test(nota), cual);
   assert.strictEqual(/[áéíóúñ«]/.test(nota), idioma === 'es', cual + ': en su idioma'); if (idioma === 'en') assert.strictEqual(/STOP/.test(nota), plan !== 'basico', cual + ': cómo dejar el WhatsApp');
 }
-for (const malo of ['', 'rojo', '#12345', '#1234567', 'url(x)', null]) assert.strictEqual(sesion({ plan: 'completo', de: 'kids-es', color: malo }).get('branding_settings[button_color]'), '#FFFFFF');
+for (const otro of ['', '#FFFFFF', '#55A5E8', 'url(x)', null]) assert.strictEqual(sesion({ plan: 'completo', de: 'kids-es', color: otro }).get('branding_settings[button_color]'), '#0B0B0D', 'el color no se pide desde la página');
 for (const [plan, de] of [['999', 'kids-es'], ['completo', 'kids-fr'], ['__proto__', 'kids-es'], ['completo', 'toString'], [undefined, undefined]]) assert.strictEqual(sesion({ plan, de }), null);
 ok('los 3 planes, en Kids y adultos y en los dos idiomas: el mismo precio, la misma marca y la misma página de gracias que la liga');
 
@@ -85,9 +85,9 @@ for (const motor of (process.argv[2] || 'chromium').split(',')) {
     await p.evaluate((si) => { window.dataLayer = window.dataLayer || []; document.querySelectorAll('a[data-plan]').forEach((a) => { const id = /buy\.stripe\.com\/7s/.test(a.href) ? 'basico' : /buy\.stripe\.com\/8x/.test(a.href) ? 'completo' : 'anual'; if (si) a.setAttribute('data-pagar', id); else a.removeAttribute('data-pagar'); }); }, prendida);
     const a = p.locator('a[data-plan]').nth(['basico', 'completo', 'anual'].indexOf(plan)), liga = await a.getAttribute('href'), t0 = Date.now();
     await a.click(); await p.waitForURL(/stripe\.com/, { timeout: 8000 }); const r = { url: p.url(), liga, pedidos, ms: Date.now() - t0 }; await p.close(); return r; };
-  let x = await prueba('/kids/', 'completo', 'bien'); assert.strictEqual(x.url, 'https://checkout.stripe.com/c/pay/cs_live_1'); assert.strictEqual(x.pedidos.length, 1); assert.strictEqual(x.pedidos[0].plan, 'completo'); assert.strictEqual(x.pedidos[0].de, 'kids-es'); assert.strictEqual(x.pedidos[0].color.toUpperCase(), '#FFFFFF');
+  let x = await prueba('/kids/', 'completo', 'bien'); assert.strictEqual(x.url, 'https://checkout.stripe.com/c/pay/cs_live_1'); assert.strictEqual(x.pedidos.length, 1); assert.strictEqual(x.pedidos[0].plan, 'completo'); assert.strictEqual(x.pedidos[0].de, 'kids-es'); assert.ok(!('color' in x.pedidos[0]));
   x = await prueba('/en/', 'anual', 'bien'); assert.strictEqual(x.pedidos[0].de, 'adultos-en'); assert.strictEqual(x.pedidos[0].plan, 'anual');
-  ok(`${motor}: un toque abre la página de pago de Triggui, con el plan, el perfil, el idioma y el botón blanco de la casa`);
+  ok(`${motor}: un toque abre la página de pago de Triggui, con el plan, el perfil, y el idioma`);
   for (const modo of ['apagada', 'cae', 'raro', 'tarda']) { x = await prueba('/', 'basico', modo); assert.strictEqual(x.url, x.liga, modo + ': se va por la liga de siempre'); assert.ok(x.ms < 5000, modo + ' ' + x.ms); }
   ok(`${motor}: si la función está apagada, se cae, contesta algo raro o tarda, el pago sigue por la liga de siempre`);
   x = await prueba('/', 'completo', 'bien', false); assert.strictEqual(x.url, x.liga); assert.strictEqual(x.pedidos.length, 0);

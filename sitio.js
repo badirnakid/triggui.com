@@ -353,11 +353,11 @@
     if (!a || ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || !w.fetch || !w.AbortController) return;
     ev.preventDefault();
     if (a.getAttribute('aria-busy') === 'true') return;
-    var liga = a.href, de = '', color = '', corta = new AbortController(), reloj = w.setTimeout(function () { corta.abort(); }, 3000), ido = false;
+    var liga = a.href, de = '', corta = new AbortController(), reloj = w.setTimeout(function () { corta.abort(); }, 3000), ido = false;
     function ve(url) { if (ido) return; ido = true; w.clearTimeout(reloj); w.location.href = url; }
-    try { de = new URL(liga).searchParams.get('client_reference_id') || ''; color = w.getComputedStyle(a).getPropertyValue('--boton').trim(); } catch (e) { /* sale con el de la casa, que es el mismo */ }
+    try { de = new URL(liga).searchParams.get('client_reference_id') || ''; } catch (e) { /* sin decir de qué página viene */ }
     a.setAttribute('aria-busy', 'true');
-    w.fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: a.getAttribute('data-pagar'), de: de, color: color }), signal: corta.signal })
+    w.fetch('/api/pagar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan: a.getAttribute('data-pagar'), de: de }), signal: corta.signal })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (j) { ve(/^https:\/\/checkout\.stripe\.com\//.test(String(j.url || '')) ? j.url : liga); })
       .catch(function () { ve(liga); });

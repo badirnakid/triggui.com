@@ -7,7 +7,7 @@
 // (client_reference_id «kids-es»…), el teléfono en Completo y Anual, y la misma página de gracias. Por eso /api/stripe y
 // /gracias no cambian. (C977, 22 de diciembre de 2026.)
 //
-//   POST { plan: 'basico'|'completo'|'anual', de: 'adultos-es'|'adultos-en'|'kids-es'|'kids-en', color: '#RRGGBB' }
+//   POST { plan: 'basico'|'completo'|'anual', de: 'adultos-es'|'adultos-en'|'kids-es'|'kids-en' }
 //     → 200 { url: 'https://checkout.stripe.com/…' }   ·   cualquier otra cosa → sin url
 //
 //   GET /seguir, /en/seguir, /kids/seguir y /en/kids/seguir → 303 a la página de pago del Completo: «Quiero seguir», el botón del último lunes gratis de WhatsApp (plantilla triggui_ultimo_lunes) y del robot.
@@ -37,10 +37,12 @@ export const PRECIOS = {
   anual: { precio: 'price_1SoCNTRqE14zWMWPtVU709aS', valor: '1490', telefono: true }
 };
 const PAGINA = { 'adultos-es': '/', 'adultos-en': '/en/', 'kids-es': '/kids/', 'kids-en': '/en/kids/' };
-const MARCA = {   // la noche del sitio, y en Kids la suya; el botón, blanco, el mismo del sitio y de la app; la letra es la más parecida de las que ofrece Stripe
-  adultos: { fondo: '#0B0F1A', boton: '#FFFFFF', letra: 'be_vietnam_pro' },
-  kids: { fondo: '#141B3A', boton: '#FFFFFF', letra: 'nunito' }
+const MARCA = {   // la noche del sitio, y en Kids la suya; la letra es la más parecida de las que ofrece Stripe
+  adultos: { fondo: '#0B0F1A', letra: 'be_vietnam_pro' },
+  kids: { fondo: '#141B3A', letra: 'nunito' }
 };
+// El botón de la casa es blanco sobre lo oscuro y negro sobre lo blanco. En la página de Stripe la columna donde se paga siempre es blanca: ahí, un botón blanco se pierde (se vio el 1 de enero de 2027, C1142).
+const BOTON = '#0B0B0D';
 // Lo que se lee junto al botón. En inglés dice también lo que llega: el producto de Stripe solo está en español, y si allá cambia lo que dice, aquí también.
 const NOTA = {
   es: { todos: 'El cobro sale a nombre de Trestme, la empresa de Triggui. Lo cancelas cuando quieras en «Mi plan».' },
@@ -69,10 +71,10 @@ export function deMas(quien, ahora = Date.now()) {
 }
 
 // Los datos de la sesión, tal como los pide Stripe. null si el plan o la página no existen.
-export function sesion({ plan, de, color, origen = 'triggui.com' } = {}) {
+export function sesion({ plan, de, origen = 'triggui.com' } = {}) {
   const p = Object.hasOwn(PRECIOS, String(plan)) ? PRECIOS[plan] : null, pagina = Object.hasOwn(PAGINA, String(de)) ? PAGINA[de] : null;
   if (!p || !pagina) return null;
-  const [perfil, idioma] = de.split('-'), m = MARCA[perfil], boton = /^#[0-9a-f]{6}$/i.test(String(color || '')) ? color : m.boton;
+  const [perfil, idioma] = de.split('-'), m = MARCA[perfil];
   const b = new URLSearchParams({
     mode: 'subscription', 'line_items[0][price]': p.precio, 'line_items[0][quantity]': '1', 'adaptive_pricing[enabled]': 'true',
     client_reference_id: de, locale: idioma === 'en' ? 'en' : 'es-419',
@@ -80,7 +82,7 @@ export function sesion({ plan, de, color, origen = 'triggui.com' } = {}) {
     'branding_settings[display_name]': perfil === 'kids' ? 'Triggui Kids' : 'Triggui',
     'branding_settings[logo][type]': 'url', 'branding_settings[logo][url]': `${SITIO}/og/pago-logo.png`,
     'branding_settings[icon][type]': 'url', 'branding_settings[icon][url]': `${SITIO}/og/pago-icono.png`,
-    'branding_settings[background_color]': m.fondo, 'branding_settings[button_color]': boton,
+    'branding_settings[background_color]': m.fondo, 'branding_settings[button_color]': BOTON,
     'branding_settings[border_style]': 'pill', 'branding_settings[font_family]': m.letra,
     'custom_text[submit][message]': (((perfil === 'kids' && NOTA[idioma].kids) || {})[plan] || NOTA[idioma][plan] || '') + NOTA[idioma].todos,
     'subscription_data[metadata][perfil]': perfil, 'subscription_data[metadata][idioma]': idioma, 'subscription_data[metadata][origen]': origen
@@ -118,7 +120,7 @@ export async function POST(request) {
   if (!deCasa(request.headers.get('origin'))) return json({ error: 'origen' }, 403);
   if (deMas(quien(request))) return json({ error: 'espera' }, 429);
   let pedido; try { pedido = JSON.parse((await request.text()).slice(0, 500)); } catch { pedido = null; }
-  const cuerpo = pedido && typeof pedido === 'object' ? sesion({ plan: pedido.plan, de: pedido.de, color: pedido.color }) : null;
+  const cuerpo = pedido && typeof pedido === 'object' ? sesion({ plan: pedido.plan, de: pedido.de }) : null;
   if (!cuerpo) return json({ error: 'plan' }, 400);
   const url = await abreEnStripe(cuerpo, ESPERA_MS);
   return url ? json({ url }, 200) : json({ error: 'stripe' }, 502);
